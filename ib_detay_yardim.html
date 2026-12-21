@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Backup — Herkes İçin Adım Adım Kullanım Kılavuzu</title>
+    <style>
+        :root[data-theme="dark"] {
+            --bg-main: #0f141c;
+            --bg-sidebar: #151c28;
+            --bg-card: #1a2332;
+            --bg-card-hover: #212c3f;
+            --bg-code: #111722;
+            --bg-badge: #243247;
+            --text-primary: #ecf2f8;
+            --text-secondary: #a8b9cd;
+            --text-muted: #788ca3;
+            --border-color: #2a3950;
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --accent-green: #22c55e;
+            --accent-green-soft: rgba(34, 197, 94, 0.14);
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-purple: #a855f7;
+            --accent-purple-soft: rgba(168, 85, 247, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --accent-teal: #14b8a6;
+            --accent-teal-soft: rgba(20, 184, 166, 0.14);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        :root[data-theme="light"] {
+            --bg-main: #f4f7fb;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8fafd;
+            --bg-code: #f1f5f9;
+            --bg-badge: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --accent-blue: #2563eb;
+            --accent-blue-soft: rgba(37, 99, 235, 0.09);
+            --accent-green: #16a34a;
+            --accent-green-soft: rgba(22, 163, 74, 0.09);
+            --accent-amber: #d97706;
+            --accent-amber-soft: rgba(217, 119, 6, 0.09);
+            --accent-purple: #7e22ce;
+            --accent-purple-soft: rgba(126, 34, 206, 0.09);
+            --accent-red: #dc2626;
+            --accent-red-soft: rgba(220, 38, 38, 0.09);
+            --accent-teal: #0d9488;
+            --accent-teal-soft: rgba(13, 148, 136, 0.09);
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.7;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Üst Okuma İlerleme Çubuğu */
+        #reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal), var(--accent-green));
+            width: 0%;
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+
+        /* Sol Sabit Menü */
+        .sidebar {
+            width: 310px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+        }
+
+        .brand-title h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .brand-title span {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 34px 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-code);
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 14px;
+            display: none;
+        }
+
+        .nav-group-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin: 12px 8px 6px;
+            font-weight: 700;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.15s ease;
+            margin-bottom: 3px;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background-color: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-weight: 700;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+        }
+
+        .theme-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--bg-card-hover);
+        }
+
+        /* Ana İçerik Alanı */
+        .main-content {
+            margin-left: 310px;
+            flex: 1;
+            padding: 36px 48px 80px;
+            max-width: 1240px;
+        }
+
+        /* Karşılama Kartı */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(20, 184, 166, 0.12));
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 36px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-blue {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+        }
+
+        .badge-green {
+            background: var(--accent-green-soft);
+            color: var(--accent-green);
+        }
+
+        .badge-amber {
+            background: var(--accent-amber-soft);
+            color: var(--accent-amber);
+        }
+
+        .badge-purple {
+            background: var(--accent-purple-soft);
+            color: var(--accent-purple);
+        }
+
+        .badge-red {
+            background: var(--accent-red-soft);
+            color: var(--accent-red);
+        }
+
+        .badge-teal {
+            background: var(--accent-teal-soft);
+            color: var(--accent-teal);
+        }
+
+        .hero-banner h2 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            color: var(--text-secondary);
+            font-size: 15.5px;
+            max-width: 920px;
+        }
+
+        .quick-jump-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .quick-jump-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .quick-jump-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+        }
+
+        /* Bölüm Başlıkları ve Kartlar */
+        .doc-section {
+            margin-bottom: 52px;
+            scroll-margin-top: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background-color: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .section-header h2 {
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .section-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 {
+            font-size: 18.5px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .card h4 {
+            font-size: 15.5px;
+            margin: 16px 0 8px;
+            color: var(--accent-blue);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            font-size: 14.5px;
+        }
+
+        /* "Ne İşe Yarar + Örnek" Kutusu */
+        .purpose-box {
+            background: linear-gradient(135deg, var(--accent-teal-soft), var(--accent-blue-soft));
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-teal);
+            border-radius: 10px;
+            padding: 15px 18px;
+            margin: 10px 0 16px;
+        }
+
+        .purpose-title {
+            font-weight: 700;
+            font-size: 14.5px;
+            color: var(--accent-teal);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .purpose-box p {
+            margin-bottom: 8px;
+            font-size: 14.2px;
+            color: var(--text-primary);
+        }
+
+        .example-box {
+            background-color: var(--bg-code);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13.8px;
+            color: var(--text-secondary);
+        }
+
+        .example-box strong {
+            color: var(--accent-amber);
+        }
+
+        /* "Adım Adım Nasıl Yapılır?" Başlığı */
+        .howto-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin: 6px 0 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        /* Ekran Görüntüsü Kartları */
+        .screenshot-figure {
+            background-color: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+            margin: 14px 0;
+            text-align: center;
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+
+        .screenshot-figure:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-blue);
+        }
+
+        .screenshot-figure img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            cursor: zoom-in;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .screenshot-caption {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .screenshot-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* Tam Ekran Görsel Büyütme (Lightbox) */
+        #lightbox-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 10, 18, 0.92);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 28px;
+            cursor: zoom-out;
+        }
+
+        #lightbox-modal.open {
+            display: flex;
+        }
+
+        #lightbox-img {
+            max-width: 94vw;
+            max-height: 84vh;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        #lightbox-caption {
+            margin-top: 14px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        #lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Adım Adım Numaralı Akış */
+        .step-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 12px 0 18px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 16px;
+            background-color: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+
+        .step-number {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 14.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-body {
+            flex: 1;
+        }
+
+        .step-body h4 {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 6px 0;
+        }
+
+        .step-body p {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* İpucu ve Uyarı Kutuları */
+        .callout {
+            border-left: 4px solid var(--accent-blue);
+            background-color: var(--accent-blue-soft);
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .callout-green {
+            border-left-color: var(--accent-green);
+            background-color: var(--accent-green-soft);
+        }
+
+        .callout-amber {
+            border-left-color: var(--accent-amber);
+            background-color: var(--accent-amber-soft);
+        }
+
+        .callout-purple {
+            border-left-color: var(--accent-purple);
+            background-color: var(--accent-purple-soft);
+        }
+
+        pre {
+            background-color: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            overflow-x: auto;
+            font-family: "Consolas", "Cascadia Code", monospace;
+            font-size: 13px;
+            color: var(--text-primary);
+            margin: 10px 0;
+            position: relative;
+        }
+
+        code {
+            font-family: "Consolas", "Cascadia Code", monospace;
+            background-color: var(--bg-badge);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 12.8px;
+            color: var(--accent-blue);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        .copy-code-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            cursor: pointer;
+        }
+
+        .copy-code-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 12px 0;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.8px;
+        }
+
+        th,
+        td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--bg-code);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: var(--bg-card-hover);
+        }
+
+        kbd {
+            background-color: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-family: "Consolas", monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        ul.feature-list {
+            list-style: none;
+            margin: 8px 0 12px;
+        }
+
+        ul.feature-list li {
+            position: relative;
+            padding-left: 22px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14.2px;
+        }
+
+        ul.feature-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 4px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        ol.step-list {
+            margin: 8px 0 12px 22px;
+            color: var(--text-secondary);
+            font-size: 14.2px;
+        }
+
+        ol.step-list li {
+            margin-bottom: 7px;
+            padding-left: 4px;
+        }
+
+        /* Rapor Sekmeleri */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-code);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            border-color: var(--accent-blue);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Sık Sorulan Sorular */
+        details.faq-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            padding: 12px 18px;
+        }
+
+        details.faq-item summary {
+            font-weight: 700;
+            font-size: 14.5px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        details.faq-item p {
+            margin-top: 10px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+
+            body {
+                flex-direction: column;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="reading-progress"></div>
+
+    <!-- TAM EKRAN GÖRSEL BÜYÜTME PENCERESİ -->
+    <div id="lightbox-modal" onclick="closeLightbox()">
+        <button id="lightbox-close" onclick="closeLightbox()">✕ Kapat (ESC)</button>
+        <img id="lightbox-img" src="" alt="Ekran Görüntüsü">
+        <div id="lightbox-caption"></div>
+    </div>
+
+    <!-- SOL SABİT MENÜ -->
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-icon">🚀</div>
+            <div class="brand-title">
+                <h1>Intelligent Backup</h1>
+                <span>Herkes İçin Kullanım Kılavuzu</span>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="helpSearchInput" placeholder="🔎 Rehberde ara... (Ctrl+K)"
+                oninput="filterHelpSections()">
+            <span class="search-clear" id="searchClearBtn" onclick="clearHelpSearch()">✕</span>
+        </div>
+
+        <div class="nav-group-title">Konular</div>
+        <ul class="nav-list">
+            <li><a href="#sec-genel" class="nav-link active">📱 1. Programı Tanıyalım</a></li>
+            <li><a href="#sec-profil" class="nav-link">🗂️ 2. Yedekleme Profili Kurma</a></li>
+            <li><a href="#sec-yedekleme" class="nav-link">🚀 3. Yedekleme Yapma</a></li>
+            <li><a href="#sec-geridonus" class="nav-link">⏪ 4. Eski Sürümlere Geri Dönme</a></li>
+            <li><a href="#sec-arama" class="nav-link">🔎 5. Gelişmiş Arama</a></li>
+            <li><a href="#sec-raporlama" class="nav-link">📊 6. Raporlar ve Klasör Analizi</a></li>
+            <li><a href="#sec-editorler" class="nav-link">✏️ 7. Ön İzleme ve Editörler</a></li>
+            <li><a href="#sec-kisayollar" class="nav-link">⌨️ 8. Kısayollar ve Sorular</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <button class="theme-btn" onclick="toggleTheme()" id="themeToggleBtn">☀️ Açık Tema</button>
+            <button class="theme-btn" onclick="window.print()">🖨️ Yazdır</button>
+        </div>
+    </aside>
+
+    <!-- ANA İÇERİK -->
+    <main class="main-content">
+
+        <!-- KARŞILAMA KARTI -->
+        <div class="hero-banner">
+            <div class="hero-badges">
+                <span class="badge badge-blue">🚀 Sürüm v2.2.0 • 6 Renk Teması</span>
+                <span class="badge badge-blue">📱 Telefon, USB Bellek &amp; Bilgisayar Diski</span>
+                <span class="badge badge-teal">🔎 Gelişmiş Dosya &amp; Word/ZIP Arama</span>
+                <span class="badge badge-purple">⏪ Eski Sürümlere Zaman Makinesi</span>
+                <span class="badge badge-green">✏️ Dahili Not, Kod ve JSON Editörleri</span>
+                <span class="badge badge-green">✏️ Not, Kod, JSON &amp; Word Okuyucu</span>
+            </div>
+            <h2>Intelligent Backup Kullanım Kılavuzuna Hoş Geldiniz</h2>
+            <p>
+                Bu rehber; telefonunuzdaki fotoğrafları, USB belleğinizdeki iş dosyalarını veya bilgisayarınızdaki
+                önemli klasörleri nasıl güvenle yedekleyeceğinizi, farklı USB belleklerdeki yedekleri nasıl
+                yönetebileceğinizi, eski tarihlere nasıl geri döneceğinizi, aradığınız bir
+                dosyayı ya da içindeki bir cümleyi kolayca nasıl bulacağınızı, kaynak kodlardaki veya word
+                dokümanlarınızdaki değişen yerleri nasıl kolayca izleyebileceğinizi sade bir dille ve ekran
+                görüntüleriyle anlatır.
+
+            </p>
+            <div class="quick-jump-grid">
+                <a href="#sec-genel" class="quick-jump-card">📱 Ana Ekranı Tanıyalım</a>
+                <a href="#sec-profil" class="quick-jump-card">🗂️ Profil Nasıl Kurulur?</a>
+                <a href="#sec-yedekleme" class="quick-jump-card">🚀 Tekli ve Toplu Yedek</a>
+                <a href="#sec-geridonus" class="quick-jump-card">⏪ Silinen Dosyayı Kurtar</a>
+                <a href="#sec-arama" class="quick-jump-card">🔎 Dosya ve Yazı Arama</a>
+                <a href="#sec-raporlama" class="quick-jump-card">📊 Raporlar ve Kopya Bulma</a>
+                <a href="#sec-editorler" class="quick-jump-card">✏️ Not, Kod ve JSON</a>
+                <a href="#sec-kisayollar" class="quick-jump-card">⌨️ Kısayollar &amp; SSS</a>
+            </div>
+        </div>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 1: PROGRAMI TANIYALIM -->
+        <!-- ======================================================================= -->
+        <section id="sec-genel" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">📱</div>
+                <div>
+                    <h2>1. Programı Tanıyalım: Ana Ekran</h2>
+                    <p>Telefon, USB ve bilgisayar klasörlerini tek pencerede yönetme ve günlük gezinti kolaylıkları</p>
+                </div>
+            </div>
+
+            <!-- 1.1 Ana Ekran Düzeni -->
+            <div class="card">
+                <h3>🖥️ Ana Ekranın 4 Bölümü</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Telefonunuzdaki, USB belleğinizdeki ve bilgisayarınızdaki tüm dosyaları tek pencerede görmenizi,
+                        klasörleri düzenli gezmenizi ve tek tıkla yedekleme başlatmanızı sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Telefonunuzu kabloyla bilgisayara bağladınız. Üstten telefonu seçip
+                        <code>DCIM\Camera</code> klasörüne tıkladığınızda fotoğraflarınız sağda listelenir; aşağıdan
+                        <strong>Analiz Et</strong> ve <strong>Yedekle</strong> diyerek yalnızca yeni fotoğrafları
+                        bilgisayarınıza aktarabilirsiniz.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/01_main_screen.png" alt="Intelligent Backup Ana Ekranı"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Ana Ekran: Üstte Cihaz ve Profil Seçimi, Ortada Klasör Ağacı ve Sekmeli Liste, Altta Yedekleme
+                        Düğmeleri
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <div class="step-timeline">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-body">
+                            <h4>Üst Çubuk: Cihaz ve Profil Seçimi</h4>
+                            <p>Sol taraftaki <strong>Cihaz Seçin</strong> kutusundan telefonunuzu (<code>[MTP]</code>),
+                                USB belleğinizi (<code>[USB]</code>) veya bilgisayar diskinizi (<code>[DISK]</code>)
+                                seçin. Sağ taraftaki <strong>Profil</strong> kutusundan kayıtlı yedek planınızı
+                                seçebilir veya <strong>➕ Yeni</strong> ile yeni plan oluşturabilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-body">
+                            <h4>Yer İmleri Çubuğu: Sık Kullanılan Klasörlere Tek Tık</h4>
+                            <p>Hemen alttaki sarı yıldızlı şerit sık girdiğiniz klasörler içindir. Sağdaki <strong>📌
+                                    Sabitle</strong> düğmesine bastığınızda o an açık olan klasör üstte renkli bir
+                                düğme olarak kalır.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-body">
+                            <h4>Orta Alan: Sol Klasör Ağacı ve Sağ Dosya Tablosu</h4>
+                            <p>Soldan bir klasöre tıkladığınızda sağdaki tabloda içindeki dosya ve klasörler boyut ve
+                                tarihleriyle açılır. En üstte birden fazla sekme açabilir, sağ kenardaki <strong>👁️ Ön
+                                    İzleme</strong> panelini açarak dosyalara tıkladıkça içeriğini görebilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <div class="step-body">
+                            <h4>Alt Çubuk: Özet Rozetler ve Ana İşlem Düğmeleri</h4>
+                            <p>Analiz bittiğinde sol tarafta kaç yeni, kaç değişen ve kaç atlanan dosya olduğu renkli
+                                kutularda yazar. Sağ alttaki <strong>⏪ Geri Dön</strong>, <strong>🔍 Analiz Et</strong>
+                                ve <strong>🚀 Yedekle</strong> düğmeleriyle tüm yedekleme sürecini yönetirsiniz.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.2 Telefon / USB Bağlama ve Yenile -->
+            <div class="card">
+                <h3>🔌 Telefon ve USB Belleği Bağlama (Açık Klasörü Kaybetmeden Yenileme)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Program açıkken sonradan bir telefon veya USB bellek taktığınızda, o an çalıştığınız klasörü
+                        kapatmadan yeni cihazı listeye eklemenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bilgisayarınızdaki bir proje klasöründe dosya seçerken aklınıza
+                        telefonunuzdaki yeni fotoğraflar geldi. Telefonu bağlayıp <strong>🔄 Yenile</strong>'ye
+                        bastığınızda açık olan proje klasörünüz kapanmaz, sadece üstteki cihaz listesine telefonunuz
+                        eklenir.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                <ol class="step-list">
+                    <li>Android telefonunuzu USB kablosuyla bilgisayara takın, ekran kilidini açın ve telefondaki
+                        bildirimden <strong>"Dosya Aktarımı (MTP)"</strong> seçeneğini dokunun.</li>
+                    <li>Programın sol üstündeki <strong>🔄 Yenile</strong> düğmesine tıklayın.</li>
+                    <li>Üstteki <strong>Cihaz Seçin</strong> kutusunu açıp telefonunuzu veya yeni taktığınız USB
+                        belleği seçin.</li>
+                </ol>
+            </div>
+
+            <!-- 1.3 Klasörlerde Hızlı Gezinti, Arama ve Seçim -->
+            <div class="card">
+                <h3>🧭 Klasörlerde Hızlı Arama, Yol Yapıştırma ve Toplu Seçim</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>İçinde yüzlerce dosya olan bir klasörde aradığınız dosyayı hemen bulmanızı, adres yapıştırarak
+                        uzun klasörlere tek seferde gitmenizi ve benzer dosyaları tek hamlede seçmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir klasörde 800 fotoğraf ve belge var, siz sadece 2026 yılı Kasım
+                        ayındaki tüm JPG fotoğrafları seçmek istiyorsunuz. Tarih başlığına sağ tıklayıp
+                        <code>2026-11*</code> yazarak saniyeler içinde sadece o ayın dosyalarını seçebilirsiniz.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                <ul class="feature-list">
+                    <li><strong>Klasör İçinde Anında Filtreleme (<kbd>Ctrl</kbd>+<kbd>F</kbd>):</strong> Sağ listenin
+                        üzerindeki arama kutusuna dosya adının bir parçasını yazın; liste yazdıkça daralır.
+                        <kbd>Esc</kbd> tuşu kutuyu temizler.
+                    </li>
+                    <li><strong>Tıklanabilir Yol Çubuğu ve Yapıştır-Git (<kbd>Ctrl</kbd>+<kbd>V</kbd>):</strong>
+                        Üstteki klasör yolundan herhangi bir üst klasör adına tıklayarak oraya çıkabilirsiniz. Windows
+                        Gezgini'nden kopyaladığınız bir klasör yolunu program içinde <kbd>Ctrl</kbd>+<kbd>V</kbd>
+                        yaparak doğrudan açabilirsiniz.</li>
+                    <li><strong>Sütun Başlığına Sağ Tıkla Toplu Seçim:</strong> Sağ tabloda <em>İsim</em>, <em>Tür</em>,
+                        <em>Boyut</em> veya <em>Tarih</em> başlıklarından birine <strong>sağ tıklayın</strong>. Açılan
+                        kutuya <code>*.jpg; *.png</code> gibi bir kalıp yazıp onayladığınızda uyan tüm dosyalar seçilir.
+                    </li>
+                    <li><strong>Dosya Renkleri, Çift Tık ve Sağ Tık İşlemleri:</strong> Python dosyaları yeşil, Markdown
+                        notları turkuaz, JSON dosyaları sarı, Word (<code>.docx</code>) belgeleri ise mor/lila renkle
+                        gösterilir. Python, Markdown ve JSON dosyalarına çift tıkladığınızda doğrudan güvenli okuma
+                        penceresi
+                        açılır. Sağ tıklayarak <em>Düzenle / MD Düzenle / JSON Düzenle / Göster (Word Okuyucu)</em>
+                        seçeneklerine veya <em>Yeniden Adlandır, Kopyala, Taşı, Sil, Sıkıştır (ZIP)</em> işlemlerine
+                        ulaşabilirsiniz. Boş bir not, kod veya JSON sayfası açmak için en üstteki
+                        <strong>Editörler</strong> menüsünü de kullanabilirsiniz.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 1.4 Sekmeler, Yer İmleri ve 6 Renk Teması -->
+            <div class="grid-2">
+                <div class="card">
+                    <h3>📑 Çoklu Sekme ve Hızlı Yer İmleri</h3>
+                    <div class="purpose-box">
+                        <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                        <p>Tıpkı internet tarayıcısı gibi aynı anda birden fazla klasörü yan yana sekmelerde açık
+                            tutmanızı ve sık kullandığınız klasörleri renkli düğmelerle sabitlemenizi sağlar.</p>
+                        <div class="example-box">
+                            <strong>Örnek:</strong> Bir sekmede telefonunuzun kamera klasörü, diğer sekmede USB
+                            belleğinizdeki arşiv klasörü açık kalır; program kapatılıp açıldığında sekmeleriniz
+                            hatırlanır.
+                        </div>
+                    </div>
+                    <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                    <ol class="step-list">
+                        <li>Yeni sekme açmak için <kbd>Ctrl</kbd>+<kbd>T</kbd> tuşlarına veya sekme yanındaki
+                            <strong>+</strong> düğmesine basın.
+                        </li>
+                        <li>Açık bir klasörü sabitlemek için sağ üstteki <strong>📌 Sabitle</strong> düğmesine tıklayın.
+                        </li>
+                        <li>Sabitlenen düğmeye sağ tıklayarak <em>Yeniden Adlandır</em>, <em>Rengini Değiştir</em> veya
+                            <em>Kaldır</em> seçeneklerini kullanabilirsiniz.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="card">
+                    <h3>🎨 6 Hazır Görünüm Teması</h3>
+                    <div class="purpose-box">
+                        <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                        <p>Göz yorgunluğunu azaltmak veya çalışma ortamınıza uyması için programın tüm renk düzenini
+                            yeniden başlatmadan anında değiştirmenizi sağlar.</p>
+                        <div class="example-box">
+                            <strong>Örnek:</strong> Gündüz güneşli bir odada çalışırken <em>Açık</em> veya <em>Solarized
+                                Light</em> temasına, akşam çalışırken <em>Koyu</em>, <em>Gruvbox</em>, <em>Forest</em>
+                            veya <em>Rosé Pine</em> temasına geçebilirsiniz.
+                        </div>
+                    </div>
+                    <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                    <ol class="step-list">
+                        <li>En üst menüden <strong>Görünüm → Tema</strong> yolunu açın.</li>
+                        <li>Listelenen 6 temadan beğendiğinize tıklayın; tüm pencereler anında yeni renklere bürünür ve
+                            seçiminiz kaydedilir.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 2: YEDEKLEME PROFİLİ KURMA -->
+        <!-- ======================================================================= -->
+        <section id="sec-profil" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">🗂️</div>
+                <div>
+                    <h2>2. Adım Adım Yedekleme Profili Hazırlama</h2>
+                    <p>Hangi klasörün nereye, hangi kurallarla ve nasıl güvenle yedekleneceğini bir kez tanımlayın</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📌 Yedekleme Profili ve Kural Mantığı</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Her yedekleme yapmak istediğinizde tek tek kaynak ve hedef klasör seçmek yerine, kurallarınızı
+                        bir
+                        kez kaydedersiniz. Sonrasında tek tıklamayla tüm klasörleriniz aynı düzende yedeklenir.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Haftalık Telefon Yedeğim" adlı bir profil açıp içine iki kural
+                        ekleyebilirsiniz: 1) Telefonun Kamera klasörü → <code>D:\Yedekler\Fotoğraflar</code>, 2)
+                        Telefonun Belgeler klasörü → <code>D:\Yedekler\Belgeler</code>. Her hafta telefonu bağlayıp bu
+                        profili seçmeniz yeterlidir.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/07_01_profile_rules.png" alt="Profil Kuralları Sekmesi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            1. Sekme (Kurallar): Kural Adı, Kaynak/Hedef, USB Kilidi ve Liste Düğmesi
+                            <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/07_02_profile_filters.png" alt="Gelişmiş Filtreler Sekmesi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            2. Sekme (Gelişmiş Filtreler): Boyut, Tarih ve Gizli Dosya Filtreleri
+                            <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/07_03_profile_dynamic_dest.png" alt="Dinamik Hedef Sekmesi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            3. Sekme (Dinamik Hedef): Tarihe ve Türüne Göre Otomatik Alt Klasörleme
+                            <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/07_04_profile_versioning.png" alt="Versiyonlama Sekmesi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            4. Sekme (Versiyonlama): Eski Sürümleri ve Silinen Dosyaları Saklama Ayarları
+                            <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Yeni Profil Oluşturma</div>
+                <div class="step-timeline">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-body">
+                            <h4>Profil Penceresini Açın ve Cihazı Seçin</h4>
+                            <p>Sağ üstteki <strong>➕ Yeni</strong> düğmesine basın. Profilinize akılda kalıcı bir ad
+                                verin (örneğin <code>Aylık Telefon Yedeğim</code>) ve verilerin alınacağı <strong>Kaynak
+                                    Cihaz</strong>ı seçin.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-body">
+                            <h4>1. Sekme: Kural Adı, Kaynak ve Hedef Klasörü Ekleyin</h4>
+                            <p>Her kurala profil içinde tekil olacak bir <strong>🏷️ Kural Adı</strong> yazın (kaynak
+                                klasörü seçtiğinizde program klasörün adını otomatik önerir). Ardından <strong>📂
+                                    Bilgisayardan Gözat</strong> veya telefon için <strong>🌲 Telefondan Seç</strong>
+                                ile kaynak ve hedef klasörü seçip <strong>➕ Ekle</strong> düğmesine basın.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-body">
+                            <h4>2. Sekme: Boyut ve Tarih Süzgeci Koyun (İsteğe Bağlı)</h4>
+                            <p>Çok küçük simge dosyalarını veya 2 GB üstü dev videoları atlamak için <em>Min/Maks
+                                    Boyut</em> girebilir, yalnızca <em>Son 30 Gün</em> içinde değişen dosyaları alacak
+                                şekilde tarih filtresi ayarlayabilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <div class="step-body">
+                            <h4>3. Sekme: Dosyaları Tarih veya Türüne Göre Otomatik Klasörleyin (İsteğe Bağlı)</h4>
+                            <p>Örneğin fotoğrafların hedefte otomatik olarak <code>2026\2026-12\Resim</code> gibi alt
+                                klasörlere ayrılmasını isterseniz <em>Değişken Şablonu</em> seçeneğini kullanabilir;
+                                isterseniz telefon kablosu anlık koparsa dosyanın kaç kez yeniden deneneceğini
+                                seçebilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">5</div>
+                        <div class="step-body">
+                            <h4>4. Sekme: Eski Sürümleri ve Silinenleri Koruyun</h4>
+                            <p>Değişen dosyaların önceki hallerini ve kaynakta silinen dosyaları saklama kutularını
+                                işaretli tutun. Bir dosya için en fazla kaç eski sürüm tutulacağını, kaç gün
+                                saklanacağını ve versiyon klasörünün toplam kaç GB yer kaplayabileceğini buradan
+                                belirlersiniz. Son olarak <strong>💾 Profili Kaydet ve Kapat</strong> deyin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.2 Yardımcı Profil Araçları: USB Kilidi, Maske Listesi, Kural Testi, Özel Klasörleme -->
+            <div class="card">
+                <h3>🧰 Profil Kurallarında 4 Güçlü Yardımcı Pencere</h3>
+                <div class="grid-2">
+                    <div>
+                        <div class="purpose-box">
+                            <div class="purpose-title">🔌 1. USB Bellek Parmak İzi Kilidi ve Çoklu USB Yönetimi</div>
+                            <p>Bilgisayara farklı USB bellekler taktığınızda sürücü harfi (<code>D:</code> yerine
+                                <code>G:</code>) değişebilir veya başka bir USB aynı harfi alabilir. Program USB'nin
+                                fiziksel seri numarasını tanır; böylece yanlış USB belleğe asla yedek atmaz ve aynı
+                                kurala yedek ikinci bir USB belleği de tanıtmanıza izin verir.
+                            </p>
+                            <div class="example-box">
+                                <strong>Örnek:</strong> "4TB Extreme" adlı diskiniz bir gün <code>D:</code>, ertesi
+                                gün <code>H:</code> harfiyle bağlansa bile program onu otomatik tanır. Aynı klasör
+                                yapısına sahip ikinci bir yedek diskinizi de <strong>🔌 USB Yönet</strong> üzerinden
+                                aynı kurala tanıtabilirsiniz.
+                            </div>
+                        </div>
+                        <div class="screenshot-figure">
+                            <img src="screenshots/07_05_profile_usb_management.png"
+                                alt="USB Yönetimi ve Çoklu USB Tanıtma" onclick="openLightbox(this)">
+                            <div class="screenshot-caption">
+                                🔌 USB Yönetimi: Tanıtılmış USB'ler, Takılı USB'ler ve Çoklu USB Seçim Politikası
+                            </div>
+                        </div>
+                        <div class="howto-label">👣 Nasıl Kullanılır?</div>
+                        <ol class="step-list">
+                            <li>Kaynak veya hedef olarak bir USB disk seçtiğinizde program diski otomatik kilitler.
+                            </li>
+                            <li>İkinci bir USB eklemek veya takma ad vermek için satırın altındaki <strong>🔌 USB
+                                    Yönet</strong> düğmesine basın.</li>
+                            <li>Alttaki listeden yeni USB'yi seçip <strong>➕ Seçili USB'yi Kurala Tanıt</strong> deyin
+                                ve ikisi aynı anda takılıyken ne yapılacağını (<em>Bana sor / Tümünde uygula / İlkini
+                                    kullan</em>) seçin.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <div class="purpose-box">
+                            <div class="purpose-title">📋 2. Dosya / Maske Listesi Düzenleyici &amp; Seçileni Profile
+                                Ekleme</div>
+                            <p>Yalnızca belirli dosyaları yedeklemek ya da 10-15 farklı geçici klasörü dışarıda bırakmak
+                                istediğinizde küçük bir metin kutusuyla uğraşmak yerine düzenli bir liste penceresi
+                                kullanabilirsiniz.</p>
+                            <div class="example-box">
+                                <strong>Örnek:</strong> Gezginde ya da Gelişmiş Arama'da önemli 5 farklı raporu seçip
+                                sağ tıklayarak <strong>Seçilen Dosyaları Profile Ekle</strong> dediğinizde, program tüm
+                                bu dosya adlarını kuralın listesine otomatik doldurur.
+                            </div>
+                        </div>
+                        <div class="screenshot-figure">
+                            <img src="screenshots/07_06_profile_mask_list.png" alt="Dosya ve Maske Listesi Düzenleyici"
+                                onclick="openLightbox(this)">
+                            <div class="screenshot-caption">
+                                📋 Dosya / Maske Listesi: Arama, Dosya Ekleme, A-Z Sıralama ve Tekrar Temizleme
+                            </div>
+                        </div>
+                        <div class="howto-label">👣 Nasıl Kullanılır?</div>
+                        <ol class="step-list">
+                            <li><em>Kopyalanacak</em> veya <em>Hariç Tutulan</em> kutusunun yanındaki <strong>📋
+                                    Liste</strong> düğmesine tıklayın.</li>
+                            <li><strong>📂 Dosya Ekle...</strong> ile bilgisayardan dosya seçin veya kutuya
+                                <code>*.tmp</code> gibi kalıp yazıp <strong>➕ Ekle</strong> deyin.
+                            </li>
+                            <li><strong>A-Z Sırala</strong> ve <strong>Yinelenenleri Temizle</strong> ile listeyi
+                                toparlayıp <strong>✅ Uygula</strong>'ya basın.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <div class="purpose-box">
+                            <div class="purpose-title">🧪 3. Kuralı Kaydetmeden Önce Gerçek Dosyalarla Test Etme</div>
+                            <p>Yazdığınız dahil etme veya hariç tutma kurallarının yanlışlıkla önemli bir dosyayı
+                                dışarıda bırakmadığından emin olmak için yedeklemeye başlamadan önce deneme yapmanızı
+                                sağlar.</p>
+                            <div class="example-box">
+                                <strong>Örnek:</strong> Hariç tutulanlara <code>*.log; temp\*</code> yazdınız.
+                                <strong>🧪 Kuralı Test Et</strong> düğmesine bastığınızda kaynak klasörünüzdeki gerçek
+                                dosyalar taranır ve hangilerinin <em>Dahil</em>, hangilerinin <em>Hariç</em> kalacağı
+                                listelenir.
+                            </div>
+                        </div>
+                        <div class="screenshot-figure">
+                            <img src="screenshots/07_07_profile_rule_test.png" alt="Kural Maske Testi"
+                                onclick="openLightbox(this)">
+                            <div class="screenshot-caption">
+                                🧪 Kural Maske Testi: Hangi Dosyaların Dahil, Hangilerinin Hariç Kalacağını Görün
+                            </div>
+                        </div>
+                        <div class="howto-label">👣 Nasıl Kullanılır?</div>
+                        <ol class="step-list">
+                            <li>Kaynak ve hedef klasörü geçerli biçimde girin (düğme otomatik aktifleşir).</li>
+                            <li><strong>🧪 Kuralı Test Et</strong> düğmesine tıklayın ve açılan listeden sonuçları
+                                kontrol edin.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <div class="purpose-box">
+                            <div class="purpose-title">🐍 4. Özel Klasörleme Kuralı Yazma (İleri Düzey İsteğe Bağlı)
+                            </div>
+                            <p>Standart tarih şablonları yetmezse, büyük dosyaları veya belirli dosya türlerini kendi
+                                istediğiniz özel alt klasörlere ayırmak için kısa bir kural yazmanıza imkân verir.</p>
+                            <div class="example-box">
+                                <strong>Örnek:</strong> 100 MB üzerindeki video dosyaları <code>Buyuk_Videolar</code>
+                                klasörüne, diğerleri yıl-ay klasörüne gitsin isteyebilirsiniz.
+                            </div>
+                        </div>
+                        <div class="screenshot-figure">
+                            <img src="screenshots/07_profile_python_coding.png" alt="Özel Klasörleme Kuralı Penceresi"
+                                onclick="openLightbox(this)">
+                            <div class="screenshot-caption">
+                                Özel Klasörleme Kuralı Penceresi ve Örnek Dosya Üzerinde Anında Test
+                            </div>
+                        </div>
+                        <div class="howto-label">👣 Nasıl Kullanılır?</div>
+                        <ol class="step-list">
+                            <li>3. sekmede <em>Python Kuralı</em> seçeneğini işaretleyip <strong>Python Kodu Yaz / Test
+                                    Et</strong> düğmesine tıklayın.</li>
+                            <li>Hazır örnekten yararlanıp kuralınızı yazın, alttan test edip kaydedin.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📋 Mevcut Profili Kopyalama (Çoğaltma), Yeniden Adlandırma ve Taşıma</h3>
+                    <div class="purpose-box">
+                        <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                        <p>Onlarca kural, maske, tarih filtresi ve sürüm ayarı tanımladığınız bir profili baştan tek tek
+                            hazırlamak yerine tek hamlede çoğaltmanızı sağlar. <strong>📋 Profili Kopyala</strong>
+                            düğmesi
+                            panoya kopyalayıp başka bir yere <em>"yapıştır"</em> mantığıyla değil, mevcut profilin tüm
+                            ayarlarını alıp <strong>doğrudan yeni bir profil olarak kaydetme</strong> mantığıyla
+                            çalışır;
+                            yani önceden boş bir profil açıp içine yapıştırmanıza gerek yoktur.</p>
+                        <div class="example-box">
+                            <strong>Örnek:</strong> Telefonunuzdaki fotoğrafları, belgeleri ve proje dosyalarını
+                            <code>D:</code> diskine yedekleyen 3 kurallı bir profiliniz var. Aynı yedek düzenini ikinci
+                            bir
+                            harici disk olan <code>E:</code> sürücüsüne de almak istiyorsunuz. Profili kopyalayıp yeni
+                            hedef
+                            sürücü olarak <code>E:\</code> seçtiğinizde, tüm kurallarınız ve filtreleriniz saniyeler
+                            içinde
+                            yeni diske uyarlanmış ikinci bir profil olarak hazırlanır.
+                        </div>
+                    </div>
+
+                    <div class="howto-label">👣 Adım Adım "Profili Kopyala" Nasıl Kullanılır?</div>
+                    <div class="step-timeline">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-body">
+                                <h4>Kaynak Profili Açın ve "📋 Profili Kopyala"ya Basın</h4>
+                                <p>Ana ekranda çoğaltmak istediğiniz profili seçip <strong>✏️ Düzenle</strong> düğmesine
+                                    tıklayın. Açılan pencerenin sol alt köşesindeki <strong>📋 Profili Kopyala</strong>
+                                    düğmesine basın.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-body">
+                                <h4>Yeni Profil Adını Belirleyin</h4>
+                                <p>Açılan küçük pencerede <strong>Yeni Profil Adı</strong> kutusuna yeni profilin adını
+                                    yazın (varsayılan olarak <code>&lt;Profil Adı&gt; (Kopya)</code> önerilir). Bu işlem
+                                    var olan başka bir profilin üzerine yazmaz; tamamen yeni bir profil oluşturur.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-body">
+                                <h4>Yeni Hedef Sürücü veya Kök Klasör Seçin (İsteğe Bağlı)</h4>
+                                <p>Kopyalanan profildeki dosyaların aynı hedef klasörlere gitmesini istiyorsanız
+                                    <strong>Yeni
+                                        Hedef Sürücü / Kök Klasör</strong> kutusunu boş bırakın. Farklı bir diske veya
+                                    klasöre yedeklemek için <strong>📂 Gözat</strong> düğmesiyle yeni hedefi seçin.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <div class="step-body">
+                                <h4>"✅ Kopyala ve Oluştur" Deyin</h4>
+                                <p><strong>✅ Kopyala ve Oluştur</strong> düğmesine bastığınızda tüm kurallar, filtreler
+                                    ve
+                                    sürüm ayarlarıyla birlikte yeni profil kaydedilir ve ana ekrandaki
+                                    <strong>Profil</strong> listesinde otomatik olarak seçilir. Yeni profilde ince ayar
+                                    yapmak isterseniz mevcut pencereyi kapatıp ana ekrandan <strong>✏️ Düzenle</strong>
+                                    düğmesine basabilirsiniz.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4>🔀 Farklı Kurallarda Farklı Hedef Klasörler Varsa Yeni Hedef Nasıl Yansır?</h4>
+                    <p>Profilinizde 3 farklı hedef klasöre giden kurallar olduğunu düşünelim:
+                        <code>D:\Yedekler\Kamera</code>, <code>D:\Projeler\Python</code> ve
+                        <code>F:\Belgeler\Raporlar</code>. Program, eski hedeften yalnızca sürücü harfini
+                        (<code>D:</code>, <code>F:</code>) çıkarıp geri kalan tüm klasör yolunu yazdığınız yeni hedefin
+                        altına ekler:
+                    </p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>"Yeni Hedef Sürücü / Kök Klasör" Alanına Ne Yazdınız?</th>
+                                    <th>Kural 1 (<code>D:\Yedekler\Kamera</code>)</th>
+                                    <th>Kural 2 (<code>D:\Projeler\Python</code>)</th>
+                                    <th>Kural 3 (<code>F:\Belgeler\Raporlar</code>)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Boş bırakılırsa</strong></td>
+                                    <td><code>D:\Yedekler\Kamera</code> <em>(Aynen kalır)</em></td>
+                                    <td><code>D:\Projeler\Python</code> <em>(Aynen kalır)</em></td>
+                                    <td><code>F:\Belgeler\Raporlar</code> <em>(Aynen kalır)</em></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Sadece sürücü kökü</strong> (<code>E:\</code>)</td>
+                                    <td><code>E:\Yedekler\Kamera</code></td>
+                                    <td><code>E:\Projeler\Python</code></td>
+                                    <td><code>E:\Belgeler\Raporlar</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Bir alt klasör</strong> (<code>E:\2026_Arsiv</code>)</td>
+                                    <td><code>E:\2026_Arsiv\Yedekler\Kamera</code></td>
+                                    <td><code>E:\2026_Arsiv\Projeler\Python</code></td>
+                                    <td><code>E:\2026_Arsiv\Belgeler\Raporlar</code></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="callout callout-amber">
+                        <div class="callout-title">💡 Verimli Kullanım İçin 3 Pratik İpucu</div>
+                        <ul class="feature-list">
+                            <li><strong>Klasör Adı Tekrarından Kaçının:</strong> Eski hedefiniz
+                                <code>D:\Yedekler\Kamera</code> iken yeni hedefe <code>E:\Yedekler</code> yazarsanız,
+                                program eski sürücü harfinden sonraki kısmı da koruyacağı için
+                                <code>E:\Yedekler\Yedekler\Kamera</code> yolu oluşur. Yalnızca hedef diski değiştirmek
+                                istiyorsanız yeni hedef olarak doğrudan sürücü kökünü (<code>E:\</code>) seçin.
+                            </li>
+                            <li><strong>Hedef USB Kilidini Kontrol Edin:</strong> Eski profildeki bir kural belirli bir
+                                USB
+                                belleğe kilitliyse ve kopyayı başka bir USB diske yönlendirdiyseniz, yeni oluşan
+                                profilde
+                                <strong>✏️ Düzenle</strong> → <strong>🔌 USB Yönet</strong> penceresini açarak yeni
+                                hedef
+                                USB belleği tanıtın.
+                            </li>
+                            <li><strong>Ad Değiştirme ve Başka Bilgisayara Taşıma:</strong> Bir profilin yalnızca adını
+                                değiştirmek için kopyalamanıza gerek yoktur; <strong>✏️ Düzenle</strong> ile yeni adı
+                                yazıp
+                                kaydederseniz geçmiş yedek kayıtlarınız ve eski sürümleriniz kaybolmadan yeni ada
+                                taşınır.
+                                Profillerinizi başka bir bilgisayara aktarmak için ise ana ekranda üst menüdeki
+                                <strong>Araçlar →
+                                    Profilleri Dışa/İçe Aktar (JSON)</strong> seçeneğini kullanabilirsiniz.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 3: YEDEKLEMENİN ADIM ADIM YAPILIŞI -->
+        <!-- ======================================================================= -->
+        <section id="sec-yedekleme" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">🚀</div>
+                <div>
+                    <h2>3. Yedekleme Nasıl Yapılır? (Tekli, Kural Bazlı ve Toplu)</h2>
+                    <p>Önce farkları görerek analiz edin, sonra güvenle kopyalayın ve yedek oturumunuza not bırakın</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔍 Adım 1 ve Adım 2: Analiz Et, Seç ve Canlı Yedekle</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Program aynı dosyaları tekrar tekrar kopyalayarak zaman kaybetmez. Önce kaynak ile hedefi
+                        karşılaştırıp sadece yeni veya değişen dosyaları bulur, ardından yalnızca onları kopyalar.
+                        Üstelik her yedeklemenin yanına daha sonra hatırlamanız için kısa bir açıklama yazabilirsiniz.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Klasörünüzde 3.000 fotoğraf var ama son yedekten bu yana sadece 12 yeni
+                        fotoğraf çektiniz. Program 2.988 fotoğrafı atlayıp yalnızca 12 yeni fotoğrafı saniyeler içinde
+                        yedekler. İsterseniz bu 12 fotoğraftan yalnızca 8 tanesini işaretleyip diğer 4'ünü bu seferlik
+                        dışarıda bırakabilirsiniz.
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_03_02_analysis_result1.png" alt="Analiz Sonuçları ve Rozet Detayları"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            1. Analiz Sonucu Listesi (Yeni / Güncellenen / Atlanan / Filtrelenen)
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_03_01_analysis_result_preview.png"
+                            alt="Analiz Listesinde Ön İzleme ve Kısmi Seçim" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            2. Listedeki Dosyaya Ön İzleme &amp; Kutucukla Kısmi Seçim
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/05_01_backup_progress.png"
+                            alt="Canlı Kopyalama Penceresi ve Açıklama Hazırlama" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            3. Canlı Yedekleme İlerlemesi &amp; Yedek Açıklaması Ekleme
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Renkli Rozet</th>
+                                <th>Anlamı</th>
+                                <th>Yedekle Düğmesine Basınca Ne Olur?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge badge-green">🟢 Yeni Dosya</span></td>
+                                <td>Bu dosya hedef klasörde henüz yok.</td>
+                                <td>Doğrudan hedef klasöre kopyalanır.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-amber">🟡 Güncellenen</span></td>
+                                <td>Dosya hedefte var ama kaynaktaki hali değişmiş.</td>
+                                <td>Hedefteki eski hali silinmeden <code>_ib_versions</code> klasörüne kaldırılır,
+                                    yerine yenisi kopyalanır.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-blue">⚪ Atlanan</span></td>
+                                <td>Dosya hedefte zaten aynı şekilde duruyor.</td>
+                                <td>Tekrar kopyalanmaz, zaman kazanılır.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-red">🚫 Filtrelenen</span></td>
+                                <td>Belirlediğiniz boyut, tarih veya maske kuralı dışında kaldı.</td>
+                                <td>Yedeklemeye dahil edilmez.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge badge-purple">🗑️ Silinen</span></td>
+                                <td>Daha önce yedeklenmiş ama şimdi kaynaktan silinmiş dosya.</td>
+                                <td>Koruma açıksa ana hedeften alınıp <code>_deleted</code> klasörüne saklanır.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Yedekleme Yapılışı</div>
+                <div class="step-timeline">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-body">
+                            <h4>Yöntemi Seçin ve "Analiz Et"e Basın</h4>
+                            <p>Üstten kayıtlı bir <strong>Profil</strong> seçin (veya <em>Anlık Seçim
+                                    Modu</em>'ndaysanız
+                                sağ listeden istediğiniz dosya/klasörleri seçin) ve sağ alttaki <strong>🔍 Analiz
+                                    Et</strong> düğmesine tıklayın.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-body">
+                            <h4>Listeyi Kontrol Edin (İsterseniz Kısmi Seçim Yapın)</h4>
+                            <p>Alt bardaki <strong>🟢 Yeni</strong> veya <strong>🟡 Güncellenen</strong> rozetlerine
+                                tıklayarak hangi dosyaların yedekleneceğini görün. Sağdaki <strong>👁️ Ön
+                                    izleme</strong> kutusunu açıp dosyalara bakabilir, istemediklerinizin tikini
+                                kaldırabilirsiniz. Değişen kod dosyalarında sağ tıklayıp <strong>🔍
+                                    Değişenler</strong> diyerek eski ve yeni hali anında kıyaslayabilirsiniz.</p>
+                            kaldırabilirsiniz. Değişen kod ve Word (<code>.docx</code>) dosyalarında sağ tıklayıp
+                            <strong>🔍 Değişenler</strong> diyerek eski ve yeni hali anında kıyaslayabilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-body">
+                            <h4>"Yedekle"ye Basın ve İsterseniz Not Bırakın</h4>
+                            <p><strong>🚀 Yedekle</strong> düğmesine basın. Açılan pencerede kopyalanan dosyaları canlı
+                                izleyebilir, gerektiğinde <strong>⏸️ Duraklat</strong> ile ara verebilirsiniz. Sol
+                                alttaki <strong>📝 Yedek için Açıklama Hazırla</strong> düğmesiyle bu yedeklemeye
+                                <em>"Tatilden dönüş fotoğrafları eklendi"</em> gibi bir not yazıp kaydedebilirsiniz.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.1.B Değişen Word Belgelerini Karşılaştırma -->
+            <div class="card">
+                <h3>📄 Değişen Word (<code>.docx</code>) Belgelerini Karşılaştırma (Önizleme, HTML Raporu ve Microsoft
+                    Word)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Üzerinde değişiklik yaptığınız bir Word belgesini yedeklemeden önce (veya eski yedeklere
+                        bakarken),
+                        eski haliyle yeni hali arasında tam olarak hangi kelimelerin eklendiğini, silindiğini ve hangi
+                        görsellerin değiştiğini renkli olarak görmenizi sağlar. İsterseniz sonucu tek tıklamayla
+                        yazdırılabilir bir web raporu olarak kaydedebilir ya da bilgisayarda Microsoft Word varsa
+                        doğrudan Word'ün kendi değişiklik izleme ekranında açabilirsiniz.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Teklif_2026.docx" belgenizi düzenlediniz ama geçen haftaki yedeğe göre
+                        tam olarak hangi cümleleri ve tabloları değiştirdiğinizi hatırlamıyorsunuz. Analizden sonra
+                        <strong>🟡 Güncellenen</strong> listesinde belgeye sağ tıklayıp <strong>🔍 Değişenler</strong>
+                        dediğinizde, eklenen kelimeler yeşille, silinen kelimeler üstü çizili kırmızıyla yan yana
+                        karşınıza gelir.
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_03_03_01_analysis_diff_preview.png"
+                            alt="Dahili Zengin Word Fark Karşılaştırma" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            1. Program İçi Yan Yana Word Farkı (Eklenen/Silinen Kelimeler ve Görseller)
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_03_03_02_analysis_diff_HTML_review.png"
+                            alt="Çevrimdışı HTML Word Fark Raporu" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            2. Tarayıcıda HTML Raporu (Tema Değiştir ve Yazdır / PDF Kaydet)
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_03_03_03_analysis_diff_MSWord_review.png"
+                            alt="Microsoft Word Değişiklikleri İzle Karşılaştırması" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            3. Microsoft Word'de Karşılaştır (Düzeltmeler Listesi ve İki Belge)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                <ol class="step-list">
+                    <li><strong>🔍 Analiz Et</strong> sonrası alt bardaki <strong>🟡 Güncellenen</strong> rozetine
+                        tıklayın ve farkını görmek istediğiniz Word (<code>.docx</code>) dosyasına <strong>sağ tıklayıp
+                            🔍 Değişenler</strong> seçeneğine basın.</li>
+                    <li>Açılan pencerede sol tarafta eski yedeği, sağ tarafta güncel dosyayı görürsünüz. İsterseniz
+                        üstteki <strong>Sadece Değişenler</strong> kutusunu işaretleyip aynı kalan paragrafları gizleyin
+                        ya da <strong>S/B Metin</strong> ile renkleri sadeleştirin; üstteki ⬆️ / ⬇️ oklarıyla
+                        değişiklikler arasında atlayın.</li>
+                    <li>Belgede resim farkı varsa sağ üstteki <strong>🖼️ Görseller</strong> sekmesine geçerek eski ve
+                        yeni resimleri kıyaslayın.</li>
+                    <li>Sonucu paylaşmak veya PDF olarak saklamak için sağ üstteki <strong>🌐 HTML Raporu</strong>
+                        düğmesine tıklayın; bilgisayarda Microsoft Word yüklüyse <strong>📝 Word'de Karşılaştır</strong>
+                        düğmesiyle orijinal dosyalarınıza dokunmadan geçici kopyalar üzerinden Word içinde inceleyin.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 3.2 Kural Bazında ve Toplu Yedekleme -->
+            <div class="card">
+                <h3>📦 Kural Bazında Analiz ve Çoklu Profil Toplu Yedekleme</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Bazen bir profilin içindeki tüm kuralları değil sadece bir tanesini çalıştırmak istersiniz; bazen
+                        de 4 farklı profili tek tek açıp beklemek yerine hepsini sıraya koyup tek seferde yedeklemek
+                        istersiniz. Her iki işlem de <strong>Analiz Et</strong> düğmesine sağ tıklayarak yapılır.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Telefon Yedeğim" profilinizde hem Kamera, hem WhatsApp, hem
+                        İndirilenler
+                        kuralı var ama bugün acilen sadece Kamera kuralını yedeklemek istiyorsunuz → <strong>🎯 Kural
+                            Bazında Analiz Yap</strong> kullanın. Cuma akşamı bilgisayardaki tüm projeleri, belgeleri ve
+                        telefonu tek seferde yedeklemek istediğinizde → <strong>📦 Toplu Analiz</strong> kullanın.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_01_analysis_multi%20profile.png"
+                            alt="Toplu Analiz Profil ve Kural Seçimi" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            1. Toplu Analiz Penceresi: Hangi Profil ve Kuralların Çalışacağını İşaretleyin
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/04_02_analysis_multi%20profile_summary.png" alt="Toplu Analiz Sonuç Özeti"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            2. Toplu Analiz Özeti: Her Profil ve Kural İçin Kaç Dosya Kopyalanacağını Görün
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/05_02_01_backup_multibackup.png" alt="Toplu Yedekleme Canlı İlerleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            3. Toplu Yedekleme: Profiller Tek Pencerede Sırayla Yedeklenir
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/05_02_02_backup_multibackup-summary.png" alt="Toplu Yedekleme Sonuç Özeti"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            4. Toplu Yedekleme Özeti: Tüm Profillerin Başarı, Boyut ve Süre Tablosu
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                <ol class="step-list">
+                    <li><strong>Tek Profilde Sadece Bazı Kuralları Çalıştırma:</strong> Üstten profili seçin, alttaki
+                        <strong>🔍 Analiz Et</strong> düğmesine <strong>sağ tıklayın</strong> ve <strong>🎯 Kural
+                            Bazında Analiz Yap...</strong> seçin. Sadece istediğiniz kuralları işaretleyip analiz edin
+                        ve <strong>🚀 Yedekle</strong>'ye basın.
+                    </li>
+                    <li><strong>Birden Fazla Profili Toplu Çalıştırma:</strong> <strong>🔍 Analiz Et</strong> düğmesine
+                        sağ tıklayıp <strong>📦 Toplu Analiz...</strong> (veya üstten <strong>Araçlar → Toplu
+                            Analiz...</strong>) seçin.</li>
+                    <li>Açılan ağaçtan çalışacak profilleri ve alt kuralları işaretleyin (diski takılı olmayan kurallar
+                        turuncu renkle kilitlenir; aynı profilin diğer hazır kuralları yine de seçilebilir).</li>
+                    <li>İsterseniz <strong>▲ / ▼</strong> ile sırayı ayarlayın, her profil arası durup not yazmak için
+                        <em>Her yedeklemeden sonra bekle</em> kutusunu işaretleyin ve analizi başlatın.
+                    </li>
+                    <li>Sonuç özeti çıkınca <strong>🚀 Toplu Yedek</strong>'e basın; işi olan tüm profiller sırayla
+                        yedeklenip sonunda tek tabloda özetlenir.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 4: ESKİ SÜRÜMLERE GERİ DÖNME -->
+        <!-- ======================================================================= -->
+        <section id="sec-geridonus" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">⏪</div>
+                <div>
+                    <h2>4. Eski Sürümlere Geri Dönme (Zaman Makinesi)</h2>
+                    <p>Yanlışlıkla sildiğiniz veya üzerine yazdığınız dosyaların eski tarihli hallerine güvenle geri
+                        dönün</p>
+                </div>
+            </div>
+
+            <!-- 4.1 _ib_versions ve _deleted Mantığı -->
+            <div class="card">
+                <h3>📂 Eski Dosyalar Nerede ve Nasıl Saklanır?</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Normal yedeklemelerde bir dosyayı değiştirdiğinizde yeni hali eskisinin üzerine yazar ve eski
+                        hali kaybolur. Intelligent Backup ise hedef klasörünüzü daima en güncel haliyle temiz tutarken,
+                        değişen dosyaların eski hallerini <code>_ib_versions</code>, kaynaktan sildiğiniz dosyaları da
+                        karışmaması için ayrı <code>_deleted</code> klasöründe tarih-saat damgasıyla korur. Üstelik
+                        harici diskiniz o an takılı olmasa bile hangi tarihte hangi dosyaların yedeklendiğini geçmiş
+                        listeden görebilirsiniz.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Bütçe.xlsx" dosyanızda yanlışlıkla 3 sayfayı sildiniz ve kaydettiniz;
+                        üstüne bir de yedekleme yaptınız. Endişelenmeyin: Yeni haliniz ana klasörde dururken, dünkü
+                        sağlam haliniz <code>_ib_versions</code> altında tarih-saat etiketiyle saklanmaya devam eder.
+                    </div>
+                </div>
+
+                <pre><button class="copy-code-btn" onclick="copyPreText(this)">📋 Kopyala</button><code>D:\Telefon_Yedekleri\                                 &lt;-- Ana Yedek Klasörü (Her zaman en son hali)
+├── DCIM\Camera\IMG_001.jpg
+├── Belgeler\Rapor.docx
+└── _ib_versions\                                     &lt;-- Eski Sürümler Klasörü
+    └── Aylik_Yedek\
+        ├── 2026-11-10_14-20-00_S1\                   &lt;-- Güncellenen dosyaların eski halleri
+        │   └── Belgeler\Rapor.docx
+        └── _deleted\                                 &lt;-- Kaynaktan silinen dosyalar ayrı klasörde
+            └── 2026-11-27_14-07-31_S92\
+                └── Belgeler\Eski_Taslak.docx</code></pre>
+            </div>
+
+            <!-- 4.2 Geri Dön Penceresinin 3 Sekmesi ve Karşılaştırma -->
+            <div class="card">
+                <h3>🕰️ 3 Sekmeli "Geri Dön" Penceresi ve Adım Adım Kurtarma</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>İster tek bir dosyanın geçmişini tarayıp dünkü haline dönün, ister belirli bir tarihteki tüm
+                        yedek oturumunu (veya içinden tek bir klasörü) başka bir yere çıkarın, isterseniz de eski
+                        sürümleri temizleyerek diskte yer açın.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Geçen Salı saat 14:07'deki yedeğinize <em>"Sunum öncesi sağlam
+                            hali"</em> diye not düşmüştünüz. 2. sekmeden o oturumu bulup yeşil not bandını görerek
+                        seçebilir, dosyaların eski ve yeni halini yan yana kıyasladıktan sonra gönül rahatlığıyla geri
+                        yükleyebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/09_00_restore_file_tab.png" alt="1. Sekme: Dosya Bazlı Versiyon Geçmişi"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        1. Sekme (Dosya Bazlı Versiyon Geçmişi): Tek Bir Dosyanın Tüm Yedeklenme Tarihleri ve
+                        Çevrimdışı Görünüm
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_02_restore_project.png"
+                            alt="2. Sekme: Oturumda İşlenenler ve Yeşil Not Bandı" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            2. Sekme (Oturumda İşlenenler): Solda Not Simgeleri, Üstte Yeşil Not Bandı ve Fark Özeti
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_01_restore_file.png" alt="2. Sekme: Tam Ayna Modu"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            2. Sekme (Tam Ayna Modu): Seçili Tarihteki Tüm Projenin Eksiksiz Özeti
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_restore-preview.png" alt="Geri Dönüş Öncesi Etki Önizleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            Etki Önizleme Penceresi: Klasör/Proje Seçin ve Geri Yüklenecek Dosyaları Onaylayın
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_03_restore_version.png" alt="3. Sekme: Versiyon Depolama Yöneticisi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            3. Sekme (Versiyon Depolama Yöneticisi): Eski Sürümlerin Kapladığı Alan ve Temizlik
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Eski Sürüme Geri Dönme</div>
+                <div class="step-timeline">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-body">
+                            <h4>Geri Dön Penceresini Açın ve Profili Seçin</h4>
+                            <p>Ana ekrandaki mor <strong>⏪ Geri Dön</strong> düğmesine basın (veya dosya listesinde
+                                aradığınız dosyaya sağ tıklayıp <strong>Yedek Versiyonları / Geri Dön</strong> deyin).
+                                Üstteki listeden profili seçin; hedef diskin takılı olup olmadığını üstteki yeşil/sarı
+                                etiketten anında görürsünüz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-body">
+                            <h4>Dosyaya Göre mi, Tarihe Göre mi Bakacağınıza Karar Verin</h4>
+                            <p>• <strong>Tek dosya arıyorsanız (1. Sekme):</strong> Üst kutuya dosya adını yazın, soldan
+                                dosyaya tıklayın, sağda tüm eski tarihleri görün.<br>
+                                • <strong>Belirli bir günün yedeğine bakıyorsanız (2. Sekme):</strong> Soldan tarih
+                                satırını seçin. Not eklenmiş oturumların yanında <code>📝</code> simgesi görünür ve
+                                açıklamanın ilk satırı üstte <strong>parlak yeşil bantta</strong> çıkar (çift
+                                tıklayınca tamamı okunur). Sağ üstten <em>Oturumda İşlenenler</em>, <em>Oturumda
+                                    Arşivlenenler</em>, <em>Değişen/Silinenler</em> veya <em>Tam Ayna (Tüm proje)</em>
+                                görünümlerinden birini seçebilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-body">
+                            <h4>Geri Dönmeden Önce Eski ve Yeni Halini Karşılaştırın (İsteğe Bağlı)</h4>
+                            <p>Bir sürüm satırına tıklayıp <strong>🔍 Yan Yana Karşılaştır &amp; Önizle</strong>
+                                düğmesine basın. Metin/kod dosyalarında değişen satırları yan yana ya da tek akışta,
+                                fotoğraflarda ise iki resmi yan yana büyüterek kıyaslayabilirsiniz.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <div class="step-body">
+                            <h4>Hedefi Seçin, Önizleyin ve Güvenle Geri Yükleyin</h4>
+                            <p>Alt bölümden dosyaların <em>Orijinal Yedek Klasörüne</em> mi yoksa <em>Seçtiğiniz Başka
+                                    Bir Klasöre</em> mi çıkarılacağını seçin ve <strong>⏪ Etki Önizleme &amp; Geri
+                                    Yükle...</strong> düğmesine tıklayın. Birden fazla projeniz varsa açılan pencerede
+                                <strong>📁 Klasör / Proje</strong> kutusundan yalnızca kurtarmak istediğiniz projeyi
+                                seçip dosyaları onaylayın. <em>Geri dönüş işlemi kopyalayarak çalışır; eski sürüm
+                                    silinmez ve mevcut dosya da ayrıca korunur.</em>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">5</div>
+                        <div class="step-body">
+                            <h4>Diskte Yer Açmak İçin Eski Sürümleri Temizleme (3. Sekme)</h4>
+                            <p>Çok eski sürümler yer kaplamaya başladığında <strong>3. Sekme (Versiyon Depolama
+                                    Yöneticisi)</strong> üzerinden oturumların kapladığı alanı görün ve istediğiniz
+                                eski sürümleri veya belirli bir tarihten öncekileri ana güncel yedeğinize dokunmadan
+                                temizleyin.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>⚖️ 4 Farklı Sürüm Karşılaştırma Ekranı</h4>
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_04_1_restore_compare_side_by_side.png"
+                            alt="Yan Yana Metin ve Kod Karşılaştırma" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Yan Yana Karşılaştırma (Eklenen/Silinen Satırlar)</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_restore_compare_unified.png" alt="Birleşik Fark Görünümü"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Birleşik Fark Görünümü (+ ve - İşaretli Tek Akış)</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_04_2_restore_compare_side_by_side_image.png"
+                            alt="Yan Yana Görsel Karşılaştırma" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Yan Yana Fotoğraf / Resim Kıyaslama</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/09_04_3_restore_compare_detailed.png" alt="Tam Ekran Korumalı Sürüm Farkı"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Korumalı Editörde Tam Ekran Fark Görünümü</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 5: GELİŞMİŞ ARAMA -->
+        <!-- ======================================================================= -->
+        <section id="sec-arama" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">🔎</div>
+                <div>
+                    <h2>5. Gelişmiş Arama (Dosya, Word ve Arşiv İçi Arama)</h2>
+                    <p>Adını, boyutunu, tarihini veya sadece içindeki bir kelimeyi hatırladığınız dosyaları hızla bulun
+                    </p>
+                </div>
+            </div>
+
+            <!-- 5.1 İsim, Tür, Boyut, Tarih ve Özellik Filtreleri -->
+            <div class="card">
+                <h3>🔍 Adı, Türü, Boyutu veya Tarihine Göre Dosya Bulma</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Bilgisayarınızdaki veya USB belleğinizdeki binlerce dosya arasından yalnızca aradığınız
+                        kriterlere
+                        uyanları saniyeler içinde bulur. Türkçe harf farklarını (<code>ş/s, ğ/g, ı/i</code>) otomatik
+                        anlar, birden fazla klasörde veya tüm sürücülerde aynı anda arama yapabilir ve çıkan sonuçlar
+                        üzerinde toplu işlem yapmanıza olanak tanır.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Geçen ay hazırladığınız bir sözleşmeyi nereye koyduğunuzu unuttunuz;
+                        adında "sozlesme" veya "kira" geçen, 5 MB'dan küçük Word belgelerini arayıp bulduktan sonra tek
+                        tıkla istediğiniz klasöre toplayabilirsiniz.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/10_advanced_search-1.png" alt="Gelişmiş Arama İsim ve Dışlama Sekmesi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            İsim &amp; Dışlama Sekmesi, Sağ Tık Menüsü ve Sağda Belge Ön İzleme
+                            <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/10_advanced_search-2.png"
+                            alt="Gelişmiş Arama Boyut Tarih Öznitelik ve Dosya İşlemleri" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            Boyut, Tarih &amp; Öznitelik Sekmesi ve Toplu Dosya İşlemleri Alt Menüsü
+                            <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Dosya Arama</div>
+                <div class="step-timeline">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-body">
+                            <h4>Arama Penceresini Açın ve Aranacak Klasörü Seçin</h4>
+                            <p>Ana pencerede <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> tuşlarına basın veya
+                                <strong>Araçlar → Gelişmiş Arama...</strong> yolunu izleyin. Üstteki
+                                <strong>Klasör</strong>
+                                kutusuna bir veya <code>;</code> ile ayırarak birden fazla klasör seçin (sık aranan
+                                klasörleri yanındaki iğneyle sabitleyebilirsiniz).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-body">
+                            <h4>Maske ve Dosya Türünü Belirleyin</h4>
+                            <p><strong>Maske</strong> kutusuna aradığınız kelimeyi veya uzantıyı yazın (örneğin
+                                <code>*fatura*</code> ya da <code>*.pdf; *.docx</code>). İsterseniz hemen sağındaki
+                                <em>Görsel, Belge, Kod, Arşiv, Video, Ses, Klasör</em> düğmelerinden birine basarak tek
+                                tıkla tür seçebilirsiniz.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-body">
+                            <h4>Boyut, Tarih veya Şablon Ekleyin (İsteğe Bağlı)</h4>
+                            <p><strong>Boyut, Tarih &amp; Öznitelik</strong> sekmesinden <code>&gt; 100 MB</code>,
+                                <code>Son 7 Gün</code> gibi hazır düğmeleri kullanabilir; <strong>Şablonlar</strong>
+                                sekmesinden sık kullandığınız arama ayarlarını kaydedip tek tıkla yeniden
+                                yükleyebilirsiniz.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <div class="step-body">
+                            <h4>"Ara"ya Basın ve Çıkan Sonuçları Kullanın</h4>
+                            <p><strong>🔎 Ara</strong> düğmesine tıklayın. Sonuçlara sağ tıklayarak dosyayı açabilir,
+                                klasörüne gidebilir, <strong>Listeye Aktar</strong> ile ana pencerede ayrı bir sekme
+                                olarak açabilir, <strong>Seçilen Dosyaları Profile Ekle...</strong> ile yedek
+                                profiline ekleyebilir ya da <em>Tek Klasöre Topla / Klasör Yapısını Koruyarak Kopyala /
+                                    ZIP Sıkıştır</em> işlemlerini yapabilirsiniz. Üstteki <strong>Kopyaları Bul</strong>
+                                düğmesiyle bulunan sonuçlar içindeki aynı dosyaları da ayıklayabilirsiniz.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.2 Dosya İçi Metin, Word (.docx) ve ZIP Arama -->
+            <div class="card">
+                <h3>📝 Dosya İçindeki Yazıyı Arama (Metin, Word <code>.docx</code> ve ZIP <code>.zip</code>)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Dosyanın adını hiç hatırlamasanız bile içinde geçen bir kelimeyi veya cümleyi arayarak dosyayı
+                        bulmanızı sağlar. Üstelik sadece düz metin ve kod dosyalarının değil, <strong>Word
+                            (<code>.docx</code>) belgelerinin</strong> ve <strong>sıkıştırılmış <code>.zip</code>
+                            arşivlerinin</strong> içindeki yazıları da tarar; bulduğu satırları sağ ön izleme
+                        ekranında sarıyla işaretler.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Onlarca Word dosyası arasında içinde hem <code>teklif</code> hem de
+                        <code>2026</code> kelimesi geçen ama <code>iptal</code> kelimesi geçmeyen belgeyi bulmak
+                        istiyorsunuz. <em>İçerik Metni</em> kutusuna <code>teklif AND 2026 AND NOT iptal</code> yazıp
+                        aramayı başlatmanız yeterlidir.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/10_advanced_search-3A.png" alt="Dosya İçi Metin Arama Kod Dosyaları"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            Kod / Metin İçi Arama: Eşleşen Satırlar Listesi ve Çift Tıkla Satıra Gitme
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/10_advanced_search-3B.png" alt="Word docx Belgeleri İçinde Arama"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            Word (<code>.docx</code>) İçi Arama: Eşleşen Paragraflar ve Belge Metni Ön İzleme
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım İçerik Arama</div>
+                <ol class="step-list">
+                    <li>Arama penceresinde <strong>Dosya İçi Metin &amp; ZIP</strong> sekmesine geçin.</li>
+                    <li><strong>İçerik Metni</strong> kutusuna aradığınız kelimeyi yazın (birden fazla şart için
+                        <code>AND</code> = ve, <code>OR</code> = veya, <code>NOT</code> = hariç kullanabilirsiniz).
+                    </li>
+                    <li>Word belgelerinin de taranması için <strong>.docx içinde ara</strong> kutusunu, sıkıştırılmış
+                        dosyalar için <strong>.zip içinde ara</strong> kutusunu işaretli tutun.</li>
+                    <li><strong>🔎 Ara</strong>'ya basın. Sonuçtan bir dosyaya tıkladığınızda sağ panelde eşleşen
+                        satırlar/paragraflar üstte listelenir; bir satıra <strong>çift tıkladığınızda</strong> dosya
+                        tam o satırda açılır.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 6: RAPORLAR VE KLASÖR ANALİZİ -->
+        <!-- ======================================================================= -->
+        <section id="sec-raporlama" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">📊</div>
+                <div>
+                    <h2>6. Yedekleme Raporları ve Klasör Analizi</h2>
+                    <p>Bugüne kadar neleri yedeklediğinizi görün ve diskte yer kaplayan kopya dosyaları bulun</p>
+                </div>
+            </div>
+
+            <!-- 6.1 6 Sekmeli Raporlama Merkezi -->
+            <div class="card">
+                <h3>📈 6 Sekmeli Yedekleme Raporlama Ekranı</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Geçmişte yaptığınız tüm yedeklemelerin kaydını tutar: hangi gün kaç GB yedek alındığını, en çok
+                        yer kaplayan dosya türlerini, telefon veya USB aktarım hızlarını ve tek tek hangi oturumda
+                        hangi dosyaların kopyalandığını grafik ve tablolarla görmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Yıl sonunda ne kadar fotoğraf ve belge yedeklediğinizi merak ettiniz.
+                        Üstten <strong>Genel → Rapor</strong>'u açıp <em>Son 90 Gün</em> veya <em>Özel Tarih</em>
+                        seçerek tüm istatistikleri görebilir, sağ üstten HTML raporu veya Excel tablosu olarak
+                        kaydedebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Nasıl Açılır ve Sekmeler Ne Gösterir?</div>
+                <p>En üst menüden <strong>Genel → Rapor</strong> yoluna tıklayın. Üstteki tarih, profil ve cihaz
+                    filtrelerinden istediğinizi seçin ve aşağıdaki 6 sekme arasında gezinin:</p>
+
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchReportTab(event, 'rep-tab1')">1. 📈 Genel &amp;
+                        Zaman</button>
+                    <button class="tab-btn" onclick="switchReportTab(event, 'rep-tab2')">2. 🗂️ Kategori &amp;
+                        Uzantı</button>
+                    <button class="tab-btn" onclick="switchReportTab(event, 'rep-tab3')">3. 📱 Cihaz &amp; Hız</button>
+                    <button class="tab-btn" onclick="switchReportTab(event, 'rep-tab4')">4. 📋 Oturum Geçmişi</button>
+                    <button class="tab-btn" onclick="switchReportTab(event, 'rep-tab5')">5. 🔀 Klasör Akışı</button>
+                    <button class="tab-btn" onclick="switchReportTab(event, 'rep-tab6')">6. 🏆 Büyük Dosyalar</button>
+                </div>
+
+                <div id="rep-tab1" class="tab-pane active">
+                    <h4>📈 1. Sekme: Genel Özet ve Zaman Çizelgesi</h4>
+                    <p>Hangi günlerde kaç yeni ve güncellenen dosya yedeklendiğini sütun grafiklerle gösterir.</p>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/08_01_reports_general.png" alt="Raporlama Genel Özet"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Genel Özet ve Zaman Çizelgesi Sekmesi</div>
+                    </div>
+                </div>
+                <div id="rep-tab2" class="tab-pane">
+                    <h4>🗂️ 2. Sekme: Dosya Kategorisi ve Uzantı Dağılımı</h4>
+                    <p>Resim, video, belge, arşiv ve kod dosyalarının toplam sayı ve GB payını gösterir.</p>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/08_02_reports_category.png" alt="Raporlama Kategori Dağılımı"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Kategori ve Uzantı Dağılımı Sekmesi</div>
+                    </div>
+                </div>
+                <div id="rep-tab3" class="tab-pane">
+                    <h4>📱 3. Sekme: Cihaz Bazlı Performans ve Aktarım Hızı</h4>
+                    <p>Telefon ve disklerin ortalama kopyalama hızını ve net yedekleme sürelerini karşılaştırır.</p>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/08_03_reports_device.png" alt="Raporlama Cihaz Analizi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Cihaz Bazlı Analiz ve Performans Sekmesi</div>
+                    </div>
+                </div>
+                <div id="rep-tab4" class="tab-pane">
+                    <h4>📋 4. Sekme: Oturum Geçmişi ve Dosya Listesi</h4>
+                    <p>Üst listeden bir yedekleme tarihine tıkladığınızda altta o gün kopyalanan tüm dosyalar görünür.
+                    </p>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/08_04_reports_sessions.png" alt="Raporlama Oturum Geçmişi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Oturum Geçmişi ve Seçili Oturumun Dosya Detayları</div>
+                    </div>
+                </div>
+                <div id="rep-tab5" class="tab-pane">
+                    <h4>🔀 5. Sekme: Kaynak → Hedef Klasör Akışı</h4>
+                    <p>Hangi klasörden hangi hedef klasöre bugüne kadar kaç dosya ve kaç GB aktarıldığını gösterir.</p>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/08_05_reports_data_flow.png" alt="Raporlama Veri Akış Matrisi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Kaynak → Hedef Klasör Veri Akış Tablosu</div>
+                    </div>
+                </div>
+                <div id="rep-tab6" class="tab-pane">
+                    <h4>🏆 6. Sekme: En Büyük Dosyalar ve Hata Kayıtları</h4>
+                    <p>En çok yer kaplayan dosyaları, en sık güncellenenleri ve varsa kopyalama hatalarını listeler.</p>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/08_06_reports_file_stats.png" alt="Raporlama Dosya İstatistikleri"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">En Büyük Dosyalar ve Detaylı İstatistikler</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.2 Klasör Özellikleri ve Çift Dosya Bulma -->
+            <div class="card">
+                <h3>ℹ️ Klasör Özellikleri &amp; Birebir Aynı (Kopya) Dosyaları Bulma</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Bir klasörün içinde toplam kaç dosya olduğunu, alt klasörlerin ne kadar yer kapladığını ve en
+                        önemlisi adları farklı olsa bile içeriği birebir aynı olan <strong>çift (kopya)
+                            dosyaları</strong> bularak gereksiz disk israfını tespit etmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Belgelerim" klasörünüz çok yer kaplamaya başladı. Klasöre sağ tıklayıp
+                        <strong>Özellikler</strong> dediğinizde hangi alt klasörün en büyük olduğunu görür, 5.
+                        sekmeden aynı fotoğrafın veya PDF'in 3 farklı kopyasını tespit edebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/06_dir_props1.png" alt="Klasör Özellikleri Genel Özet"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">1. Genel Özet ve Dosya Sayıları</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/06_dir_props2.png" alt="Klasör Özellikleri Uzantılar"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">2. Dosya Türü ve Uzantı Dağılımı</div>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/06_dir_props3.png" alt="Alt Klasör Boyut Analizi"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">3. Alt Klasör Boyut Sıralaması</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/06_dir_props4.png" alt="Görsel Dağılım Grafikleri"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">4. Görsel Boyut Grafikleri</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/06_dir_props5.png" alt="Çift Dosya Tespiti" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">5. Birebir Aynı (Çift) Dosyalar</div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Yapılır?</div>
+                <ol class="step-list">
+                    <li>Sol klasör ağacından veya sağ listeden incelemek istediğiniz klasöre <strong>sağ
+                            tıklayın</strong>
+                        ve <strong>Özellikler</strong>'e basın.</li>
+                    <li>Tarama bitince sekmeler arasında dolaşarak alt klasör boyutlarını, grafikleri ve <em>Çift
+                            Dosyalar</em> sekmesini inceleyin; isterseniz sonuçları CSV, HTML veya metin dosyası olarak
+                        kaydedin.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 7: ÖN İZLEME VE DAHİLİ EDİTÖRLER -->
+        <!-- ======================================================================= -->
+        <section id="sec-editorler" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">✏️</div>
+                <div>
+                    <h2>7. Hızlı Ön İzleme, Dahili Editörler ve Word Okuyucu</h2>
+                    <p>Fotoğrafları, notları, Python kodlarını, JSON verilerini, Word belgelerini ve ZIP arşivlerini
+                        başka bir program açmadan görün ve düzenleyin</p>
+                </div>
+            </div>
+
+            <!-- 7.1 Sağ Kenar Hızlı Ön İzleme -->
+            <div class="card">
+                <h3>👁️ Sağ Kenar Hızlı Ön İzleme (<kbd>Ctrl</kbd>+<kbd>Q</kbd>)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Dosya listesinde bir fotoğrafa, nota veya kod dosyasına tek tıkla dokunduğunuzda ayrı pencere
+                        açmadan sağ tarafta içeriğini hemen görmenizi sağlar.</p>
+                    <p>Dosya listesinde bir fotoğrafa, nota, kod/JSON dosyasına, <strong>Word belgesine</strong> veya
+                        <strong>ZIP arşivine</strong> tek tıkla dokunduğunuzda ayrı bir program açmadan sağ tarafta
+                        içeriğini hemen görmenizi sağlar.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Telefon klasöründe <code>IMG_20261117.jpg</code> dosyasının ne olduğunu
+                        anlamak için dosyayı tek tek açmanıza gerek yoktur; <kbd>Ctrl</kbd>+<kbd>Q</kbd> ile ön izleme
+                        bölmesini açıp listede ok tuşlarıyla aşağı indikçe tüm fotoğrafları hızlıca gezebilirsiniz.
+                        <strong>Örnek:</strong> Bir klasörde <code>Yedek_2026.zip</code> arşivi ve birkaç Word raporu
+                        var. Bunları dışarı çıkarmadan veya Word'ün açılmasını beklemeden <kbd>Ctrl</kbd>+<kbd>Q</kbd>
+                        ile ön izleme bölmesini açıp listede tıkladıkça Word sayfasını görselleriyle birlikte
+                        okuyabilir,
+                        ZIP dosyasının içindeki klasör ve dosya listesini anında görebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_image.png" alt="Görsel Ön İzleme" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Fotoğraf Ön İzleme ve Çözünürlük Bilgisi</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_python.png" alt="Python Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Python Kodu Ön İzleme</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_md.png" alt="Markdown Ön İzleme" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Biçimli Markdown Not Ön İzleme</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_json.png" alt="Markdown Ön İzleme" <img
+                            src="screenshots/02_preview_json.png" alt="JSON Dosyası Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">JSON Dosyası Ön İzleme</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_word.png" alt="Word Belge Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Word (<code>.docx</code>) Belge Ön İzleme</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_zip.png" alt="ZIP Arşiv İçerik Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Çıkarmadan ZIP Arşivi Ön İzleme</div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Tablo üstündeki <strong>👁️ Ön İzleme</strong> düğmesine veya <kbd>Ctrl</kbd>+<kbd>Q</kbd>
+                        tuşlarına basın.</li>
+                    <li>Listedeki herhangi bir dosyaya tıklayın; içerik sağ panelde görünür. Tam ekran incelemek için
+                        sağ üstteki <strong>Tamamını Göster</strong> düğmesine basabilirsiniz.</li>
+                    <li>Listedeki herhangi bir dosyaya tıklayın; içerik sağ panelde görünür (sol mavi çizgiyi
+                        sürükleyerek paneli genişletebilirsiniz).</li>
+                    <li>Python, Markdown, JSON veya Word belgelerini tam ekran incelemek için sağ üstteki
+                        <strong>Tamamını Göster</strong> düğmesine basabilirsiniz.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 7.2 Markdown Not ve Belge Editörü -->
+            <div class="card">
+                <h3>📘 Markdown Not ve Belge Editörü (Canlı İkiye Bölünmüş Önizleme)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Hem <code>.md</code> uzantılı belgeleri okumanızı ve düzenlemenizi, hem de yedekleme
+                        oturumlarınıza başlık, liste, tablo ve uyarı kutuları içeren şık notlar yazmanızı sağlar.
+                        İsterseniz sol tarafta yazarken sağ tarafta belgenizin son halini canlı olarak görürsünüz.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir yedekleme bitiminde <strong>📝 Yedek için Açıklama Hazırla</strong>
+                        düğmesine basıp bu yedeğin içinde neler olduğunu başlık ve madde işaretleriyle yazabilir, sonra
+                        Geri Dön ekranında tek bakışta okuyabilirsiniz.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/03_editor_md.png" alt="Markdown Editör Canlı Bölünmüş Önizleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            İkiye Bölünmüş Canlı Görünüm (Solda İçindekiler ve Yazım, Sağda Canlı Önizleme)
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/03_viewer_md.png" alt="Tam Ekran Markdown Okuyucu"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            Tam Ekran Okuma Modu (İçindekiler Ağacı, Tablolar ve Arama)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki bir <code>.md</code> dosyasına sağ tıklayıp <strong>Göster/Düzenle</strong>
+                        seçin (önce güvenli okuma modunda açılır).</li>
+                    <li>Düzenlemek için <kbd>Ctrl</kbd>+<kbd>E</kbd> tuşuna, yazarken yan tarafta sonucu canlı görmek
+                        için <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> tuşuna basın.</li>
+                    <li>Ana listedeki bir <code>.md</code> dosyasına çift tıklayarak (veya sağ tıklayıp <strong>MD
+                            Göster</strong> seçerek) okuma modunda açın; doğrudan düzenlemek için sağ tıklayıp
+                        <strong>MD Düzenle</strong> deyin (yeni boş belge için üstten <strong>Editörler → Markdown (MD)
+                            Editör</strong> kullanabilirsiniz).
+                    </li>
+                    <li>Okuma modundayken düzenlemeye geçmek için <kbd>Ctrl</kbd>+<kbd>E</kbd> tuşuna, yazarken yan
+                        tarafta sonucu canlı görmek için <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> tuşuna basın.
+                    </li>
+                    <li>Üst araç çubuğundan kalın, italik, görev kutusu, tablo, görsel veya hazır şablon ekleyin; işiniz
+                        bitince <kbd>Ctrl</kbd>+<kbd>S</kbd> ile kaydedin veya HTML olarak dışa aktarın.</li>
+                </ol>
+            </div>
+
+            <!-- 7.3 Python Editörü ve Güvenli Deneme Çalıştırıcısı -->
+            <div class="card">
+                <h3>🐍 Python Kod Editörü ve Güvenli Çalıştırıcı</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p><code>.py</code> dosyalarını renkli şekilde okumanızı, düzenlemenizi, yazım hatalarını anında
+                        görmenizi ve en önemlisi <strong>orijinal dosyanızı bozmadan</strong> geçici kopya üzerinde
+                        deneme çalıştırması yapmanızı sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir Python dosyanızda ufak bir değişiklik denemek istiyorsunuz.
+                        Editörde değişikliği yapıp <kbd>F5</kbd> tuşuna bastığınızda kod geçici bir kopyadan çalışır;
+                        beğenirseniz kaydedersiniz, beğenmezseniz orijinal dosyanız hiç değişmemiş olur.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/03_editor_python.png" alt="Python Editör ve Çalıştırıcı"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Python Editör &amp; Çalıştırıcı (Hata İşaretleme ve Alt Konsol)
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/03_viewer_python.png" alt="Salt Okunur Python Görüntüleyici"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Salt-Okunur Okuma Modu (Ctrl+E ile Düzenlemeye Geçilir)</div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Bir <code>.py</code> dosyasına sağ tıklayıp <strong>Düzenle</strong> (veya ön izlemeden
+                        <strong>Tamamını Göster</strong>) seçin.
+                    </li>
+                    <li><kbd>F5</kbd> ile dosyayı çalıştırın, <kbd>F9</kbd> ile sadece seçtiğiniz satırları deneyin.
+                    </li>
+                    <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> ile geçmiş yedek sürümleriyle farkını görün;
+                        detaylı rehber için editör içinde <kbd>F1</kbd> tuşuna basın.</li>
+                    <li>Bir <code>.py</code> dosyasına sağ tıklayıp <strong>Düzenle</strong> seçin (çift tıklama veya
+                        ön izlemedeki <strong>Tamamını Göster</strong> ise güvenli okuma modunda açar; boş sayfa için
+                        üstten <strong>Editörler → Python Editör</strong> açılabilir).</li>
+                    <li><kbd>F5</kbd> ile dosyayı orijinalini bozmadan çalıştırın, <kbd>F9</kbd> ile sadece seçtiğiniz
+                        satırları deneyin.</li>
+                    <li>Bir fonksiyon veya sınıfın nerede yazıldığını görmek için üzerine <kbd>Ctrl</kbd>+Sol Tıklayın
+                        (veya <kbd>F12</kbd>'ye basın); <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> ile geçmiş
+                        yedek sürümleriyle farkını görün.</li>
+                </ol>
+            </div>
+
+            <!-- 7.4 JSON Görüntüleyici ve Editörü -->
+            <div class="card">
+                <h3>🧾 JSON Veri Görüntüleyici ve Editörü</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Karmaşık görünen <code>.json</code> ve <code>.jsonl</code> ayar/veri dosyalarını açılır-kapanır
+                        bir ağaç, renkli metin veya Excel benzeri tablo olarak kolayca okumanızı ve bozuk satırları tek
+                        tıkla onarmanızı sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Programdan dışa aktardığınız <code>ib_profiller.json</code> dosyasını
+                        açıp <strong>📊 Tablo</strong> görünümüne geçtiğinizde tüm profillerinizi Excel tablosu gibi
+                        satır satır görüp tek tıkla CSV (Excel) dosyası olarak kaydedebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="screenshot-figure">
+                        <img src="screenshots/03_editor_JSON.png" alt="JSON Editör Bölünmüş Ağaç ve Kod Görünümü"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            ◫ Bölünmüş Görünüm: Solda Açılır Ağaç, Sağda Renkli Kod ve Üstte Sürüm Farkı
+                        </div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/03_editor_JSON_table.png"
+                            alt="JSON Editör Tablo Görünümü ve CSV Dışa Aktar" onclick="openLightbox(this)">
+                        <div class="screenshot-caption">
+                            📊 Tablo Görünümü: Listeleri Sıralayın, Filtreleyin ve CSV Olarak Kaydedin
+                        </div>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki veya aramadaki bir <code>.json</code> / <code>.jsonl</code> dosyasına sağ
+                        tıklayıp <strong>Göster/Düzenle</strong> deyin.</li>
+                    tıklayıp <strong>JSON Düzenle</strong> deyin (çift tıklama güvenli okuma modunda açar; boş
+                    JSON açmak için üstten <strong>Editörler → JSON Editör</strong> seçebilirsiniz).</li>
+                    <li>Üst çubuktan <em>Ağaç, Kod, Bölünmüş</em> veya <em>Tablo</em> görünümlerinden size en rahat
+                        olanı seçin.</li>
+                    <li>Düzenleme moduna geçip (<kbd>Ctrl</kbd>+<kbd>E</kbd>) ağaçtan düğüm ekleyip silebilir, hatalı
+                        JSON'da <strong>🩹 Hızlı Onarım</strong> aracını kullanabilir ve <kbd>F1</kbd> ile JSON
+                        kılavuzunu açabilirsiniz.</li>
+                </ol>
+            </div>
+
+            <!-- 7.5 Word (.docx) Belge Okuyucu -->
+            <div class="card">
+                <h3>📄 Word (<code>.docx</code>) Belge Okuyucu (Kağıt Görünümü, Okuma Temaları ve Akıllı Gezinme)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Microsoft Word'ün açılmasını beklemeden veya belgeyi yanlışlıkla değiştirme riski olmadan
+                        <code>.docx</code> dosyalarını göz yormayan <strong>Beyaz Kağıt</strong>, <strong>Sepya</strong>
+                        veya <strong>Gece Modu</strong> temalarında okumanızı sağlar. İsterseniz metni ortalanmış
+                        <strong>A4 kağıt</strong> düzeninde, isterseniz pencere genişliğine yayılan
+                        <strong>Akışkan</strong>
+                        düzende görüntüleyebilirsiniz. Program belgeyi kapattığınızda kaldığınız yeri hatırlar ve bir
+                        sonraki
+                        açılışta sizi doğrudan oraya götürür.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> 40 sayfalık bir sözleşme veya ders notunu akşam karanlıkta okuyorsunuz
+                        ve
+                        18. sayfada ara verdiniz. Okuma temasını <strong>Gece Modu</strong>'na alıp <kbd>F10</kbd> ile
+                        <strong>Odak Modu</strong>'na geçerek dikkatinizi dağıtacak tüm çubukları gizleyebilirsiniz.
+                        Ertesi gün dosyayı yeniden açtığınızda program sizi doğrudan 18. sayfadan başlatır.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/03_editor_word.png" alt="Dahili Word Belge Okuyucu"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Word (<code>.docx</code>) Okuyucu: 7 Başlıklı Menü, Çok Sekmeli Gezinme Paneli, Okuma Temaları
+                        ve Kağıt Görünümü
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki bir <code>.docx</code> belgesine sağ tıklayıp <strong>Göster (Word
+                            Okuyucu)</strong> deyin (veya Hızlı Ön İzleme açıkken <strong>Tamamını Göster</strong>
+                        düğmesine basın).</li>
+                    <li>Üst menüden <strong>Görünüm → Okuma Teması</strong> yolunu izleyerek <em>Beyaz Kağıt</em>,
+                        <em>Sepya</em> veya <em>Gece Modu</em> seçin; <strong>Görünüm → Sayfa Düzeni</strong> ile
+                        <em>A4 ↔ Akışkan</em> arasında geçiş yapın.
+                    </li>
+                    <li>Dikkat dağıtan üst araçları gizlemek için <kbd>F10</kbd> (<strong>Odak Modu</strong>), pencereyi
+                        tam ekran yapmak için <kbd>F11</kbd> tuşuna basın.</li>
+                    <li>Önemli bir satırı işaretlemek için <kbd>Ctrl</kbd>+<kbd>B</kbd> ile <strong>Yer İmi</strong>
+                        koyun; <kbd>F2</kbd> / <kbd>Shift</kbd>+<kbd>F2</kbd> ile yer imleri arasında atlayın. Belirli
+                        bir başlığa, sayfaya (<code>S12</code>) veya tabloya (<code>T3</code>) tek hamlede gitmek için
+                        <kbd>Ctrl</kbd>+<kbd>G</kbd> (<strong>Hızlı Atla</strong>) penceresini kullanın.
+                    </li>
+                    <li>Yazı ve resimleri büyütüp küçültmek için <kbd>Ctrl</kbd>+Fare Tekerleğini veya
+                        <kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>-</kbd>/<kbd>0</kbd> kısayollarını kullanın; belgeyi
+                        dışarıda Word ile düzenleyip okuyucuya döndüğünüzde çıkan uyarı şeridine tıklayarak veya
+                        <kbd>F5</kbd> (<kbd>Ctrl</kbd>+<kbd>R</kbd>) ile kaldığınız yeri kaybetmeden yenileyin.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 7.5.1 Çok Sekmeli Sol Gezinme Paneli ve Gelişmiş Belge İçi Arama -->
+            <div class="card">
+                <h3>📑 4 Sekmeli Sol Gezinme Paneli ve Gelişmiş Belge İçi Arama</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Uzun Word belgelerinde yalnızca başlıklar arasında değil; tablolarda, gömülü resimlerde ve
+                        yorum/dipnotlarda da saniyeler içinde gezinmenizi sağlar. Ayrıca belge içinde büyük/küçük harf
+                        duyarlı, tam kelime, Türkçe karakter duyarsız ve sadece başlıklara veya tablolara özel arama
+                        yapmanıza imkân verir.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> 60 sayfalık bir raporda <em>"Bütçe"</em> kelimesinin sadece
+                        <strong>tablolarda</strong> geçtiği yerleri bulmak istiyorsunuz. Arama kutusuna kelimeyi yazıp
+                        kapsamı <strong>Yalnızca Tablolar</strong> seçtiğinizde, altta açılan sonuç çekmecesi eşleşen
+                        tüm satırları başlıklarıyla listeler; birine tıkladığınızda doğrudan o tabloya zıplarsınız.
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Sol panel kapalıysa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> ile açın ve aradaki ayırıcı
+                        çizgiyi sürükleyerek panel genişliğini kendinize göre ayarlayın.</li>
+                    <li>Paneldeki 4 sekmeden ihtiyacınız olanı seçin: <strong>📑 Başlıklar</strong> (anlık filtreleme ve
+                        okudukça aktif başlığı işaretleyen Scroll-Spy), <strong>▦ Tablolar</strong>,
+                        <strong>🖼️ Görseller</strong> veya <strong>💬 Notlar</strong> (yorumlar, dipnotlar ve
+                        sonnotlar).
+                    </li>
+                    <li>Belge içinde arama yapmak için <kbd>Ctrl</kbd>+<kbd>F</kbd> tuşuna basın; gerekirse
+                        <code>Aa</code> (Büyük/Küçük Harf), <code>\b</code> (Tam Kelime), <code>.*</code> (Düzenli
+                        İfade) veya <strong>Kapsam</strong> filtresini seçin.
+                    </li>
+                    <li><kbd>Enter</kbd> / <kbd>F3</kbd> ile sonraki eşleşmeye,
+                        <kbd>Shift</kbd>+<kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd> ile önceki eşleşmeye geçin;
+                        birden fazla sonuç varsa açılan <strong>Sonuç Çekmecesi</strong>'nden istediğiniz satıra
+                        tıklayın.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 7.5.2 Etkileşimli Görseller (Lightbox), Akıllı Tablolar ve Tıklanabilir Bağlantılar -->
+            <div class="card">
+                <h3>🖼️ Etkileşimli Görseller (Lightbox), Akıllı Tablolar ve Tıklanabilir Bağlantılar</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Word belgesinin içindeki resimleri, tabloları, web bağlantılarını ve dipnotları yalnızca
+                        izlemekle
+                        kalmayıp doğrudan kullanmanızı sağlar. Resimleri büyüterek inceleyebilir, tek tıkla klasöre
+                        çıkarabilir; tabloları biçimi bozulmadan Excel'e veya Markdown'a aktarabilirsiniz.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir teknik rapordaki küçük şemayı net göremediniz ve içindeki veriyi de
+                        Excel'e almak istiyorsunuz. Şemaya çift tıklayıp Lightbox'ta <code>%200</code> büyüterek
+                        inceleyebilir, ardından belgedeki tabloya sağ tıklayıp <strong>Tabloyu Excel'e Kopyala
+                            (TSV)</strong> diyerek doğrudan Excel'e yapıştırabilirsiniz.
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Görseller İçin:</strong> Herhangi bir görsele çift tıklayarak <strong>Lightbox</strong>
+                        penceresini açın (<code>%25–%400</code> yakınlaştırma ve <code>90°</code> döndürme). Görsele sağ
+                        tıklayıp <em>Farklı Kaydet</em> veya <em>Panoya Kopyala</em> seçin; belgedeki tüm resimleri tek
+                        seferde almak için <strong>Araçlar → Tüm Gömülü Görselleri Klasöre Çıkar...</strong> menüsünü
+                        kullanın.</li>
+                    <li><strong>Tablolar İçin:</strong> Herhangi bir tablonun üzerine sağ tıklayarak <strong>Excel'e
+                            Kopyala (TSV)</strong>, <strong>Markdown Olarak Kopyala</strong> veya <strong>CSV Olarak
+                            Dışa Aktar...</strong> komutlarından birini seçin.</li>
+                    <li><strong>Bağlantı ve Dipnotlar İçin:</strong> Mavi köprülere tıklayarak güvenli web/e-posta
+                        bağlantılarını açın (veya sağ tıkla adresi kopyalayın); üst simge halindeki dipnot/sonnot
+                        numaralarına (<code>¹</code>, <code>²</code>) tıklayarak doğrudan ilgili nota atlayın.</li>
+                </ol>
+            </div>
+
+            <!-- 7.5.3 Biçimli Kopyalama, Dışa Aktarma (HTML / Markdown), Yazdırma, Revizyonlar ve Teknik Denetçi -->
+            <div class="card">
+                <h3>📤 Biçimli Kopyalama, Dışa Aktarma (HTML / Markdown), Yazdırma, Revizyonlar ve Teknik Denetçi</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Okuduğunuz Word belgesini biçimini kaybetmeden başka programlara aktarmanızı, tarayıcıda
+                        açılabilen
+                        tek parça bir HTML sayfasına veya Markdown notuna dönüştürmenizi, belge içindeki düzeltme
+                        izlerini (Track Changes) görmenizi ve dosyanın gizli teknik bilgilerini (makro, font, SHA-256)
+                        denetlemenizi sağlar.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> İş arkadaşınızın gönderdiği sözleşmede neleri eklediğini veya sildiğini
+                        görmek, ardından da temiz halini tarayıcıda açılıp yazdırılabilen bir HTML dosyası olarak
+                        saklamak istiyorsunuz. Üstten <strong>Revizyonları Göster</strong>'i açıp yeşil/kırmızı
+                        değişiklikleri inceledikten sonra <strong>Dışa Aktar → HTML Olarak Dışa Aktar</strong> ile tüm
+                        resimleri gömülü tek bir HTML dosyası üretebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Biçimli Kopyalama:</strong> Belgenin bir bölümünü seçip (veya seçmeden tamamını)
+                        <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> tuşlarına basın; başlık, renk ve tablolar
+                        korunmuş şekilde Word/Outlook'a yapıştırın.
+                    </li>
+                    <li><strong>Dışa Aktarma ve Yazdırma:</strong> <strong>Dışa Aktar</strong> menüsünden
+                        <em>HTML (Çevrimdışı / Base64)</em> veya <em>Markdown (.md)</em> seçin; yazdırmak için
+                        <kbd>Ctrl</kbd>+<kbd>P</kbd> tuşlarına basın.
+                    </li>
+                    <li><strong>Revizyon ve Teknik Denetçi:</strong> Belgede izlenen değişiklikler varsa
+                        <strong>Görünüm → Revizyonları Göster / Gizle</strong> ile kontrol edin. <strong>Araçlar →
+                            Belge Özellikleri ve Teknik Denetçi...</strong> (veya üstteki bilgi şeridine tıklama) ile
+                        yazar, sayfa/kelime, makro/OLE güvenliği, SHA-256 ve font eşleştirmesini inceleyin.
+                    </li>
+                    <li><strong>Pencere İçi Sürüm Karşılaştırma:</strong> Üst bilgi şeridinde <strong>🕒 X Yedek
+                            Sürüm</strong> rozeti görünüyorsa tıklayarak (veya <strong>Araçlar → Yedek Sürümler ve
+                            Karşılaştır...</strong> ile) belgenin önceki yedekleriyle farkını doğrudan açın.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 8: KISAYOLLAR VE SIK SORULAN SORULAR -->
+        <!-- ======================================================================= -->
+        <section id="sec-kisayollar" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">⌨️</div>
+                <div>
+                    <h2>8. Pratik Kısayol Tuşları ve Sık Sorulan Sorular</h2>
+                    <p>İşinizi hızlandıran tuş kombinasyonları ve kullanıcıların en çok merak ettiği sorular</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>⌨️ Klavye Kısayolları</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tuş / Kısayol</th>
+                                <th>Nerede Çalışır?</th>
+                                <th>Ne Yapar?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><kbd>F1</kbd></td>
+                                <td>Ana Pencere, Editörler &amp; Word Okuyucu</td>
+                                <td>Kısayollar listesini veya bulunduğunuz editörün/okuyucunun kendi yardım kılavuzunu
+                                    açar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>F5</kbd></td>
+                                <td>Ana Pencere / Editörler / Word Okuyucu</td>
+                                <td>Klasörü yeniler / Python kodunu çalıştırır / Markdown'a tarih-saat ekler / Word
+                                    belgesini diskten yeniler.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Q</kbd></td>
+                                <td>Ana Pencere</td>
+                                <td>Sağ taraftaki Hızlı Ön İzleme penceresini açar veya kapatır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>F</kbd></td>
+                                <td>Ana Pencere / Editörler</td>
+                                <td>Açık klasör içinde hızlı arama kutusuna geçer / Editörde kelime arar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></td>
+                                <td>Ana Pencere</td>
+                                <td>Gelişmiş Arama (Dosya, Word ve ZIP içi arama) penceresini açar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>T</kbd> / <kbd>Ctrl</kbd> + <kbd>W</kbd></td>
+                                <td>Dosya Gezgini</td>
+                                <td>Yeni klasör sekmesi açar / Aktif sekmeyi kapatır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>V</kbd> / <kbd>Ctrl</kbd> + <kbd>A</kbd></td>
+                                <td>Klasör Listesi</td>
+                                <td>Kopyaladığınız klasör adresine gider / Klasördeki tüm öğeleri seçer.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Backspace</kbd> / <kbd>Alt</kbd> + <kbd>← →</kbd></td>
+                                <td>Klasör Listesi</td>
+                                <td>Bir üst klasöre çıkar / Gezinti geçmişinde geri ve ileri gider.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>E</kbd> / <kbd>Ctrl</kbd> + <kbd>S</kbd></td>
+                                <td>Tüm Editörler</td>
+                                <td>Okuma ↔ Düzenleme modu arasında geçiş yapar / Dosyayı kaydeder.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></td>
+                                <td>Markdown Editör</td>
+                                <td>Solda yazım, sağda canlı sonuç gösteren bölünmüş ekranı açar / kapatır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>F12</kbd> / <kbd>Ctrl</kbd> + Sol Tık</td>
+                                <td>Python Editör</td>
+                                <td>Seçili fonksiyon veya sınıfın (başka dosyalardakiler dahil) tanımına atlar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd></td>
+                                <td>Python, Markdown &amp; Word Okuyucu</td>
+                                <td>Kodu, biçimli notu veya Word belgesini Word'e yapıştırılmaya hazır renkli biçimde
+                                    kopyalar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>G</kbd></td>
+                                <td>Word Okuyucu / Editörler</td>
+                                <td>Hızlı Atla paletini (başlık, sayfa S12, tablo T3, yer imi) veya satıra git
+                                    penceresini açar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>B</kbd> / <kbd>F2</kbd></td>
+                                <td>Word Okuyucu</td>
+                                <td>Geçerli satıra yer imi ekler/kaldırır; <kbd>F2</kbd> /
+                                    <kbd>Shift</kbd>+<kbd>F2</kbd> ile yer imlerine atlar.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><kbd>F10</kbd> / <kbd>F11</kbd></td>
+                                <td>Word Okuyucu</td>
+                                <td>Odak okuma modunu (<kbd>F10</kbd>) veya tam ekranı (<kbd>F11</kbd>) açıp kapatır.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>P</kbd></td>
+                                <td>Word Okuyucu</td>
+                                <td>Belgeyi Microsoft Word veya tarayıcıda A4 HTML önizlemesi üzerinden yazdırır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></td>
+                                <td>Python, MD &amp; Word Okuyucu</td>
+                                <td>Soldaki kod yapısı / başlıklar (İçindekiler) panelini açar veya kapatır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> / Tekerlek</td>
+                                <td>Editörler &amp; Word Okuyucu</td>
+                                <td>Yazı boyutunu veya Word belgesi yakınlaştırma oranını (%50–%300) ayarlar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd></td>
+                                <td>Python &amp; JSON Editör</td>
+                                <td>Açık dosyanın geçmiş yedek sürümleriyle farkını karşılaştırır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Esc</kbd></td>
+                                <td>Tüm Pencereler &amp; Editörler</td>
+                                <td>Önce arama/değiştir kutusunu temizler; okuma modunda veya kaydedilmemiş değişiklik
+                                    yoksa pencereyi kapatır (kaydedilmemiş değişiklik varsa açık kalır).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 24px;">❓ Sıkça Sorulan Sorular (SSS)</h3>
+
+                <details class="faq-item">
+                    <summary>1. Yedek aldığım harici disk şu an takılı değil; yine de hangi dosyaların ne zaman
+                        yedeklendiğini görebilir miyim?</summary>
+                    <p>Evet. <strong>⏪ Geri Dön</strong> penceresi tüm geçmişi diski taramaya gerek duymadan kendi
+                        kayıt defterinden gösterir. Diskiniz çekmecede dursa bile hangi tarihte hangi dosyaların
+                        yedeklendiğini ve yazdığınız oturum notlarını görebilirsiniz; diski sadece fiilen dosya geri
+                        yükleyeceğiniz zaman takmanız yeterlidir.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>2. USB belleğimi başka bir USB yuvasına taktığımda sürücü harfi (D: yerine G:) değişirse
+                        yedekleme bozulur mu?</summary>
+                    <p>Hayır. Program USB belleğinizin harfine değil, kendi fiziksel donanım kimliğine bakar. Bu yüzden
+                        harf değişse bile doğru USB belleği otomatik bulup güvenle çalışır. Tam tersine, başka bir USB
+                        bellek aynı harfi alsa bile yanlışlıkla oraya yedekleme yapmasını engeller.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>3. Eski bir tarihteki dosyaya geri döndüğümde mevcut dosyam veya eski sürüm silinir mi?
+                    </summary>
+                    <p>Hayır. Geri dönüş işlemi dosyayı <code>_ib_versions</code> klasöründen kopyalayarak yapar;
+                        böylece
+                        eski sürüm yerinde kalır. Ayrıca mevcut güncel dosyanız da kaybolmasın diye geri yükleme öncesi
+                        otomatik olarak yedeklenir.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>4. Telefonumu kabloyla bağladım ama cihaz listesinde görünmüyor, ne yapmalıyım?</summary>
+                    <p>Telefonunuzun ekran kilidini açın ve üstten inen USB bildiriminden bağlantı türünü <strong>"Dosya
+                            Aktarımı (MTP)"</strong> olarak seçin. Sonra programın sol üstündeki <strong>🔄
+                            Yenile</strong> düğmesine basın.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>5. Bir profilin sadece birkaç kuralını çalıştırmak veya tüm profilleri tek seferde
+                        yedeklemek için ne yapmalıyım?</summary>
+                    <p>Sağ alttaki <strong>🔍 Analiz Et</strong> düğmesine <strong>sağ tıklayın</strong>. Sadece
+                        seçili profilin bazı kuralları için <strong>🎯 Kural Bazında Analiz Yap...</strong>, tüm
+                        profilleri tek seferde çalıştırmak için <strong>📦 Toplu Analiz...</strong> seçeneğini kullanın.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>6. Kaynak bilgisayardan sildiğim bir dosya yedekte de hemen silinir mi?</summary>
+                    <p>Profil ayarlarınızın 4. sekmesinde silinen dosya koruması açıksa, kaynaktan sildiğiniz dosyalar
+                        ana klasörden kaldırılırken çöpe gitmez; <code>_ib_versions\&lt;Profil&gt;\_deleted</code>
+                        klasöründe belirlediğiniz gün sayısı kadar güvenle saklanır.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>7. Word (.docx) veya sıkıştırılmış (.zip) dosyaların içindeki yazıları Gelişmiş Arama ile
+                        bulabilir miyim?</summary>
+                    <p>Evet. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> ile Gelişmiş Arama'yı açıp <strong>Dosya İçi
+                            Metin &amp; ZIP</strong> sekmesine geçin. <em>.docx içinde ara</em> ve <em>.zip içinde
+                            ara</em> kutularını işaretleyerek Word belgelerinin ve arşivlerin içindeki kelimeleri
+                        ek bir program kurmadan arayabilirsiniz.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>8. Bir yedekleme profilinin adını değiştirirsem eski yedek geçmişim kaybolur mu?</summary>
+                    <p>Hayır. Profili <strong>Düzenle</strong> ile yeniden adlandırdığınızda geçmiş oturumlarınız,
+                        oturum notlarınız ve eski sürüm kayıtlarınız yeni ada otomatik aktarılır.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>9. Yedeklemeye nasıl not ekleyebilirim ve sonra nerede görürüm?</summary>
+                    <p>Yedekleme penceresindeki <strong>📝 Yedek için Açıklama Hazırla</strong> düğmesinden veya
+                        <strong>⏪ Geri Dön → 2. Sekme</strong>'deki herhangi bir tarih satırına sağ tıklayarak not
+                        yazabilirsiniz. Notlu oturumların yanında <code>📝</code> simgesi çıkar ve seçildiğinde üstte
+                        parlak yeşil bir özet bandı görünür; çift tıkladığınızda notun tamamı açılır.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>10. Python Editörde F5 ile kod denediğimde orijinal dosyam değişir mi?</summary>
+                    <p>Hayır. Varsayılan çalışma şekli geçici kopya üzerinden çalışır; siz özellikle
+                        <strong>Kaydet</strong>
+                        demedikçe orijinal dosyanıza dokunulmaz.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>11. Word (.docx) belgelerini Microsoft Word açmadan okuyup değişen yerlerini görebilir
+                        miyim?</summary>
+                    <p>Evet. Hızlı Ön İzleme (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) veya sağ tık <strong>Göster (Word
+                            Okuyucu)</strong>
+                        ile Word belgesini içindeki görseller ve tablolarla kağıt görünümünde okuyabilirsiniz. Analiz
+                        veya
+                        Geri Dön ekranında sağ tıklayıp <strong>Değişenler</strong> dediğinizde ise eski ve yeni sürümün
+                        farklarını yan yana görebilir, tarayıcıda HTML raporu alabilir veya isterseniz tek tıkla
+                        Microsoft
+                        Word içinde karşılaştırabilirsiniz.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>12. Sıkıştırılmış (.zip) bir dosyanın içinde ne olduğunu dışarı çıkarmadan görebilir miyim?
+                    </summary>
+                    <p>Evet. Ana pencerede <kbd>Ctrl</kbd>+<kbd>Q</kbd> ile Hızlı Ön İzleme'yi açıp bir
+                        <code>.zip</code>
+                        dosyasına tıkladığınızda (veya Gelişmiş Arama'da ön izleme panelini açtığınızda), arşivi dışarı
+                        çıkarmaya gerek kalmadan içindeki klasör ve dosyaların listesini, boyutlarını ve sıkıştırma
+                        özetini anında görebilirsiniz.
+                    </p>
+                </details>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Okuma ilerleme çubuğu ve aktif menü takibi
+        window.addEventListener('scroll', () => {
+            const docEl = document.documentElement;
+            const scrollTop = docEl.scrollTop || document.body.scrollTop;
+            const scrollHeight = docEl.scrollHeight - docEl.clientHeight;
+            const pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            document.getElementById('reading-progress').style.width = pct + '%';
+
+            const sections = document.querySelectorAll('.doc-section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            let currentId = 'sec-genel';
+            sections.forEach(sec => {
+                const rect = sec.getBoundingClientRect();
+                if (rect.top <= 140) {
+                    currentId = sec.id;
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+            });
+        });
+
+        // Açık / Koyu Tema Geçişi
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById('themeToggleBtn');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                btn.textContent = '🌙 Koyu Tema';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                btn.textContent = '☀️ Açık Tema';
+            }
+        }
+
+        // Tam Ekran Görsel Büyütme (Lightbox)
+        function openLightbox(imgEl) {
+            const modal = document.getElementById('lightbox-modal');
+            const modalImg = document.getElementById('lightbox-img');
+            const modalCap = document.getElementById('lightbox-caption');
+            modalImg.src = imgEl.src;
+            modalCap.textContent = imgEl.alt || '';
+            modal.classList.add('open');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.remove('open');
+        }
+
+        // Raporlama Sekmeleri Geçişi
+        function switchReportTab(evt, paneId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            evt.currentTarget.classList.add('active');
+            document.getElementById(paneId).classList.add('active');
+        }
+
+        // Kod / Klasör Yapısı Kopyalama
+        function copyPreText(btn) {
+            const codeEl = btn.parentElement.querySelector('code');
+            if (!codeEl) return;
+            navigator.clipboard.writeText(codeEl.innerText).then(() => {
+                const old = btn.textContent;
+                btn.textContent = '✅ Kopyalandı';
+                setTimeout(() => { btn.textContent = old; }, 1600);
+            });
+        }
+
+        // Canlı Rehber Arama Filtresi
+        function filterHelpSections() {
+            const input = document.getElementById('helpSearchInput');
+            const clearBtn = document.getElementById('searchClearBtn');
+            const q = input.value.trim().toLowerCase();
+            clearBtn.style.display = q ? 'block' : 'none';
+
+            document.querySelectorAll('.doc-section').forEach(sec => {
+                if (!q) {
+                    sec.style.display = '';
+                    return;
+                }
+                const txt = sec.innerText.toLowerCase();
+                sec.style.display = txt.includes(q) ? '' : 'none';
+            });
+        }
+
+        function clearHelpSearch() {
+            const input = document.getElementById('helpSearchInput');
+            input.value = '';
+            filterHelpSections();
+            input.focus();
+        }
+
+        // Klavye kısayolları (Ctrl+K arama, ESC Lightbox kapatma)
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                document.getElementById('helpSearchInput').focus();
+            } else if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

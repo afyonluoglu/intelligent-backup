@@ -1,0 +1,58 @@
+# Log, test and some initial files
+*.log
+*.txt
+test*
+project plan-*
+
+# Settings and configuration files
+*.json
+*.db
+
+# URL files
+*.url
+
+# Install Files
+__pycache__/
+dist/
+build/
+*.spec
+*.iss
+*.cfg
+*.ico
+*.exe
+*.bak
+
+# Ignore original install package and "required libraries" list
+# !intelligent_backup_install.exe < Bu dosya RELEASES bölümüne manuel ekleniyor
+!requirements.txt
+
+# Python bytecode files
+*.py[cod]
+*$py.class
+*.so
+
+# Batch and Backup files 
+*.bat
+*.zip
+
+# Temporary dir, subdirs and its files, other project files 
+TEMP/
+**/TEMP/
+_Archive/
+_Training/
+assets/
+ib-venv/
+*.jpg
+*.docx
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+.ruff_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+

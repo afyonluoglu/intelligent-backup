@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Backup — Python Editör &amp; Çalıştırıcı Yardım Kılavuzu (F1)</title>
+    <style>
+        :root[data-theme="dark"] {
+            --bg-main: #0f141c;
+            --bg-sidebar: #151c28;
+            --bg-card: #1a2332;
+            --bg-code: #111722;
+            --bg-kbd: #243247;
+            --text-primary: #ecf2f8;
+            --text-secondary: #9fb1c6;
+            --text-muted: #6e8299;
+            --border: #2a3950;
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.16);
+            --green: #22c55e;
+            --green-soft: rgba(34, 197, 94, 0.15);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.15);
+            --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.15);
+        }
+        :root[data-theme="light"] {
+            --bg-main: #f4f7fb;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-code: #f1f5f9;
+            --bg-kbd: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.1);
+            --green: #16a34a;
+            --green-soft: rgba(22, 163, 74, 0.12);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.12);
+            --red: #dc2626;
+            --red-soft: rgba(220, 38, 38, 0.12);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+        }
+        aside {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .brand {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .search-box {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-code);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            margin-bottom: 12px;
+            outline: none;
+        }
+        .search-box:focus { border-color: var(--accent); }
+        .theme-btn {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.84rem;
+            margin-bottom: 16px;
+        }
+        .theme-btn:hover { border-color: var(--accent); }
+        nav a {
+            display: block;
+            padding: 7px 10px;
+            border-radius: 7px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            margin-bottom: 3px;
+            transition: background 0.15s, color 0.15s;
+        }
+        nav a:hover { background: var(--accent-soft); color: var(--text-primary); }
+        main {
+            flex: 1;
+            padding: 28px 36px 60px;
+            max-width: 1080px;
+        }
+        .hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+        }
+        .hero h1 { font-size: 1.65rem; margin-bottom: 8px; }
+        .hero p { color: var(--text-secondary); font-size: 0.96rem; }
+        .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .pill {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+        section.hidden-by-search { display: none; }
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        h3 { font-size: 0.98rem; margin: 14px 0 6px; color: var(--accent); }
+        p, li { color: var(--text-secondary); font-size: 0.92rem; }
+        ul { padding-left: 20px; margin: 6px 0 10px; }
+        li { margin-bottom: 5px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px;
+            font-size: 0.89rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th { color: var(--text-primary); background: var(--bg-code); font-weight: 600; }
+        kbd {
+            display: inline-block;
+            padding: 2px 7px;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-kbd);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            box-shadow: inset 0 -1px 0 rgba(0,0,0,0.25);
+        }
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            margin: 8px 0 12px;
+        }
+        .tip {
+            background: var(--green-soft);
+            border-left: 4px solid var(--green);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.89rem;
+        }
+        .warn {
+            background: var(--amber-soft);
+            border-left: 4px solid var(--amber);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.89rem;
+        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+        .mini-card {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px 14px;
+        }
+        .mini-card strong { color: var(--text-primary); display: block; margin-bottom: 4px; }
+        @media (max-width: 860px) {
+            body { flex-direction: column; }
+            aside { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+            main { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="brand">🐍 Python Editör Yardımı</div>
+        <div class="subtitle">Intelligent Backup — Kısayol &amp; Kullanım Kılavuzu</div>
+        <input type="text" id="helpSearch" class="search-box" placeholder="🔎 Kısayol veya özellik ara...">
+        <button id="themeToggle" class="theme-btn">☀️ Açık Temaya Geç</button>
+        <nav>
+            <a href="#sec-genel">1. Genel Bakış &amp; Açma Yolları</a>
+            <a href="#sec-dosya">2. Dosya, Kayıt &amp; Bağlam Koruması</a>
+            <a href="#sec-duzen">3. Akıllı Düzenleme &amp; Girintileme</a>
+            <a href="#sec-satir">4. Hızlı Satır İşlemleri</a>
+            <a href="#sec-arama">5. Bul ve Değiştir (Ctrl+H)</a>
+            <a href="#sec-calistir">6. Çalıştırma, Konsol &amp; Traceback</a>
+            <a href="#sec-analiz">7. Sözdizimi, Outline &amp; Tamamlama</a>
+            <a href="#sec-bicim">8. Kod Temizleme &amp; Biçimlendirme</a>
+            <a href="#sec-yedek">9. Intelligent Backup Entegrasyonu</a>
+            <a href="#sec-ozet">10. Tüm Kısayollar Özeti</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="hero">
+            <h1>🐍 Intelligent Backup — Python Editör &amp; Çalıştırıcı</h1>
+            <p>
+                Python dosyalarınızı uygulama içinden çıkmadan renklendirilmiş sözdizimiyle inceleyebilir, akıllı editör
+                kısayollarıyla düzenleyebilir, izole alt süreçte canlı konsol çıktısıyla çalıştırabilir ve kaydetmeden
+                önce disk farkını veya geçmiş yedek sürümlerini karşılaştırabilirsiniz.
+            </p>
+            <div class="pill-row">
+                <span class="pill">F1: Bu Yardım</span>
+                <span class="pill">F5: Çalıştır</span>
+                <span class="pill">F9: Seçili Kodu Çalıştır</span>
+                <span class="pill">Ctrl+H: Bul &amp; Değiştir</span>
+                <span class="pill">Ctrl+Shift+O: Kod Yapısı</span>
+                <span class="pill">Ctrl+Space: Tamamlama</span>
+            </div>
+        </div>
+
+        <section id="sec-genel">
+            <h2>🚀 1. Genel Bakış ve Editörü Açma Yolları</h2>
+            <ul>
+                <li><strong>Doğrudan Sağ Tık Menüsü:</strong> Ana pencerede sağ dosya tablosunda herhangi bir <code>.py</code> veya <code>.pyw</code> dosyasına sağ tıklayıp <strong>🐍 Göster/Düzenle</strong> seçeneğine tıklayın.</li>
+                <li><strong>Ön İzleme Panelinden:</strong> Sağdaki Hızlı Ön İzleme panelinde <strong>Tamamını Göster</strong> düğmesine basın.</li>
+                <li><strong>Yedek Sürümü Karşılaştırmasından:</strong> Sürüm farkı ekranında dosya yoluna tıkladığınızda dosya <em>Salt-Okunur Korumalı</em> olarak açılır.</li>
+            </ul>
+            <div class="tip">
+                <strong>İpucu:</strong> Üst menü çubuğunda (<strong>Dosya, Düzen, Görünüm, Çalıştır, Yedekleme, Yardım</strong>) tüm özellikler kısayollarıyla listelenir; sık kullanılan <strong>▶️ Çalıştır (F5)</strong> düğmesi araç çubuğunda her zaman elinizin altındadır.
+            </div>
+        </section>
+
+        <section id="sec-dosya">
+            <h2>💾 2. Dosya Yönetimi, Kayıt ve Bağlam Koruması</h2>
+            <table>
+                <thead><tr><th>Kısayol</th><th>Menü Yolu</th><th>Açıklama</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Dosya → Kaydet</td><td>Değişiklikleri UTF-8 ve dosyanın mevcut satır sonu (<code>CRLF</code>/<code>LF</code>) biçimini koruyarak atomik olarak kaydeder.</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Dosya → Farklı Kaydet</td><td>Kodu yeni bir yerel dosya yoluna kaydeder ve o dosya üzerinden düzenlemeye devam eder.</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Dosya → Diskten Yeniden Yükle</td><td>Dosyayı diskten tekrar okur (kaydedilmemiş değişiklik varsa onay ister).</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Dosya → Kapat</td><td>Pencereyi kapatır; kaydedilmemiş değişiklik (başlıkta <code>*</code>) varsa <strong>Kaydet / Kaydetme / İptal</strong> sorar. (<kbd>Esc</kbd> pencereyi kapatmaz, açık alt panelleri kapatıp editöre döner.)</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Dosya → Salt-Okunur / Düzenleme Modu</td><td>Yerel dosyada Salt-Okunur ve Düzenleme modları arasında hızla geçiş yapar.</td></tr>
+                </tbody>
+            </table>
+            <div class="warn">
+                <strong>MTP ve Yedek Sürümü Koruması:</strong> Telefon (MTP) geçici önizleme klasöründen veya geçmiş yedek arşivinden açılan dosyalar yanlışlıkla bozulmaması için <strong>🔒 Korumalı</strong> modda açılır. Düzenlemek istediğinizde <strong>🔒 Farklı Kaydet &amp; Düzenle</strong> düğmesiyle yerel bir kopya oluşturabilirsiniz.
+            </div>
+            <p><strong>Dış Değişiklik Algılama:</strong> Dosya editörde açıkken harici bir program tarafından diskte değiştirilirse pencere odaklandığında veya kaydetme sırasında uyarı alırsınız.</p>
+        </section>
+
+        <section id="sec-duzen">
+            <h2>✨ 3. Akıllı Düzenleme, Girintileme ve Parantez Yardımcıları</h2>
+            <div class="grid-2">
+                <div class="mini-card">
+                    <strong>Akıllı Girintileme (<kbd>Enter</kbd>, <kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>)</strong>
+                    <p><code>:</code> ile biten satırlardan sonra otomatik <strong>+4 boşluk</strong> ekler; <code>return</code>, <code>pass</code>, <code>break</code>, <code>continue</code>, <code>raise</code> sonrası bir alt satırda <strong>-4 boşluk</strong> azaltır. Çoklu satır seçiminde <kbd>Tab</kbd> bloğu sağa, <kbd>Shift</kbd>+<kbd>Tab</kbd> sola kaydırır. Satır başında <kbd>Backspace</kbd> 4 boşluğu tek seferde siler.</p>
+                </div>
+                <div class="mini-card">
+                    <strong>Otomatik Parantez/Tırnak &amp; Sarmalama</strong>
+                    <p><code>(</code>, <code>[</code>, <code>{</code>, <code>"</code>, <code>'</code> yazdığınızda kapanış karakterini ekler ve imleci ortaya alır. Bir metni seçip <code>(</code> basarsanız seçimi silmek yerine <code>(secili_metin)</code> şeklinde sarmalar. İmleç parantez yanındayken eşleşen çifti renkli vurgular.</p>
+                </div>
+            </div>
+            <h3>Örnek — Seçili Metni Sarmalama ve Akıllı Girinti</h3>
+<pre># 1) 'deger' kelimesini seçip '(' tuşuna basın:
+sonuc = deger   ──►   sonuc = (deger)
+
+# 2) ':' sonrası Enter basıldığında otomatik +4 boşluk:
+def hesapla(x):
+    if x &gt; 0:
+        return x * 2
+    # return sonrası Enter otomatik -4 boşluk azaltır</pre>
+        </section>
+
+        <section id="sec-satir">
+            <h2>⚡ 4. Hızlı Satır Manipülasyonları</h2>
+            <table>
+                <thead><tr><th>Kısayol</th><th>İşlev</th><th>Kullanım Örneği</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>/</kbd> veya <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Yorum Satırı Aç / Kapat</td><td>Seçili 5 satırı tek tuşla <code># </code> ile yorum satırı yapar; tekrar basınca kaldırır.</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Satırı veya Seçimi Çoğalt</td><td>Seçim yoksa aktif satırı bir alt satıra kopyalar; seçim varsa seçili parçayı hemen sonrasına ekler.</td></tr>
+                    <tr><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd></td><td>Satır Bloğunu Taşı</td><td>Aktif satırı veya seçili bloğu bir satır yukarı/aşağı kaydırır ve seçimi korur.</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td>Aktif Satırı Sil</td><td>Satırı tek hamlede siler ve imleci aynı sütun hizasında tutar.</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Geri Al / Yinele</td><td>Sınırsız geri alma/yineleme geçmişi (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> de Yinele olarak çalışır).</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="sec-arama">
+            <h2>🔎 5. Bul ve Değiştir (Ctrl+F &amp; Ctrl+H)</h2>
+            <ul>
+                <li><kbd>Ctrl</kbd>+<kbd>F</kbd>: Arama kutusuna odaklanır; <kbd>F3</kbd> sonraki, <kbd>Shift</kbd>+<kbd>F3</kbd> önceki eşleşmeye atlar.</li>
+                <li><kbd>Ctrl</kbd>+<kbd>H</kbd>: Arama çubuğunun altında <strong>Değiştir</strong> çubuğunu açar/kapatır.</li>
+                <li><strong>Seçenekler:</strong> <kbd>Aa</kbd> Büyük/küçük harf duyarlı, <kbd>\b</kbd> Tam kelime eşleşmesi, <kbd>.*</kbd> Düzenli ifade (Regex).</li>
+                <li><strong>Tek Undo Koruması:</strong> <em>Tümünü Değiştir</em> işlemi tek bir geri alma bloğudur; tek <kbd>Ctrl</kbd>+<kbd>Z</kbd> ile tüm değişiklikleri geri alabilirsiniz.</li>
+            </ul>
+            <h3>Örnek — Regex (<kbd>.*</kbd>) ile Değiştirme</h3>
+<pre>Aranan (Regex açık):  print\((.+)\)
+Yeni Metin:           logger.info(\1)
+
+Önce:  print("Yedekleme başladı")
+Sonra: logger.info("Yedekleme başladı")</pre>
+        </section>
+
+        <section id="sec-calistir">
+            <h2>▶️ 6. Kod Çalıştırma, Alt Konsol ve Tıklanabilir Traceback</h2>
+            <table>
+                <thead><tr><th>Kısayol</th><th>İşlev</th><th>Açıklama</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>F5</kbd></td><td>Betiği Çalıştır</td><td>Kodu ana uygulamayı dondurmadan izole alt süreçte çalıştırır; çıktıyı canlı gösterir.</td></tr>
+                    <tr><td><kbd>F9</kbd></td><td>Seçili Kodu Çalıştır</td><td>Editörde seçili bloğu (seçim yoksa aktif satırı) otomatik girinti temizleyerek izole çalıştırır.</td></tr>
+                    <tr><td><kbd>Shift</kbd>+<kbd>F5</kbd></td><td>Çalışmayı Durdur</td><td>Sonsuz döngüye giren veya uzun süren betiği güvenle sonlandırır.</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>Konsolu Aç / Kapat</td><td>Sürüklenebilir alt çıktı konsolunu gizler veya gösterir (Türkçe klavye dostu kısayol; <kbd>Ctrl</kbd>+<kbd>`</kbd> da desteklenir).</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Konsolu Temizle</td><td>Alt konsoldaki çıktı metnini tek tuşla temizler.</td></tr>
+                    <tr><td><kbd>F7</kbd></td><td>Sözdizimini Denetle</td><td>Kodu <code>ast.parse</code> ile denetler ve ekranda olumlu/olumsuz açık sonuç mesajı gösterir.</td></tr>
+                </tbody>
+            </table>
+            <h3>Çalıştırma Yapılandırması &amp; Etkileşimli Konsol</h3>
+            <ul>
+                <li><strong>🐍 Yorumlayıcı Seçici:</strong> Proje klasöründeki <code>.venv</code> / <code>venv</code> ortamlarını otomatik bulur; <code>…</code> düğmesiyle özel <code>python.exe</code> seçilebilir.</li>
+                <li><strong>📁 CWD &amp; <code>sys.argv</code>:</strong> Çalışma dizinini değiştirebilir ve örneğin <code>--dry-run --limit 10</code> gibi komut satırı argümanları gönderebilirsiniz.</li>
+                <li><strong>Save &amp; Run / Temp Run:</strong> <em>Temp Run</em> modunda değişiklikleriniz diske yazılmadan geçici bir dosyada denenir ve işlem bitince temizlenir.</li>
+                <li><strong>⌨️ Etkileşimli <code>input()</code>:</strong> Betik çalışırken konsol altındaki girdi kutusundan metin yazıp <kbd>Enter</kbd> ile canlı veri gönderebilirsiniz.</li>
+                <li><strong>🔗 Tıklanabilir Traceback:</strong> Hata çıktısındaki mavi altı çizili <code>File "...", line 42</code> bağlantısına tıkladığınızda editör doğrudan 42. satıra zıplar ve satırı kırmızıyla işaretler.</li>
+            </ul>
+        </section>
+
+        <section id="sec-analiz">
+            <h2>🧭 7. Canlı Sözdizimi Kontrolü, AST Outline ve Otomatik Tamamlama</h2>
+            <ul>
+                <li><strong>Canlı Sözdizimi Denetimi (<code>ast.parse</code>):</strong> Yazmayı bıraktıktan 400 ms sonra kodu denetler. Hata varsa sol satır numarası sütununda kırmızı <code>●</code> işareti çıkar; alt durum çubuğundaki <code>❌ 1 Hata</code> rozetine tıklayarak doğrudan hatalı satır/sütuna zıplayabilirsiniz.</li>
+                <li><strong>AST Kod Yapısı / Outline (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>):</strong> Dosyadaki tüm <code>class</code>, <code>def</code> ve <code>async def</code> tanımlarını hiyerarşik listeler; üstteki kutudan anlık filtreleyip tıklayarak satıra atlayabilirsiniz.</li>
+                <li><strong>Hafif Otomatik Tamamlama (<kbd>Ctrl</kbd>+<kbd>Space</kbd>):</strong> Python anahtar kelimelerini, yerleşik fonksiyonları, <code>import</code> adlarını ve dosyadaki yerel değişken/fonksiyon/sınıf adlarını önerir (<kbd>↑</kbd>/<kbd>↓</kbd> ile seçip <kbd>Enter</kbd> veya <kbd>Tab</kbd> ile tamamlayın).</li>
+                <li><strong>Satır Uzunluğu Kılavuzu (<kbd>Alt</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd>):</strong> <kbd>Alt</kbd>+<kbd>G</kbd> ile ön ayarlar (<code>Kapalı → 80 → 100 → 120</code>) arasında geçebilir, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd> ile 1–500 arası manuel özel bir sütun değeri verebilirsiniz. Seçilen değer sonraki açılışlarda otomatik hatırlanır.</li>
+            </ul>
+        </section>
+
+        <section id="sec-bicim">
+            <h2>🧹 8. Kod Temizleme ve Biçimlendirme (Ctrl+Shift+F)</h2>
+            <p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (veya <strong>Düzen → Kodu Temizle / Biçimlendir</strong>) şu şekilde çalışır:</p>
+            <ul>
+                <li>Sisteminizde <code>ruff</code> veya <code>black</code> kuruluysa otomatik algılar ve kodu standart PEP 8 biçimine sokar.</li>
+                <li><code>flake8</code> kuruluysa yerleşik temizlemeyi uygular ve lint uyarılarını alt konsolda listeler.</li>
+                <li>Hiçbir harici araç kurulu değilse ek paket istemeden <strong>yerleşik Python temizleyicisini</strong> çalıştırır: satır sonu gereksiz boşlukları siler, satır başındaki <code>Tab</code> karakterlerini 4 boşluğa çevirir ve dosya sonuna tek yeni satır ekler.</li>
+            </ul>
+            <div class="tip">Tüm biçimlendirme işlemi tek bir Undo bloğudur; beğenmezseniz tek <kbd>Ctrl</kbd>+<kbd>Z</kbd> ile anında geri alabilirsiniz.</div>
+        </section>
+
+        <section id="sec-yedek">
+            <h2>🛡️ 9. Intelligent Backup'a Özel Entegrasyonlar (Yedekleme Menüsü)</h2>
+            <ul>
+                <li><strong>🔍 Disk Farkını Göster / Gizle:</strong> Editörde henüz kaydetmediğiniz değişiklikleri diskteki orijinal dosyayla anlık karşılaştırır; eklenen satırları <span style="color:#4ade80;font-weight:600;">yeşil</span>, değişenleri <span style="color:#fbbf24;font-weight:600;">amber</span>, silinen konumları <span style="color:#f87171;font-weight:600;">kırmızı</span> vurgular.</li>
+                <li><strong>🛡️ Kayıt Öncesi Yedek Al (<code>.bak</code>):</strong> İşaretliyse her <kbd>Ctrl</kbd>+<kbd>S</kbd> kaydından önce diskteki önceki sürüm otomatik olarak <code>dosya_adi.py.bak</code> şeklinde yedeklenir (tercih veritabanında hatırlanır).</li>
+                <li><strong>⏪ Yedek Sürümleriyle Karşılaştır:</strong> Düzenlenen dosyanın Intelligent Backup veritabanında kayıtlı geçmiş yedek sürümleri varsa menüdeki bu seçenek aktifleşir ve doğrudan Sürüm Farkı penceresini açar.</li>
+            </ul>
+        </section>
+
+        <section id="sec-ozet">
+            <h2>⌨️ 10. Hızlı Kısayol Özet Tablosu</h2>
+            <table>
+                <thead><tr><th>Kısayol</th><th>Eylem</th><th>Kısayol</th><th>Eylem</th></tr></thead>
+                <tbody>
+                    <tr><td><kbd>F1</kbd></td><td>Bu Yardım Kılavuzunu Aç</td><td><kbd>F5</kbd></td><td>Betiği Çalıştır</td></tr>
+                    <tr><td><kbd>Shift</kbd>+<kbd>F5</kbd></td><td>Çalışmayı Durdur</td><td><kbd>F9</kbd></td><td>Seçili Kodu Çalıştır</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Kaydet</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Farklı Kaydet</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Diskten Yeniden Yükle</td><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>Satıra Git</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Kodda Ara (<kbd>F3</kbd>/<kbd>Shift+F3</kbd>)</td><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Bul ve Değiştir</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>/</kbd></td><td>Yorum Satırı Aç / Kapat</td><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Satırı / Seçimi Çoğalt</td></tr>
+                    <tr><td><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></td><td>Satır Bloğunu Taşı</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td>Aktif Satırı Sil</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Space</kbd></td><td>Otomatik Tamamlama</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Kod Yapısı (Outline)</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td>Kodu Temizle / Biçimlendir</td><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>Alt Konsolu Aç / Kapat</td></tr>
+                    <tr><td><kbd>F7</kbd></td><td>Sözdizimini Şimdi Denetle</td><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Konsol Çıktısını Temizle</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td><td>Yazı Tipini Büyüt / Küçült / Sıfırla (veya <kbd>Ctrl</kbd>+Fare Tekerleği)</td><td><kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Satır Kaydırma (Word Wrap)</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td><td>Canlı Disk Farkı</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td>Yedek Sürümleriyle Karşılaştır</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Salt-Okunur / Düzenleme Modu</td><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Editör Penceresini Kapat</td></tr>
+                    <tr><td><kbd>Esc</kbd></td><td>Açık Panel/Arama Çubuğunu Kapat (Pencereyi Kapatmaz)</td><td><kbd>Alt</kbd>+<kbd>G</kbd></td><td>Satır Uzunluğu Kılavuzu (80/100/120)</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd></td><td>Özel Satır Uzunluğu Kılavuzu (Manuel Değer)</td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const htmlEl = document.documentElement;
+        const themeBtn = document.getElementById("themeToggle");
+        themeBtn.addEventListener("click", () => {
+            const isDark = htmlEl.getAttribute("data-theme") === "dark";
+            htmlEl.setAttribute("data-theme", isDark ? "light" : "dark");
+            themeBtn.textContent = isDark ? "🌙 Koyu Temaya Geç" : "☀️ Açık Temaya Geç";
+        });
+
+        const searchInput = document.getElementById("helpSearch");
+        const sections = Array.from(document.querySelectorAll("main section"));
+        searchInput.addEventListener("input", () => {
+            const q = searchInput.value.trim().toLowerCase();
+            sections.forEach(sec => {
+                const match = !q || sec.textContent.toLowerCase().includes(q);
+                sec.classList.toggle("hidden-by-search", !match);
+            });
+        });
+    </script>
+</body>
+</html>

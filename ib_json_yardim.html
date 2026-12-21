@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧾 Intelligent Backup — JSON Görüntüleyici & Editör Kılavuzu</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --card: #1a2332;
+      --code: #0d1117;
+      --border: #2a3950;
+      --text: #ecf2f8;
+      --muted: #9fb1c6;
+      --blue: #58a6ff;
+      --green: #7ee787;
+      --amber: #ffd54f;
+      --purple: #c792ea;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1b283d, #141c2b);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+    }
+    h1 { font-size: 26px; color: var(--blue); margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 18px; color: var(--blue); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    ul { margin-left: 20px; }
+    li { margin-bottom: 6px; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; font-size: 13.5px; }
+    th { background: #141b27; color: var(--blue); }
+    code, kbd {
+      font-family: Consolas, "Courier New", monospace;
+      background: var(--code);
+      border: 1px solid #2b3444;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12.5px;
+      color: var(--green);
+    }
+    kbd { color: var(--amber); font-weight: bold; }
+    .tip {
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 4px solid var(--blue);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🧾 Intelligent Backup — JSON Görüntüleyici &amp; Editör</h1>
+      <p>Ağaç Görünümü, Bölünmüş Mod, Tablo/CSV, Canlı Doğrulama, Hızlı JSON Onarım, JSONPath Filtreleme, JSON Lines (.jsonl) ve Yedekleme Entegrasyonu Kılavuzu</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Dört Görüntüleme Modu</h2>
+      <ul>
+        <li><strong>◫ Bölünmüş Mod (Varsayılan):</strong> Solda tembel yüklemeli (Lazy) hiyerarşik JSON ağacı, sağda satır numaralı ve sözdizimi renkli ham JSON kodu yer alır. Ağaçta bir öğeye tıkladığınızda kod editörü tam o satıra zıplayıp kısa süre vurgular; kodu düzenlediğinizde ağaç otomatik yenilenir.</li>
+        <li><strong>🌳 Ağaç Görünümü:</strong> Büyük JSON dosyalarını donmadan açan <code>&lt;&lt;TreeviewOpen&gt;&gt;</code> tembel yükleme, tip ikonları, eleman sayısı rozetleri, tıklanabilir <strong>Breadcrumb</strong> yol çubuğu ve düğüm ekle/düzenle/sil işlemleri.</li>
+        <li><strong>📝 Ham Kod Görünümü:</strong> 1500+ satırlı büyük dosyalarda görünür alan (viewport) renklendirmesi, eşleşen <code>{}</code> / <code>[]</code> parantez vurgusu, otomatik kapatma, akıllı girinti ve uzun tek satırlı dosyalarda hızlı <strong>✨ Güzel Biçimlendir</strong> öneri bandı.</li>
+        <li><strong>📊 Tablo Görünümü:</strong> Seçili düğüm (veya kök) nesne dizisi (<code>[{...}, ...]</code>) olduğunda sıralanabilir, filtrelenebilir tablo olarak gösterir; çift tıklamayla Bölünmüş Modda kaynak öğeye atlar ve Excel uyumlu (UTF-8 BOM) <strong>CSV</strong> dışa aktarır.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Canlı Doğrulama, Hızlı Onarım &amp; JSONPath</h2>
+      <ul>
+        <li><strong>Anlık Hata &amp; Mükerrer Anahtar Denetimi:</strong> 250 ms gecikmeyle <code>json.JSONDecodeError</code> konumunu kırmızı rozet ve sol sütunda <code>●</code> ile gösterir; aynı nesnede iki kez geçen anahtarları sarı uyarı olarak yakalar. Rozete tıklamak doğrudan ilgili satıra götürür.</li>
+        <li><strong>🩹 Hızlı JSON Onarım:</strong> Metin tırnaklarının içini bozmadan <code>//</code> ve <code>/* */</code> yorumlarını, tek tırnakları ve sondaki fazla virgülleri (<code>trailing commas</code>) temizleyip standart JSON üretir.</li>
+        <li><strong>🎯 JSONPath / Anahtar Filtresi:</strong> <code>*.target_dir</code>, <code>profiles[*].name</code>, <code>..enabled</code> veya serbest anahtar/değer kelimeleriyle tüm eşleşen düğümleri listeler.</li>
+        <li><strong>JSON Lines (<code>.jsonl</code> / <code>.ndjson</code>):</strong> Her satırı bağımsız kayıt olarak doğrular, hatalı satırı doğrudan işaretler ve kayıt listesini hem Ağaç hem de <strong>📊 Tablo / CSV</strong> ile açar.</li>
+      </ul>
+      <div class="tip"><strong>Güvenlik:</strong> MTP cihazı veya yedek sürümü açıldığında editör otomatik <strong>Salt-Okunur</strong> korumasına geçer. Sözdizimi bozuk bir JSON'u <code>Ctrl+S</code> ile kaydetmeye çalışırsanız program sizden açık onay ister.</div>
+    </section>
+
+    <section class="card">
+      <h2>3. Klavye Kısayolları</h2>
+      <table>
+        <thead>
+          <tr><th>Kısayol</th><th>İşlev</th><th>Kısayol</th><th>İşlev</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><kbd>Ctrl+E</kbd></td><td>Düzenleme / Salt-Okunur geçişi</td><td><kbd>Ctrl+F</kbd></td><td>Kapsam filtreli Bul şeridi (Tümü / Anahtar / Değer)</td></tr>
+          <tr><td><kbd>Ctrl+S</kbd></td><td>Atomik kaydet (isteğe bağlı <code>.bak</code>)</td><td><kbd>Ctrl+H</kbd></td><td>Bul ve Değiştir</td></tr>
+          <tr><td><kbd>Ctrl+Shift+S</kbd></td><td>Farklı Kaydet</td><td><kbd>F3</kbd> / <kbd>Shift+F3</kbd></td><td>Sonraki / Önceki eşleşme</td></tr>
+          <tr><td><kbd>Ctrl+N</kbd> / <kbd>Ctrl+O</kbd></td><td>Yeni JSON / Dosya Aç</td><td><kbd>Esc</kbd></td><td>Açık Bul veya JSONPath filtre şeridini kapat</td></tr>
+          <tr><td><kbd>Ctrl+Shift+F</kbd></td><td>Güzel Biçimlendir (Pretty Print)</td><td><kbd>Ctrl+G</kbd></td><td>Satıra Git</td></tr>
+          <tr><td><kbd>Ctrl+Shift+M</kbd></td><td>Sıkıştır (Minify)</td><td><kbd>F7</kbd></td><td>Sözdizimini Şimdi Denetle</td></tr>
+          <tr><td><kbd>Ctrl+Shift+D</kbd></td><td>Canlı Disk Farkı vurgusu</td><td><kbd>Ctrl+Shift+V</kbd></td><td>Yedek Sürümleriyle Karşılaştır</td></tr>
+          <tr><td><kbd>Alt+Z</kbd></td><td>Satır Kaydırma (Word Wrap)</td><td><kbd>Ctrl++</kbd> / <kbd>Ctrl+-</kbd> / <kbd>Ctrl+0</kbd></td><td>Yazı boyutunu büyüt / küçült / sıfırla</td></tr>
+          <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Geri Al / Yinele</td><td><kbd>F1</kbd> / <kbd>Ctrl+W</kbd></td><td>Bu yardımı aç / Pencereyi kapat</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
