@@ -387,6 +387,7 @@ class _SafeHTMLFragmentSanitizer(HTMLParser):
         self.parts = []
 
     def _build_start_tag(self, tag, attrs, self_closing=False):
+        """Açılış veya kendinden kapanan HTML etiketini beyaz liste kurallarına göre temizleyip güvenli biçimde yeniden oluşturur."""
         tag_low = tag.lower()
         if tag_low not in _SAFE_HTML_TAGS:
             raw = self.get_starttag_text() or f"<{tag}>"
@@ -421,12 +422,15 @@ class _SafeHTMLFragmentSanitizer(HTMLParser):
         return f"<{tag_low}{''.join(out_attrs)}{suffix}>"
 
     def handle_starttag(self, tag, attrs):
+        """Ayrıştırılan HTML açılış etiketini temizleyerek çıktı parçaları listesine ekler."""
         self.parts.append(self._build_start_tag(tag, attrs, self_closing=False))
 
     def handle_startendtag(self, tag, attrs):
+        """Ayrıştırılan kendinden kapanan HTML etiketini temizleyerek çıktı parçaları listesine ekler."""
         self.parts.append(self._build_start_tag(tag, attrs, self_closing=True))
 
     def handle_endtag(self, tag):
+        """Güvenli kapanış etiketini ekler; izin verilmeyen kapanış etiketlerini HTML kaçış karakterleriyle etkisizleştirir."""
         tag_low = tag.lower()
         if tag_low in _SAFE_HTML_TAGS and tag_low not in _VOID_HTML_TAGS:
             self.parts.append(f"</{tag_low}>")
@@ -434,12 +438,15 @@ class _SafeHTMLFragmentSanitizer(HTMLParser):
             self.parts.append(html.escape(f"</{tag}>", quote=False))
 
     def handle_data(self, data):
+        """Etiketler arasındaki düz metin içeriğini HTML özel karakterlerinden kaçışlayarak çıktıya ekler."""
         self.parts.append(html.escape(data, quote=False))
 
     def handle_entityref(self, name):
+        """Adlandırılmış HTML varlık referansını olduğu gibi çıktı parçalarına ekler."""
         self.parts.append(f"&{name};")
 
     def handle_charref(self, name):
+        """Sayısal HTML karakter referansını olduğu gibi çıktı parçalarına ekler."""
         self.parts.append(f"&#{name};")
 
 

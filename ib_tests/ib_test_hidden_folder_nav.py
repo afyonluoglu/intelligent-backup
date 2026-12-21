@@ -15,9 +15,11 @@ class _FakeNavButton:
     """Gezinme butonu aktiflik durumunu izole ortamda kaydeden sahte düğme."""
 
     def __init__(self):
+        """Sahte gezinme butonunu başlangıçta 'disabled' durumunda başlatır."""
         self.state = "disabled"
 
     def configure(self, **kwargs):
+        """Düğmeye iletilen yapılandırma argümanları içindeki state değerini kaydeder."""
         if "state" in kwargs:
             self.state = kwargs["state"]
 
@@ -26,6 +28,7 @@ class _DummyHiddenFolderApp(MobileExplorerBrowserMixin, MobileExplorerFileOpsMix
     """Gerçek disk, DB ve COM kullanmadan ağaçta gizli klasör gezinmesini sınayan sahte ana ekran."""
 
     def __init__(self, root, folders_fs):
+        """Bellek içi klasör haritası, sol/sağ Treeview bileşenleri ve sahte gezinme düğmeleriyle test uygulamasını kurar."""
         self.root = root
         self.folders_fs = {tuple(k): list(v) for k, v in folders_fs.items()}
         self.current_folder_parts = []
@@ -54,31 +57,39 @@ class _DummyHiddenFolderApp(MobileExplorerBrowserMixin, MobileExplorerFileOpsMix
         self.nav_forward_btn = _FakeNavButton()
 
     def after(self, _ms, cb=None):
+        """Zamanlayıcı geri çağrısını test ortamında beklemeden senkron olarak çalıştırır."""
         if callable(cb):
             cb()
 
     def set_status_text(self, text, max_chars=36):
+        """Durum çubuğuna gönderilen mesajı doğrulama için status_messages listesine kaydeder."""
         self.status_messages.append(str(text))
 
     def set_content_path_label(self, path_str):
+        """İçerik yolu etiketine gönderilen metni doğrulama için path_labels listesine kaydeder."""
         self.path_labels.append(str(path_str))
 
     def invalidate_analysis(self):
+        """Mixin çağrıları için analiz geçersizleştirme işlemini no-op olarak karşılar."""
         pass
 
     def update_selected_count_label(self):
+        """Mixin çağrıları için seçili öğe sayacı güncellemesini no-op olarak karşılar."""
         pass
 
     def update_idletasks(self):
+        """Mixin çağrıları için arayüz yenileme isteğini no-op olarak karşılar."""
         pass
 
     def get_folder_object(self, path_parts):
+        """Verilen yol parçaları sanal dosya sisteminde mevcutsa ilgili klasör anahtarını döndürür."""
         key = tuple(path_parts)
         if key in self.folders_fs:
             return key
         return None
 
     def load_folder_contents(self, folder_obj):
+        """Sanal dosya sistemindeki alt klasörleri sağ dosya listesi modeline yükleyip tabloyu yeniden çizer."""
         self.current_folder_object = folder_obj
         self.current_folder_all_items = [
             {
@@ -96,11 +107,13 @@ class _DummyHiddenFolderApp(MobileExplorerBrowserMixin, MobileExplorerFileOpsMix
         self._render_file_list_items()
 
     def load_subfolders(self, folder_obj, parent_id):
+        """Nokta ile başlamayan görünür alt klasörleri sol ağaçta ilgili üst düğüm altına ekler."""
         for name in self.folders_fs.get(folder_obj, []):
             if not name.startswith("."):
                 self.folder_tree.insert(parent_id, "end", text=f" {name}", values=(name,))
 
     def _select_right_row_by_name(self, name):
+        """Sağ dosya listesinde verilen ada sahip satırı seçip odaklayarak satır kimliğini döndürür."""
         for row_id, info in self.current_items_data.items():
             if not info.get("is_parent_nav") and info.get("name") == name:
                 self.file_list.selection_set(row_id)
@@ -113,6 +126,7 @@ class TestHiddenFolderNavigation(unittest.TestCase):
     """Sol ağaçta görünmeyen noktalı klasörlerde sağ tablodan gezinme ve koruma davranışlarını doğrular."""
 
     def _create_app_with_tree(self, root):
+        """Gizli ve görünür klasörlerden oluşan örnek sanal dosya sistemi ile başlangıç ağaç düğümlerini oluşturur."""
         folders_fs = {
             ("DMAG (C:)",): [".root_cache", "Intelligent Backup"],
             ("DMAG (C:)", ".root_cache"): ["sub_hidden"],

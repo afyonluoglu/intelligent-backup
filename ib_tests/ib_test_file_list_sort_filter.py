@@ -14,6 +14,7 @@ class _DummySortFilterApp(MobileExplorerBrowserMixin, MobileExplorerActionsMixin
     """Disk, veritabanı ve COM bağlantısı olmadan sağ tablo sıralama ve filtrelemeyi sınayan sahte ana ekran."""
 
     def __init__(self, root):
+        """Sahte ana ekranın ağaç/liste Treeview bileşenlerini, filtre değişkenini ve sıralama durum alanlarını başlatır."""
         self.root = root
         self.current_items_data = {}
         self.current_folder_all_items = []
@@ -26,6 +27,7 @@ class _DummySortFilterApp(MobileExplorerBrowserMixin, MobileExplorerActionsMixin
             self.file_list.heading(cid, text=lbl)
 
     def update_selected_count_label(self):
+        """Mixin çağrıları için seçili öğe sayacı güncellemesini no-op olarak karşılar."""
         pass
 
 
@@ -33,6 +35,7 @@ class TestFileListSortWithFilter(unittest.TestCase):
     """Ana ekran sağ tabloda aktif sütun sıralamasının filtre uygulandığında ve temizlendiğinde korunduğunu doğrular."""
 
     def _build_sample_items(self):
+        """Farklı tür, boyut ve tarih değerlerine sahip örnek dosya kayıtları listesi üretir."""
         return [
             {"name": "alpha_report.py", "type": "Dosya", "size": "1 KB", "size_bytes": 1000, "date": "2026-01-01 10:00", "is_folder": False, "icon_key": "python"},
             {"name": "beta_report.py", "type": "Dosya", "size": "5 KB", "size_bytes": 5000, "date": "2026-03-01 10:00", "is_folder": False, "icon_key": "python"},

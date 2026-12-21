@@ -882,9 +882,9 @@ Yerel klasörlerde boyut + kısmi/tam SHA-256 hash ile çift (duplicate) dosyala
 * **`sort_file_list_items(items, col_key, reverse)`**
   * **İşlevi:** Ana sağ dosya listesi öğelerini verilen sütun anahtarına ('name'/'type'/'size'/'date') göre yerinde sıralar.
   * **Parametreler:**
-    * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `col_key`: col_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `reverse`: reverse parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `items`: Yerinde sıralanacak dosya ve klasör öğe sözlüklerinin listesi (`name`, `type`, `size_bytes`, `date`, `is_folder` anahtarlarını içerir).
+    * `col_key`: Sıralama ölçütünü belirleyen sütun anahtarı (`'size'`, `'type'`, `'date'` veya diğer değerler için ada göre sıralama).
+    * `reverse`: Azalan (ters) sırada sıralama yapılıp yapılmayacağını belirten mantıksal bayrak (varsayılan `False`).
 
 ---
 
@@ -1683,16 +1683,16 @@ Hedef klasör için dinamik token şablonlarını ve çok satırlı Python kural
 * **`collect_session_target_usb_info(tasks, db, connected_snapshot)`**
   * **İşlevi:** Yedekleme görevlerindeki hedef USB donanım ve sürücü bilgilerini tekil özet listesi olarak toplar.
   * **Parametreler:**
-    * `tasks`: tasks parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `db`: db parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `connected_snapshot`: connected_snapshot parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tasks`: Hedef USB ve sürücü özetlerinin toplanacağı yedekleme görevi sözlük dizisi (`TARGET_CLEANUP` aksiyonlu görevler atlanır).
+    * `db`: Eksik USB donanım bilgilerini `get_usb_device_by_key` ile tamamlamak için kullanılan isteğe bağlı veritabanı nesnesi (varsayılan `None`).
+    * `connected_snapshot`: Bağlı USB kimlik haritasını dışarıdan sağlamak için kullanılan isteğe bağlı anlık görüntü nesnesi (varsayılan `None`).
 
 * **`build_session_target_banner(session_dict, db, connected_snapshot)`**
   * **İşlevi:** Seçili yedekleme oturumunun hedef USB/sürücü durumuna göre alt şerit metni ve rengini üretir.
   * **Parametreler:**
-    * `session_dict`: session_dict parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `db`: db parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `connected_snapshot`: connected_snapshot parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `session_dict`: `target_usb_info_json` ve `fallback_target_dir` alanlarını içeren isteğe bağlı yedekleme oturumu sözlüğü.
+    * `db`: Çevrimdışı hedef USB'lerin kayıtlı ad, seri ve son sürücü bilgisini `get_usb_device_by_key` ile okumak için kullanılan isteğe bağlı veritabanı nesnesi (varsayılan `None`).
+    * `connected_snapshot`: Hedef USB'lerin takılı olup olmadığını doğrulamak için kullanılan isteğe bağlı bağlı USB anlık görüntüsü (`None` ise taze tarama yapılır).
 
 ---
 
@@ -1956,7 +1956,7 @@ Yedekleme profillerini, kuralları, son kullanılan dizinleri ve kopyalama geçm
     * **Parametreler:**
       * `profile_name`: Aranacak olan yedekleme profilinin adı.
 
-  * **`start_backup_session(self, session_type, profile_name, device_name, summary_stats, device_type)`**
+  * **`start_backup_session(self, session_type, profile_name, device_name, summary_stats, device_type, target_usb_info)`**
     * **İşlevi:** Yeni bir yedekleme oturumu başlatır ve session_id döndürür.
     * **Parametreler:**
       * `session_type`: Yedekleme türü (`'PROFILE'` veya `'MANUAL'`).
@@ -1964,6 +1964,7 @@ Yedekleme profillerini, kuralları, son kullanılan dizinleri ve kopyalama geçm
       * `device_name`: Kaynak cihazın adı.
       * `summary_stats`: Analiz aşamasında hesaplanan özet istatistik sözlüğü.
       * `device_type`: Oturumun kaynak cihaz türü (`'MTP'`, `'DISK'` veya `'HYBRID'`).
+      * `target_usb_info`: Yedeklemenin hedef aldığı USB cihazlarına ait kimlik ve meta veri sözlükleri listesi (JSON olarak `target_usb_info_json` sütununa kaydedilir; varsayılan `None`).
 
   * **`log_copied_files_batch(self, session_id, log_entries)`**
     * **İşlevi:** Birden fazla kopyalanan veya hata alan dosya logunu tek SQLite işleminde toplu (batch) kaydeder.
@@ -2314,7 +2315,7 @@ _ib_versions depolama alanı kullanımı ve saklama politikası özet sorguları
       * `conn`: Açık SQLite veritabanı bağlantısı.
       * `profile_name`: Sorgulanacak profil adı.
       * `all_logs`: Profilin başarılı `backup_file_logs` satırları.
-      * `session_id`: session_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `session_id`: Takip edilen üst klasör kapsamını yalnızca belirli bir oturumla sınırlandırmak için kullanılan isteğe bağlı oturum kimliği (`None` ise profilin tüm geçmişi taranır).
 
   * **`_collect_live_target_snapshot_items(cls, db, profile_name, sess_cutoff, earliest_after_map, state_at_target_map, later_new_map, deleted_at_or_before_keys, tracked_scope, allowed_drives, drive_remap)`**
     * **İşlevi:** Tam Ayna modunda veritabanı kaydı bulunmayan (önceden mevcut / SKIPPED) canlı hedef dosyalarını diskten tamamlar.
@@ -2327,8 +2328,8 @@ _ib_versions depolama alanı kullanımı ve saklama politikası özet sorguları
       * `later_new_map`: Oturumdan sonra yeni eklenen dosyaların sözlüğü.
       * `deleted_at_or_before_keys`: Oturumda veya öncesinde silinmiş dosyaların anahtar kümesi.
       * `tracked_scope`: Verildiğinde taramayı yalnızca profilde işlem görmüş üst klasörlerle sınırlandıran kapsam sözlüğü; `None` ise tüm hedef klasörler taranır.
-      * `allowed_drives`: allowed_drives parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `drive_remap`: drive_remap parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `allowed_drives`: Canlı hedef disk taramasına dahil edilecek izinli sürücü harflerinin (örn. `'D:'`) isteğe bağlı koleksiyonu (varsayılan `None`).
+      * `drive_remap`: Değişen USB sürücü harflerini eski sürücüden güncel takılı sürücüye çevirmek için kullanılan isteğe bağlı eşleme sözlüğü (varsayılan `None`).
 
   * **`_build_policy_summary(options)`**
     * **İşlevi:** Profil seçeneklerinden (ayrı silinen dosya saklama günü `version_deleted_retention_days` dahil) okunabilir saklama politikası özeti üretir.
@@ -2343,68 +2344,68 @@ _ib_versions depolama alanı kullanımı ve saklama politikası özet sorguları
   * **`_get_session_target_drives(conn, session_id, target_usb_info_json)`**
     * **İşlevi:** Seçili yedekleme oturumunun hedef sürücü harflerini (örn. {'D:'}) küme olarak döndürür.
     * **Parametreler:**
-      * `conn`: conn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `session_id`: session_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `target_usb_info_json`: target_usb_info_json parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `conn`: Oturuma ait `backup_file_logs` ve `file_versions` hedef yol kayıtlarını sorgulamak için kullanılan SQLite veritabanı bağlantısı.
+      * `session_id`: Hedef sürücü harfleri toplanacak yedekleme oturumunun sayısal kimliği.
+      * `target_usb_info_json`: Oturumun hedef USB ve dizin bilgilerini taşıyan JSON metni veya sözlük listesi (varsayılan `""`).
 
   * **`_path_matches_target_drives(path_str, allowed_drives)`**
     * **İşlevi:** Verilen yolun sürücü harfinin izin verilen hedef sürücüler kümesinde olup olmadığını döndürür.
     * **Parametreler:**
-      * `path_str`: path_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `allowed_drives`: allowed_drives parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `path_str`: Sürücü harfi izinli hedeflerle karşılaştırılacak dosya veya klasör yolu metni.
+      * `allowed_drives`: İzin verilen büyük harfli sürücü harflerini (örn. `'D:'`) içeren koleksiyon (boşsa tüm sürücülere izin verilir).
 
   * **`_item_matches_tracked_scope(rel_path, rule_target_dir, target_folder, tracked_scope)`**
     * **İşlevi:** Bir dosyanın tracked_scope içindeki takip edilen üst klasör veya kök dosya kapsamında olup olmadığını döndürür.
     * **Parametreler:**
-      * `rel_path`: rel_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `rule_target_dir`: rule_target_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `target_folder`: target_folder parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `tracked_scope`: tracked_scope parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `rel_path`: Takip kapsamıyla karşılaştırılacak dosyanın hedef kök dizine göreli yolu.
+      * `rule_target_dir`: Kök anahtarı hesaplamasında öncelikli olarak kullanılan kuralın hedef kök klasör yolu.
+      * `target_folder`: `rule_target_dir` boş olduğunda kök anahtarı hesaplamak için kullanılan yedek hedef klasör yolu.
+      * `tracked_scope`: `by_root`, `global_dirs`, `root_files_roots` ve `global_root_files` anahtarlarını içeren takip kapsamı sözlüğü (`None` ise tüm öğeler kabul edilir).
 
   * **`_parse_usb_info_items(target_usb_info_json)`**
     * **İşlevi:** Oturumun target_usb_info_json alanını sözlük listesi olarak ayrıştırır.
     * **Parametreler:**
-      * `target_usb_info_json`: target_usb_info_json parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `target_usb_info_json`: Sözlük listesine ayrıştırılacak hedef USB bilgisi JSON metni veya ham liste.
 
   * **`_extract_session_usb_keys(cls, target_usb_info_json)`**
     * **İşlevi:** Seçili oturumun target_usb_info_json kaydından USB donanım anahtarlarını (usb_key) küme olarak döndürür.
     * **Parametreler:**
-      * `target_usb_info_json`: target_usb_info_json parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `target_usb_info_json`: İçinden `usb_key` donanım anahtarlarının çıkarılacağı hedef USB bilgisi JSON metni veya liste.
 
   * **`_get_profile_sessions_usb_map(cls, conn, profile_name)`**
     * **İşlevi:** Profildeki tüm oturumların usb_key kümelerini ve kayıtlı sürücü harflerini session_id bazında döndürür.
     * **Parametreler:**
-      * `conn`: conn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `profile_name`: profile_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `conn`: `backup_sessions` tablosunu sorgulamak için kullanılan SQLite veritabanı bağlantısı.
+      * `profile_name`: Oturum USB haritası çıkarılacak yedekleme profilinin adı (büyük/küçük harf duyarsız eşleştirilir).
 
   * **`_session_or_drive_matches(cls, session_id, path_str, allowed_drives, allowed_usb_keys, sess_usb_map)`**
     * **İşlevi:** Kayıtlı oturumun usb_key veya sürücü harfi bazında seçili oturumun hedef diskiyle eşleşip eşleşmediğini döndürür.
     * **Parametreler:**
-      * `session_id`: session_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `path_str`: path_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `allowed_drives`: allowed_drives parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `allowed_usb_keys`: allowed_usb_keys parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `sess_usb_map`: sess_usb_map parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `session_id`: `sess_usb_map` içinde kayıtlı USB anahtarları aranacak karşılaştırılan oturumun kimliği.
+      * `path_str`: USB anahtarıyla eşleşme yapılamadığında sürücü harfi kontrolünde kullanılacak hedef yol metni.
+      * `allowed_drives`: Sürücü harfi yedek kontrolünde kabul edilen hedef sürücü harfleri kümesi.
+      * `allowed_usb_keys`: Seçili oturuma ait izin verilen hedef USB donanım anahtarları (`usb_key`) kümesi.
+      * `sess_usb_map`: Oturum kimliklerini (`session_id`) ilgili oturumdaki `usb_key` kümelerine eşleyen sözlük.
 
   * **`_resolve_live_usb_drive_remap(cls, allowed_usb_keys, usb_recorded_drives)`**
     * **İşlevi:** Takılı USB donanım kimliğine göre değişen sürücü harfleri için eski->yeni sürücü eşleme tablosu döndürür.
     * **Parametreler:**
-      * `allowed_usb_keys`: allowed_usb_keys parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `usb_recorded_drives`: usb_recorded_drives parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `allowed_usb_keys`: Canlı takılı sürücü harfi çözümlenecek izinli USB donanım anahtarları (`usb_key`) kümesi.
+      * `usb_recorded_drives`: Her `usb_key` için geçmiş oturumlarda kaydedilmiş sürücü harfi kümelerini (örn. `{'E:'}`) tutan sözlük.
 
   * **`_remap_path_drive(path_str, drive_remap)`**
     * **İşlevi:** Verilen yolun sürücü harfini drive_remap sözlüğüne göre güncel takılı sürücü harfine çevirir.
     * **Parametreler:**
-      * `path_str`: path_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `drive_remap`: drive_remap parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `path_str`: Sürücü harfi güncel takılı harfle değiştirilecek dosya veya klasör yolu metni.
+      * `drive_remap`: Eski sürücü harflerini (örn. `'E:'`) güncel takılı sürücü harflerine (örn. `'F:'`) eşleyen sözlük.
 
   * **`_resolve_session_scope_context(cls, conn, profile_name, session_id, target_usb_info_json)`**
     * **İşlevi:** Seçili oturumun hedef sürücü, usb_key haritası ve canlı sürücü eşleme bilgilerini döndürür.
     * **Parametreler:**
-      * `conn`: conn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `profile_name`: profile_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `session_id`: session_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `target_usb_info_json`: target_usb_info_json parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `conn`: Oturum sürücü ve profil USB sorguları için kullanılan SQLite veritabanı bağlantısı.
+      * `profile_name`: Profil oturumlarının USB haritasını çıkarmak için kullanılan yedekleme profili adı.
+      * `session_id`: Hedef kapsam bağlamı çözümlenecek yedekleme oturumunun sayısal kimliği.
+      * `target_usb_info_json`: Seçili oturumun hedef USB bilgilerini içeren JSON metni veya sözlük listesi (varsayılan `""`).
 
 ---
 
@@ -4406,6 +4407,15 @@ MD Editör Faz 4 kapsamındaki tablo hizalama, numaralı liste sıralama, otomat
   * **`test_restore_session_note_green_banner_and_double_click_preview(self)`**
     * **İşlevi:** Geri Dön tarih tablosunda açıklamalı oturum seçilince parlak yeşil ilk satır şeridini ve çift tıklamayla MD önizleme açılışını doğrular.
 
+  * **`test_renderer_html_blocks_badges_links_alignment_and_nested_code(self)`**
+    * **İşlevi:** Gömülü HTML bloklarının (`<div align="center">`, `<p>`, çok satırlı `<img>`, `shields.io` rozetleri, `<a>` bağlantıları) ve kalın metin içi satır içi kodun ham HTML sızdırmadan çizildiğini doğrular.
+
+  * **`test_html_export_embedded_html_sanitization_and_browser_preview(self)`**
+    * **İşlevi:** `convert_markdown_to_html` gömülü HTML/görsel çözümlemesini, zararlı öznitelik/betik XSS temizliğini ve `preview_in_browser()` tarayıcı önizleme akışını doğrular.
+
+  * **`test_color_emoji_rendering_in_headings_tables_and_clipboard(self)`**
+    * **İşlevi:** Renkli emojilerin başlık, uyarı kutusu ve tablo hücrelerinde görsel olarak çizildiğini, kopyalama ve HTML/Word aktarımında Unicode karakter olarak korunduğunu doğrular.
+
 ---
 
 ### [ib_test_profile_rename.py](ib_test_profile_rename.py)
@@ -4825,6 +4835,12 @@ BackupDatabase v5→v6 migrasyon, DatabaseUsbMixin ve JSON v1/v2 taşınabilirli
 
   * **`test_models_usb_identity_and_profile_rule_roundtrip(self)`**
     * **İşlevi:** UsbIdentity, ProfileRule ve BackupProfile dataclass modellerinin sözlük dönüşümünü doğrular.
+
+  * **`test_get_app_data_dir_uses_localappdata_when_frozen(self)`**
+    * **İşlevi:** Derlenmiş (frozen `.exe`) çalışma modunda `get_app_data_dir()` fonksiyonunun `LOCALAPPDATA` altındaki `IntelligentBackup` dizinini döndürdüğünü doğrular.
+
+  * **`test_backup_database_default_path_uses_app_data_dir_when_frozen(self)`**
+    * **İşlevi:** `db_path=None` ile başlatılan `BackupDatabase()` örneğinin frozen modda veritabanı dosyasını `LOCALAPPDATA` altındaki `IntelligentBackup` dizininde oluşturduğunu doğrular.
 
 #### Bağımsız Fonksiyonlar
 
@@ -6154,6 +6170,22 @@ Sık kullanılan MTP ve disk klasörlerine tek tıkla erişim sağlayan hızlı 
   * **`render_bookmarks(self)`**
     * **İşlevi:** Mevcut yer imi listesini tıklanabilir hap butonlar olarak çizer.
 
+  * **`_on_pill_press(self, event, idx)`**
+    * **İşlevi:** Yer imi düğmesine basıldığında sürükleme başlangıç konumunu ve indeksini kaydeder.
+    * **Parametreler:**
+      * `event`: Düğmeye basma koordinatlarını (`x_root`) taşıyan Tkinter fare olayı nesnesi.
+      * `idx`: Sürüklenmeye başlanan yer imi hap düğmesinin liste indeksi.
+
+  * **`_on_pill_motion(self, event)`**
+    * **İşlevi:** Fare sürüklendikçe imlecin üzerindeki yer imi düğmesinin sırasını canlı olarak kaydırır.
+    * **Parametreler:**
+      * `event`: Güncel yatay imleç konumunu (`x_root`) taşıyan Tkinter fare hareket olayı nesnesi.
+
+  * **`_on_pill_release(self, _event)`**
+    * **İşlevi:** Sürükleme bittiğinde yeni yer imi sırasını veritabanına kaydeder ve düğme indekslerini yeniler.
+    * **Parametreler:**
+      * `_event`: Fare bırakma olayı nesnesi (isteğe bağlı, varsayılan `None`).
+
   * **`pin_current_folder(self)`**
     * **İşlevi:** O an açık olan cihaz ve klasör yolunu hızlı yer imlerine sabitler.
 
@@ -6265,9 +6297,9 @@ Ana ekrandaki cihaz listesi, sol klasör ağacı ve sağ içerik tablosu gezinme
   * **`_load_folder_by_parts(self, folder_path, folder_obj, success_status)`**
     * **İşlevi:** Verilen klasör yolu listesini sağ tabloya yükler, gezinme geçmişini ve yol çubuğunu günceller.
     * **Parametreler:**
-      * `folder_path`: folder_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `folder_obj`: folder_obj parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `success_status`: success_status parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `folder_path`: Sağ tabloya yüklenecek hedef klasörün kök sürücüden itibaren yol parçalarını içeren liste veya yinelenebilir.
+      * `folder_obj`: Önceden çözümlenmiş isteğe bağlı Windows Shell COM klasör nesnesi (`None` ise `get_folder_object` ile alınır).
+      * `success_status`: Klasör içeriği başarıyla yüklendiğinde durum çubuğunda gösterilecek metin (varsayılan `"İçerik yüklendi"`).
 
 ---
 
@@ -6345,7 +6377,7 @@ Klasör gezinme geçmişi, üst klasöre çıkış, breadcrumb/yol gezintisi ve 
   * **`on_folder_tree_click(self, event)`**
     * **İşlevi:** Sol ağaçta zaten seçili olan üst düğüme tekrar tıklandığında gizli alt klasörden o düğüme geri döner.
     * **Parametreler:**
-      * `event`: event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `event`: Sol klasör ağacında tıklanan öğe ve satırı `x` ve `y` koordinatlarıyla belirlemek için kullanılan Tkinter fare tıklama olayı.
 
 ---
 
@@ -6796,6 +6828,15 @@ Ana ekranın profil, hedef dizin, maskeli seçim ve tablo sıralama etkileşimle
     * **Parametreler:**
       * `theme_key`: Uygulanacak veya sorgulanacak tema tanımlayıcı anahtarı (`"dark"`, `"light"` vb.).
       * `save`: Uygulanan tema değişikliğinin veritabanına kalıcı olarak kaydedilip kaydedilmeyeceğini belirler (`bool`).
+
+  * **`open_python_editor_dialog(self)`**
+    * **İşlevi:** Boş bir Python editör penceresini düzenleme modunda ve alt konsol paneli açık olarak başlatır.
+
+  * **`open_markdown_editor_dialog(self)`**
+    * **İşlevi:** Boş bir Markdown editör penceresini düzenleme modunda açar.
+
+  * **`open_json_editor_dialog(self)`**
+    * **İşlevi:** Boş bir JSON editör penceresini düzenleme modunda açar.
 
   * **`refresh_profiles_combo(self, select_profile_name, show_warning)`**
     * **İşlevi:** Yedekleme profilleri açılır listesini SQLite veritabanından günceller.
@@ -7310,7 +7351,7 @@ Klasör Özellikleri için Tkinter Canvas üzerinde koyu temalı Halka, Yatay Ba
       * `canvas`: Çizim ve render işlemlerinin yapıldığı Canvas bileşeni.
       * `stats`: Tamamlanma oranları ve kategori dağılımlarını barındıran istatistik veri sözlüğü.
       * `hover_cb`: Fare Treemap kutusu üzerine geldiğinde bilgi metni güncelleyen geri çağırım fonksiyonu.
-      * `click_cb`: click_cb parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `click_cb`: Bir Treemap kutusuna sol tıklandığında `node_info` sözlüğüyle çağrılacak isteğe bağlı geri çağırım fonksiyonu (varsayılan `None`).
 
   * **`_slice_treemap(cls, items, x, y, w, h, out_rects)`**
     * **İşlevi:** Özyinelemeli ikiye bölme (Binary/Slice) ile orantılı Treemap dikdörtgenleri hesaplar.
@@ -7493,7 +7534,7 @@ Klasör Özellikleri penceresinin 4 sekmeli arayüzünü oluşturan ve güncelle
   * **`_on_treemap_box_clicked(self, node_info)`**
     * **İşlevi:** İnteraktif TreeMap kutusuna tıklandığında o kutunun dosyalarını gösteren detay penceresini açar.
     * **Parametreler:**
-      * `node_info`: node_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `node_info`: Tıklanan Treemap kutusunun etiket, boyut, dosya sayısı ve kapsam bilgilerini taşıyan ve `TreeMapDetailDialog` penceresine aktarılan sözlük.
 
 ---
 
@@ -7738,7 +7779,7 @@ Geri Dön penceresinde eski versiyon silme, geri yükleme ve oturum açıklamas�
   * **`_check_restore_target_online(self, entries)`**
     * **İşlevi:** Seçili yedekleme oturumunun hedef diskinin takılı olup olmadığını kontrol eder ve erişilebilir kayıtları döndürür.
     * **Parametreler:**
-      * `entries`: entries parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `entries`: Hedef disk veya USB erişilebilirliği denetlenecek ve çevrimiçi olanları filtrelenecek geri yükleme sürüm kaydı sözlüklerinin listesi.
 
 ---
 
@@ -7816,6 +7857,14 @@ Profillerin ve dosyaların yedeklendiği tarih-saatleri veritabanından listeley
 
   * **`_get_focused_version_entry(self)`**
     * **İşlevi:** Aktif sekmede odaklanılan veya seçili ilk sürüm kaydını döndürür.
+
+  * **`_get_selected_session_dict(self)`**
+    * **İşlevi:** Aktif sekmede soldaki listeden seçili oturum veya dosya hedef bilgisini döndürür.
+
+  * **`_apply_target_usb_banner(self, session_dict)`**
+    * **İşlevi:** Alt şeride seçili oturumun hedef USB/sürücü bilgisini ve çevrimiçi durum rengini uygular.
+    * **Parametreler:**
+      * `session_dict`: Hedef USB veya yedek klasörü bilgilerini içeren seçili oturum ya da yedek hedef sözlüğü.
 
   * **`update_diff_summary_bar(self)`**
     * **İşlevi:** Alt bardaki karşılaştırma özetini veya soldaki seçim için hedef USB/sürücü şeridini günceller.
@@ -7953,7 +8002,7 @@ Geri dönüş işlemi başlamadan önce etkilenecek dosyaları ve boyut değişi
   * **`_refresh_session_diff_totals_bar(self, pit_mode)`**
     * **İşlevi:** Oturumda İşlenenler sekmesinde tablo altında Python ve DOCX toplam satır değişimi çubuğunu günceller.
     * **Parametreler:**
-      * `pit_mode`: pit_mode parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `pit_mode`: Toplam satır değişimi çubuğunun görünürlüğünü belirleyen isteğe bağlı görünüm modu anahtarı (`None` ise `self.pit_mode_var` okunur, yalnızca `'session_processed'` modunda özet üretilir).
 
 ---
 
@@ -8104,7 +8153,7 @@ Treeview tablolarındaki Python satır farkı özetlerini UI'yi dondurmadan arka
       * `widget`: Zamanlayıcı, araç ipucu veya flaş efektinin bağlanacağı Tkinter arayüz bileşeni.
       * `tree`: İşlem yapılacak `ast.AST` sözdizimi ağacı veya `ttk.Treeview` tablo bileşeni.
       * `col_name`: Sonuç metninin yazılacağı Treeview sütun kimliği.
-      * `on_update`: on_update parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `on_update`: Satır farkı sonuçları tabloya uygulandığında veya arka plan hesaplaması tamamlandığında çağrılacak isteğe bağlı parametresiz geri çağırım fonksiyonu (varsayılan `None`).
 
   * **`cancel(self)`**
     * **İşlevi:** Devam eden arka plan hesaplamasını ve zamanlanmış kuyruk yoklamasını güvenle iptal eder.
@@ -8214,12 +8263,12 @@ Treeview tablolarındaki Python satır farkı özetlerini UI'yi dondurmadan arka
 * **`parse_diff_summary_line_counts(summary_text)`**
   * **İşlevi:** Tek bir Python/DOCX fark özeti metninden (eklenen, çıkarılan) satır/blok sayılarını çıkarır.
   * **Parametreler:**
-    * `summary_text`: summary_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `summary_text`: Eklenen ve çıkarılan satır veya blok sayılarının ayıklanacağı tekil Python ya da DOCX fark özeti metni.
 
 * **`format_total_diff_lines_summary(items)`**
   * **İşlevi:** Verilen öğelerdeki hesaplanmış Python ve DOCX farklarını 'Toplam Satırlar > ...' biçiminde özetler.
   * **Parametreler:**
-    * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `items`: `_py_diff_summary` ve dosya adı (`name` veya `file_name`) alanları üzerinden toplam Python ve DOCX satır farkı özeti üretilecek öğe sözlüklerinin koleksiyonu.
 
 ---
 
@@ -9437,9 +9486,9 @@ Markdown editörü için dosya/DB içerik yönetimi, atomik kayıt, Dirty State 
     * `refs`: Referans stili bağlantı sözlüğü.
     * `anchors`: Belge içi çapa konumları sözlüğü.
     * `dyn_counter`: Dinamik etiket sayacı listesi.
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `img_max_w`: img_max_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_depth`: _depth parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `base_dir`: Satır içi HTML <img> etiketlerindeki göreli yerel görsel yollarını çözümlemek için kullanılan temel dizin yoludur (varsayılan None).
+    * `img_max_w`: Satır içi yerel görsellerin ölçeklenmesinde kullanılan piksel cinsinden azami genişlik sınırıdır (varsayılan 420).
+    * `_depth`: İç içe geçmiş satır içi biçimlendirmeler için özyineleme derinliğini takip eden ve en fazla 3 düzeyle sınırlanan tamsayı sayaçtır (varsayılan 0).
 
 * **`_load_md_photo(tb, src, base_dir, max_w, max_h)`**
   * **İşlevi:** Yerel görsel dosyasını Pillow ile ölçekleyip `ImageTk.PhotoImage` olarak döndürür.
@@ -9548,6 +9597,11 @@ Markdown belgelerini dosya veya veritabanı içeriğinden biçimli görüntüley
     * **İşlevi:** Salt-okunur modda yazma tuşlarını engeller; düzenleme modunda serbest bırakır.
     * **Parametreler:**
       * `event`: Metin alanı klavye olayı nesnesi.
+
+  * **`_on_doc_copy_shortcut(self, _event)`**
+    * **İşlevi:** Biçimli salt-okunur modda gömülü renkli emojileri gerçek Unicode karakter olarak panoya kopyalar.
+    * **Parametreler:**
+      * `_event`: `Ctrl+C` kısayolunu tetikleyen Tkinter klavye olayı nesnesi (varsayılan `None`).
 
   * **`on_edit_mode_button_click(self)`**
     * **İşlevi:** Düzenle/Önizleme düğmesine tıklandığında korumalı bağlamda farklı kaydetmeyi, aksi halde mod geçişini yürütür.
@@ -9941,14 +9995,14 @@ Markdown editörü için Bul/Değiştir (`Ctrl+H`), satır taşıma/çoğaltma/s
   * **İşlevi:** Tek bir Markdown satırındaki satır içi biçimleri güvenli kaçışla HTML parçasına dönüştürür.
   * **Parametreler:**
     * `text`: Dönüştürülecek satır içi metin.
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `base_dir`: Satır içi Markdown ve HTML görsel/bağlantılarındaki göreli görsel yollarını file:/// URI'sine çözümlemek için kullanılan temel dizin yoludur (varsayılan "").
 
 * **`convert_markdown_to_html(md_text, title, base_dir)`**
   * **İşlevi:** Markdown metnini harici kütüphane kullanmadan kendi içinde CSS stilli, tek dosya HTML5 belgesine dönüştürür.
   * **Parametreler:**
     * `md_text`: HTML'e dönüştürülecek Markdown içeriği.
     * `title`: HTML `<title>` başlığı.
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `base_dir`: HTML dışa aktarımında gömülü ve satır içi göreli görsel yollarını file:/// URI'sine dönüştürmek için kullanılan temel dizin yoludur (varsayılan "").
 
 ---
 
@@ -10092,7 +10146,7 @@ Markdown Editör için sözdizimi vurgulama, açılır/kapanır satır numaralar
   * **`preview_in_browser(self, _event)`**
     * **İşlevi:** Belgeyi tam HTML5 + CSS çıktısına dönüştürüp geçici dosyada varsayılan web tarayıcısında açar.
     * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `_event`: Klavye kısayolu veya olay bağlantısından gelebilecek isteğe bağlı Tkinter olay nesnesidir ve metot içinde kullanılmaz (varsayılan None).
 
 #### Bağımsız Fonksiyonlar
 
@@ -10133,6 +10187,22 @@ Markdown Editör için sözdizimi vurgulama, açılır/kapanır satır numaralar
 #### `ViewerBaseMixin` (Sınıf)
 
 Tam ekran Python ve Markdown görüntüleyicileri için ortak arama, kopyalama ve klasör açma metotlarını sağlayan Mixin.
+
+  * **`DEPR_enable_window_maximize(self, bind_f11)`**
+    * **İşlevi:** Windows transient alt pencerelerinde başlık çubuğu maksimize düğmesini ve isteğe bağlı F11 kısayolunu etkinleştiren eski (kullanımdan kaldırılmış) yardımcı metottur.
+    * **Parametreler:**
+      * `bind_f11`: `F11` tam ekran geçiş kısayolunun pencereye bağlanıp bağlanmayacağını belirler (varsayılan `True`).
+
+  * **`enable_window_maximize(self, bind_f11, start_maximized)`**
+    * **İşlevi:** Windows transient alt pencerelerinde başlık çubuğu maksimize düğmesini, isteğe bağlı başlangıçta ekranı kaplamayı ve `F11` kısayolunu zamanlayıcı temizliğiyle birlikte etkinleştirir.
+    * **Parametreler:**
+      * `bind_f11`: `F11` tam ekran geçiş kısayolunun pencereye bağlanıp bağlanmayacağını belirler (varsayılan `True`).
+      * `start_maximized`: Pencere açıldığında otomatik olarak `zoomed` (ekranı kapla) durumuna geçirilip geçirilmeyeceğini belirler (varsayılan `True`).
+
+  * **`toggle_maximize(self, _event)`**
+    * **İşlevi:** Pencereyi ekranı kapla (`zoomed`) ve normal boyut arasında değiştirir.
+    * **Parametreler:**
+      * `_event`: `F11` tuşunu tetikleyen Tkinter klavye olayı nesnesi (varsayılan `None`).
 
   * **`_get_viewer_text(self)`**
     * **İşlevi:** Alt sınıftaki aktif metin widget'ını döndürür.
@@ -12236,6 +12306,9 @@ MobileExplorerActionsMixin iletişim kutusu yardımcıları için izole regresyo
   * **`test_show_about_dialog_uses_app_name_once_with_version(self)`**
     * **İşlevi:** Program Hakkında penceresinin NameError vermeden APP_NAME ve sürüm bilgisini tekil gösterdiğini doğrular.
 
+  * **`test_window_maximize_and_py_editor_destroy_cancel_pending_after_timers(self)`**
+    * **İşlevi:** `PyEditorDialog.destroy()` ve pencere büyütme zamanlayıcılarının pencere kapatıldıktan sonra gerçek Tcl/Tk `bgerror` hatası üretmeden iptal edildiğini doğrular.
+
 
 ---
 
@@ -12694,7 +12767,7 @@ Word (.docx) dosyaları için İçindekiler ağacı, arama ve görselli tam ekra
     * **İşlevi:** Sağ tık konumundaki köprü (varsa) ve yakınlaştırma seçenekleriyle bağlam menüsünü açar.
     * **Parametreler:**
       * `event`: Sağ tık koordinatlarını (`x`, `y`, `x_root`, `y_root`) taşıyan Tkinter fare olayı.
-      * `media_path_override`: media_path_override parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `media_path_override`: Sağ tıklanan konumdan medya araması yapmak yerine bağlam menüsünde görsel seçeneklerini doğrudan gösterecek isteğe bağlı medya arşiv yoludur (str, varsayılan "").
 
   * **`_on_hyperlink_hover(self, url)`**
     * **İşlevi:** Fare köprü üzerindeyken durum çubuğunda URL önizlemesi gösterir; ayrılınca temel durumu geri yükler.
@@ -12756,7 +12829,7 @@ Word (.docx) dosyaları için İçindekiler ağacı, arama ve görselli tam ekra
   * **`_on_sidebar_sash_release(self, _event)`**
     * **İşlevi:** Bölme çizgisi bırakıldığında sol panelin yeni genişliğini kalıcı olarak kaydeder.
     * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `_event`: Bölme çizgisi bırakıldığında Tkinter tarafından iletilen ancak metot gövdesinde kullanılmayan isteğe bağlı fare olayı nesnesidir (varsayılan None).
 
 
 ---
@@ -13079,8 +13152,8 @@ Faz-3 çevrimdışı HTML raporu, Microsoft Word COM otomasyonu ve .doc görün�
 * **`_extract_drawing_float_info(node, w_px)`**
   * **İşlevi:** <w:drawing> içindeki <wp:anchor> ve wrap/konum düğümlerinden (is_floating, align, pos_h_px, pos_v_px) döndürür.
   * **Parametreler:**
-    * `node`: node parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `w_px`: w_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `node`: İçindeki anchor, kaydırma (wrap) ve yatay/dikey konum bilgilerinin çıkarılacağı OOXML drawing (ElementTree) XML düğümüdür.
+    * `w_px`: Yatay konum ofsetinden sağ veya orta hizalamayı kestirmek üzere hizalama çıkarıcısına iletilen piksel cinsinden görsel genişliğidir (int, varsayılan 0).
 
 
 ---
@@ -13154,15 +13227,15 @@ Faz-3 çevrimdışı HTML raporu, Microsoft Word COM otomasyonu ve .doc görün�
 * **`_select_alternate_content_branch(ac_node, rels, inline_media_paths)`**
   * **İşlevi:** <mc:AlternateContent> düğümünden ilk <mc:Choice> (yoksa <mc:Fallback>) dalını seçer ve atlanan yedek medyaları tüketilmiş işaretler.
   * **Parametreler:**
-    * `ac_node`: ac_node parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `rels`: rels parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `inline_media_paths`: inline_media_paths parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `ac_node`: İlk Choice (yoksa Fallback) alt dalının seçileceği OOXML AlternateContent XML düğümüdür.
+    * `rels`: Atlanan Fallback dalındaki görsel ilişki kimliklerini (rId) hedef yollarına çözümlemek için kullanılan isteğe bağlı ilişki sözlüğüdür (Optional[Dict[str, Tuple[str, str]]], varsayılan None).
+    * `inline_media_paths`: Atlanan Fallback dalındaki yedek medya arşiv yollarının tüketilmiş olarak ekleneceği isteğe bağlı kümedir (Optional[set], varsayılan None).
 
 * **`_extract_drawing_images(node, rels)`**
   * **İşlevi:** <w:drawing> veya <w:pict> içindeki tüm tekil görsel arşiv yollarını ve piksel boyutlarını çıkarır.
   * **Parametreler:**
-    * `node`: node parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `rels`: rels parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `node`: İçindeki görsel arşiv yolları ve piksel boyutlarının taranacağı OOXML drawing veya pict XML düğümüdür.
+    * `rels`: Görsel düğümlerindeki rId ilişki kimliklerini hedef arşiv yolu ve ilişki türü demetine eşleyen sözlüktür (Dict[str, Tuple[str, str]]).
 
 
 
@@ -13356,6 +13429,9 @@ Zengin OOXML ayrıştırma, beyaz kağıt çizimi ve parçalı yükleme izole te
 
   * **`test_border_sz_thickness_applied_to_table_and_paragraph_in_viewer_and_diff(self)`**
     * **İşlevi:** Word w:sz kenarlık kalınlıklarının Okuyucu ve Karşılaştırma pencerelerine piksel olarak yansıdığını doğrular.
+
+  * **`test_alternate_content_and_grouped_multi_pic_drawings_rendered_inline(self)`**
+    * **İşlevi:** `<mc:AlternateContent>` (`<mc:Choice>`) ve tek `<w:drawing>` içindeki çoklu `<pic:pic>` görsellerinin yerinde çizilip 'Gömülü Görseller' bölümü oluşturmadığını doğrular.
 
 
 #### Bağımsız Fonksiyonlar
@@ -13834,13 +13910,13 @@ tk.Text üzerinde ince piksel kalınlıklı yatay çizgileri ve kaydırmaya duya
   * **`add_floating_overlay(self, widget, anchor_mark, align, w_px, h_px, pos_h_px, pos_v_px)`**
     * **İşlevi:** Çapa metin işaretine göre kaydırmayla senkronize yüzen görsel katmanı kaydeder.
     * **Parametreler:**
-      * `widget`: widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `anchor_mark`: anchor_mark parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `align`: align parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `w_px`: w_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `h_px`: h_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `pos_h_px`: pos_h_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `pos_v_px`: pos_v_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `widget`: Metin alanı üzerinde kaydırmayla senkronize biçimde konumlandırılacak yüzen Tkinter görsel bileşenidir (tk.Widget).
+      * `anchor_mark`: Yüzen bileşenin dikey konumunun dlineinfo ile izleneceği tk.Text çapa işaretinin adıdır (str).
+      * `align`: Bileşenin yatay yerleşimini belirleyen hizalama değeridir ('right', 'center' veya diğer değerlerde sol/ofset, str).
+      * `w_px`: Yüzen bileşenin en az 1 piksele sabitlenerek yerleştirileceği piksel cinsinden genişliğidir (int).
+      * `h_px`: Yüzen bileşenin en az 1 piksele sabitlenerek yerleştirileceği piksel cinsinden yüksekliğidir (int).
+      * `pos_h_px`: Sağ veya orta hizalama seçili değilken pozitif değerlerde x konumu olarak uygulanan yatay piksel ofsetidir (int, varsayılan 0).
+      * `pos_v_px`: Çapa satırının üst y konumuna eklenerek dikey yerleşimi kaydıran piksel cinsinden ofsettir (int, varsayılan 0).
 
   * **`sync_floating_overlays(self)`**
     * **İşlevi:** Yüzen görsel katmanlarını çapa paragraflarının görünür konumuna göre yerleştirir.
@@ -13895,26 +13971,26 @@ tk.Text üzerinde ince piksel kalınlıklı yatay çizgileri ve kaydırmaya duya
 * **`apply_grid_cell_borders(cell_frame, cell, tbl, local_r, col_start, eff_bg, zoom_scale, theme_key, pal, prev_row_bottom_hex, prev_col_right_hex)`**
   * **İşlevi:** Görsel tablo hücresinin 4 kenarına kendi renk ve piksel kalınlığında kenarlık şeritleri yerleştirir.
   * **Parametreler:**
-    * `cell_frame`: cell_frame parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `cell`: cell parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `tbl`: tbl parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `local_r`: local_r parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `col_start`: col_start parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `eff_bg`: eff_bg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `zoom_scale`: zoom_scale parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `theme_key`: theme_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pal`: pal parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `prev_row_bottom_hex`: prev_row_bottom_hex parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `prev_col_right_hex`: prev_col_right_hex parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `cell_frame`: Dört kenarlık şeridinin ve iç içerik çerçevesinin paketleneceği ana hücre Tkinter çerçevesidir (tk.Frame).
+    * `cell`: Kenarlık renkleri, piksel kalınlıkları ve açık kenarlık bayrağı okunacak tablo hücresi (DocxRichCell) nesnesidir.
+    * `tbl`: Hücrede kenarlık rengi boşken varsayılan kenarlığın uygulanıp uygulanmayacağını belirlemek için açık kenarlık bayrağı okunan tablo (DocxRichTable) nesnesidir.
+    * `local_r`: Çizilen tablo dilimindeki 0-tabanlı yerel satır dizinidir ve sıfırdan büyükken üst kenarlık tekrarını engellemek için kullanılır (int).
+    * `col_start`: Hücrenin 0-tabanlı başlangıç sütun dizinidir ve sıfırdan büyükken sol kenarlık tekrarını engellemek için kullanılır (int).
+    * `eff_bg`: Kenarlık şeritlerinin içine oluşturulan içerik çerçevesine uygulanacak etkin arka plan renk kodudur (str).
+    * `zoom_scale`: Her kenarın piksel kalınlığını 1 ile 10 piksel aralığında ölçeklemek için kullanılan yakınlaştırma katsayısıdır (float).
+    * `theme_key`: Kenarlık renklerinin kontrastını aktif okuma temasına göre uyarlamak için kullanılan tema anahtarıdır (str).
+    * `pal`: Varsayılan tablo kenarlığı ('tbl_border') ve kağıt arka planı ('paper_bg') renklerini içeren tema paleti sözlüğüdür (dict).
+    * `prev_row_bottom_hex`: Bir üst satırın ham alt kenarlık renk kodudur ve bu hücrenin üst kenarlığıyla eşleştiğinde çift çizgiyi önler (str, varsayılan "").
+    * `prev_col_right_hex`: Bir sol sütunun ham sağ kenarlık renk kodudur ve bu hücrenin sol kenarlığıyla eşleştiğinde çift çizgiyi önler (str, varsayılan "").
 
 * **`detect_uniform_grid_border(tbl, row_indices, zoom_scale, theme_key, pal)`**
   * **İşlevi:** Tablo dilimindeki tüm kenarlıklar tek renk/kalınlıktaysa (renk, px, üst, alt, sol, sağ) döndürür; değilse None verir.
   * **Parametreler:**
-    * `tbl`: tbl parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `row_indices`: row_indices parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `zoom_scale`: zoom_scale parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `theme_key`: theme_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pal`: pal parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tbl`: Kenarlık tekdüzeliği denetlenecek satırları ve açık kenarlık bayrağını barındıran tablo (DocxRichTable) nesnesidir.
+    * `row_indices`: Tablo içinde kenarlık tutarlılığı denetlenecek satır diliminin 0-tabanlı satır dizinleri listesidir (List[int]).
+    * `zoom_scale`: Karşılaştırma öncesinde kenarlık kalınlıklarını 1 ile 10 piksel aralığında ölçekleyen yakınlaştırma katsayısıdır (float).
+    * `theme_key`: Kenarlık renklerini karşılaştırma öncesinde aktif okuma temasına uyarlamak için kullanılan tema anahtarıdır (str).
+    * `pal`: Kağıt arka planı ('paper_bg') ve varsayılan tablo kenarlığı ('tbl_border') renklerini sağlayan tema paleti sözlüğüdür (dict).
 
 
 ---
@@ -13967,26 +14043,26 @@ tk.Text üzerinde ince piksel kalınlıklı yatay çizgileri ve kaydırmaya duya
 * **`load_docx_sidebar_width(db, min_width, default_width, max_width)`**
   * **İşlevi:** Veritabanından kayıtlı Word okuyucu sol panel genişliğini güvenli sınırlar içinde okur.
   * **Parametreler:**
-    * `db`: db parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `min_width`: min_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `default_width`: default_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_width`: max_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `db`: Kayıtlı sol panel genişliği ayarının okunacağı veritabanı nesnesidir ve boşsa varsayılan genişlik döndürülür.
+    * `min_width`: Okunan sol panel genişliğinin altına düşemeyeceği piksel cinsinden alt sınırdır (int, varsayılan 180).
+    * `default_width`: Veritabanı yokken veya kayıtlı ayar okunamadığında döndürülecek piksel cinsinden varsayılan sol panel genişliğidir (int, varsayılan 270).
+    * `max_width`: Okunan sol panel genişliğinin aşamayacağı piksel cinsinden üst sınırdır (int, varsayılan 620).
 
 * **`save_docx_sidebar_width(db, width, min_width, max_width)`**
   * **İşlevi:** Word okuyucu sol panel genişliğini güvenli sınırlar içinde veritabanına kalıcı olarak kaydeder.
   * **Parametreler:**
-    * `db`: db parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `width`: width parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `min_width`: min_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_width`: max_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `db`: Sınırlandırılmış sol panel genişliğinin kalıcı ayar olarak yazılacağı veritabanı nesnesidir.
+    * `width`: Alt ve üst sınırlar arasına sıkıştırılıp veritabanına kaydedilecek piksel cinsinden hedef sol panel genişliğidir (int).
+    * `min_width`: Kaydedilecek sol panel genişliği için piksel cinsinden izin verilen alt sınırdır (int, varsayılan 180).
+    * `max_width`: Kaydedilecek sol panel genişliği için piksel cinsinden izin verilen üst sınırdır (int, varsayılan 620).
 
 * **`measure_docx_sidebar_width(paned, toc_frame, min_width, max_width)`**
   * **İşlevi:** PanedWindow sash konumundan veya panel genişliğinden geçerli sol panel genişliğini ölçer.
   * **Parametreler:**
-    * `paned`: paned parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `toc_frame`: toc_frame parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `min_width`: min_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_width`: max_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `paned`: Bölme çizgisi (sash) konumu üzerinden sol panel genişliğini ölçmek için kullanılan tk.PanedWindow bileşenidir.
+    * `toc_frame`: PanedWindow içinde varlığı doğrulanan ve yedek olarak winfo_width() ile genişliği ölçülen sol İçindekiler paneli çerçevesidir.
+    * `min_width`: Ölçülen sol panel genişliğinin geçerli kabul edilmesi için gereken piksel cinsinden alt sınırdır (int, varsayılan 180).
+    * `max_width`: Ölçülen sol panel genişliğinin üstten sınırlandırılacağı piksel cinsinden azami değerdir (int, varsayılan 620).
 
 
 ---
@@ -14784,8 +14860,8 @@ DocxViewerDialog için sayfa düzeni (A4/Akışkan), okuma teması ve odak modu 
     * **İşlevi:** Aktif sayfa düzenine göre self.doc_text bileşenini sahne içinde konumlandırır.
     * **Parametreler:**
       * `force`: Boyut imzası değişmemiş olsa bile yerleşimi zorla yenileme bayrağı.
-      * `stage_w`: stage_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `stage_h`: stage_h parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `stage_w`: Sahne çerçevesinin piksel cinsinden genişliğidir ve 0 verilirse _doc_stage.winfo_width() değerinden okunur (int, varsayılan 0).
+      * `stage_h`: Sahne çerçevesinin piksel cinsinden yüksekliğidir ve 0 verilirse _doc_stage.winfo_height() değerinden okunur (int, varsayılan 0).
 
   * **`toggle_focus_mode(self, enable)`**
     * **İşlevi:** Odak (tam ekran) okuma modunu açar veya kapatır, çevre panelleri gizleyip geri yükler.
@@ -14878,7 +14954,7 @@ DocxViewerDialog için sayfa düzeni (A4/Akışkan), okuma teması ve odak modu 
 
 ### [ib_test_docx_viewer_p2a.py](ib_test_docx_viewer_p2a.py)
 
-**Modül Tanımı:** Word (.docx) Okuyucu Paket-2A (A4/Akışkan düzen, okuma temaları ve F11 odak modu) testleri.
+**Modül Tanımı:** Word (.docx) Okuyucu Paket-2A (A4/Akışkan düzen, okuma temaları ve F10/F11 odak modu) testleri.
 
 #### `_FakeSettingsDB` (Sınıf)
 
@@ -14914,8 +14990,11 @@ Paket-2A A4/Akışkan düzen, okuma temaları ve Odak modu testleri.
   * **`test_page_layout_a4_and_fluid_persistence(self)`**
     * **İşlevi:** A4 ortalanmış (800px) ve Akışkan sayfa düzenleri arası geçişin DB ile korunduğunu doğrular.
 
-  * **`test_focus_mode_f11_and_esc_exit_without_closing(self)`**
-    * **İşlevi:** Odak modunun araç çubuklarını/panelleri gizlediğini ve Esc'nin pencereyi kapatmadan moddan çıktığını doğrular.
+  * **`test_focus_mode_f10_and_esc_exit_without_closing(self)`**
+    * **İşlevi:** `F10`/`F11` odak modunun araç çubuklarını ve panelleri gizlediğini, `Esc` tuşunun pencereyi kapatmadan moddan çıkıp tüm bileşenleri geri yüklediğini doğrular.
+
+  * **`test_paper_frame_preserves_vertical_margins_with_zero_text_pady(self)`**
+    * **İşlevi:** Üst/alt sayfa boşluklarının `_paper_frame` yerleşimiyle sağlandığını, `doc_text` `pady` değerinin `0` olduğunu ve koyu temada kağıt çerçevesi renginin güncellendiğini doğrular.
 
 
 
@@ -14970,8 +15049,8 @@ Word okuyucu için son konum hatırlama, geçici yer imleri (Ctrl+B, F2) ve Hız
     * **İşlevi:** Belirtilen satır veya görsel satır aralığındaki metinden kısa yer imi etiketi üretir.
     * **Parametreler:**
       * `line_no`: Önizlemesi alınacak 1-tabanlı metin satır numarası.
-      * `start_idx`: start_idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `end_idx`: end_idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `start_idx`: Önizleme metninin okunacağı başlangıç Tk metin indeksidir ve verilmezse '{line_no}.0' kullanılır (Optional[str], varsayılan None).
+      * `end_idx`: Önizleme metninin okunacağı bitiş Tk metin indeksidir ve verilmezse '{line_no}.end' kullanılır (Optional[str], varsayılan None).
 
   * **`toggle_bookmark_at_current_line(self, _event)`**
     * **İşlevi:** Geçerli satırda geçici yer imi ekler veya mevcutsa kaldırır.
@@ -15038,17 +15117,17 @@ Word okuyucu için son konum hatırlama, geçici yer imleri (Ctrl+B, F2) ve Hız
   * **`_refresh_page_indicator(self, explicit_page)`**
     * **İşlevi:** Araç çubuğundaki '< cur / total >' sayfa göstergesini ve düğme durumlarını günceller.
     * **Parametreler:**
-      * `explicit_page`: explicit_page parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `explicit_page`: Göstergeyi doğrudan belirtilen sayfa numarasına sabitleyip 0.35 saniyelik kaydırma kilidi kuran isteğe bağlı sayfa numarasıdır (Optional[int], varsayılan None).
 
   * **`jump_to_prev_page(self, _event)`**
     * **İşlevi:** Belgede bir önceki sayfaya geçer.
     * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `_event`: Klavye veya fare olayı bağlandığında Tkinter tarafından iletilen ancak gövdede kullanılmayan isteğe bağlı olay nesnesidir (varsayılan None).
 
   * **`jump_to_next_page(self, _event)`**
     * **İşlevi:** Belgede bir sonraki sayfaya geçer.
     * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `_event`: Klavye veya fare olayı bağlandığında Tkinter tarafından iletilen ancak gövdede kullanılmayan isteğe bağlı olay nesnesidir (varsayılan None).
 
   * **`_resolve_current_bookmark_index(self)`**
     * **İşlevi:** Seçim, görünür imleç, son tıklanan konum veya en üst satırdan tam Tk indeksini döndürür.
@@ -15118,6 +15197,15 @@ Paket-2B sayfa ayırıcıları, son okuma konumu, yer imleri ve Hızlı Atla pal
 
   * **`test_readonly_key_allows_f2_and_ctrl_b_and_bookmark_tag_above_runs(self)`**
     * **İşlevi:** doc_text odaklıyken F2/Ctrl+B tuşlarının yutulmadığını ve yer imi vurgusunun metin üstünde göründüğünü doğrular.
+
+  * **`test_toolbar_page_navigation_controls_and_indicator(self)`**
+    * **İşlevi:** Araç çubuğundaki `< cur / total >` sayfa gezinti düğmelerinin, Yer İmi düğmesinin solundaki konumunun ve ileri/geri sayfa geçiş durumlarının doğru çalıştığını doğrular.
+
+  * **`test_table_row_bookmark_toggle_highlight_and_jump(self)`**
+    * **İşlevi:** Çok sütunlu tablo satırında yer imi eklenip kaldırıldığında yalnızca ilgili satırın vurgulandığını ve yer imine atlamanın ekstra kaydırma üretmeden çalıştığını doğrular.
+
+  * **`test_wrapped_paragraph_bookmark_highlights_only_single_display_line(self)`**
+    * **İşlevi:** Uzun sarılmış paragrafta yer imi eklendiğinde tüm paragraf yerine yalnızca imlecin bulunduğu tek görsel satırın (`display line`) vurgulandığını doğrular.
 
 
 
@@ -15584,12 +15672,12 @@ DocxRichRenderer için bağlantı etkileşimi, görsel çizimi ve belge sonu ek 
   * **`_insert_floating_image(self, media_path, target_w, target_h, align, pos_h_px, pos_v_px)`**
     * **İşlevi:** Yüzen (<wp:anchor>) görseli metin akışını itmeden çapa paragrafı üzerinde overlay olarak yerleştirir.
     * **Parametreler:**
-      * `media_path`: media_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `target_w`: target_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `target_h`: target_h parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `align`: align parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `pos_h_px`: pos_h_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `pos_v_px`: pos_v_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `media_path`: DOCX arşivi içinden baytları okunacak ve fare etkileşimlerine iletilecek gömülü görselin medya yoludur (str).
+      * `target_w`: Görselin piksel cinsinden hedeflenen genişliğidir ve 0 verilirse özgün genişlik yakınlaştırma katsayısıyla ölçeklenir (int, varsayılan 0).
+      * `target_h`: İmza uyumluluğu için alınan piksel cinsinden hedef yükseklik parametresidir ancak gerçek yükseklik görselin özgün en-boy oranından hesaplanır (int, varsayılan 0).
+      * `align`: Yüzen görselin yatay hizalamasını belirleyen metin değeridir ve boş verilirse 'right' uygulanır (str, varsayılan "right").
+      * `pos_h_px`: Yazı boyutu ve yakınlaştırma ölçeğiyle çarpılarak katman yöneticisine iletilen yatay piksel ofsetidir (int, varsayılan 0).
+      * `pos_v_px`: Yazı boyutu ve yakınlaştırma ölçeğiyle çarpılarak katman yöneticisine iletilen dikey piksel ofsetidir (int, varsayılan 0).
 
 
 ---
@@ -15649,7 +15737,7 @@ DocxViewerDialog için belge ve yan panel üzerinden tablo kopyalama/dışa akta
   * **`select_table_in_document(self, table_index)`**
     * **İşlevi:** Tek sütunlu kutu veya belge içi tablonun tüm metnini doc_text üzerinde seçer.
     * **Parametreler:**
-      * `table_index`: table_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `table_index`: doc_text üzerindeki 'docx_tbl_idx_<n>' etiketi aracılığıyla tüm metni seçilecek tablonun 1-tabanlı sıra numarasıdır (int).
 
   * **`_select_active_grid_cell(self)`**
     * **İşlevi:** Sağ tıklanan görsel tablo hücresinin tüm metnini seçer.
@@ -15674,7 +15762,7 @@ DocxViewerDialog için belge ve yan panel üzerinden tablo kopyalama/dışa akta
     * `avail_px`: Kullanılabilir toplam tablo piksel genişliği.
     * `min_col_px`: Tek bir sütuna verilebilecek en küçük piksel genişliği.
     * `max_col_px`: Tek bir sütuna verilebilecek en büyük piksel genişliği.
-    * `zoom_scale`: zoom_scale parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `zoom_scale`: Tablonun açık DXA sütun genişliklerini piksele dönüştürürken 0.5 ile 3.0 aralığına sınırlandırılarak uygulanan yakınlaştırma ölçeğidir (float, varsayılan 1.0).
 
 * **`compute_row_tabstops(row_cells, col_widths, base_left_px)`**
   * **İşlevi:** Satır içindeki her hücrenin grid_span değerine göre Tk Text tab duraklarını üretir.
@@ -15956,7 +16044,7 @@ DocxViewerDialog için CF_HTML biçimli kopyalama, HTML/MD dışa aktarma ve yaz
     * `tb`: Etiket özellikleri okunacak `tk.Text` bileşeni.
     * `tag_set`: Geçerli karakter üzerinde aktif Tkinter Text etiket adları kümesi.
     * `link_urls`: Köprü etiket adlarını hedef URL'lerle eşleyen sözlük.
-    * `orig_pt_map`: orig_pt_map parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `orig_pt_map`: Tkinter run etiket adlarını orijinal punto yazı tipi boyutlarına (float) eşleyen ve CSS font-size üretiminde öncelikli kullanılan isteğe bağlı sözlük (varsayılan None).
 
 * **`_tk_selection_to_html_and_plain(text_widget, start_idx, end_idx, link_tag_urls, run_tag_orig_pt)`**
   * **İşlevi:** Tk Text üzerindeki seçili aralığı Word/Outlook uyumlu HTML parçasına ve düz metne dönüştürür.
@@ -15965,7 +16053,7 @@ DocxViewerDialog için CF_HTML biçimli kopyalama, HTML/MD dışa aktarma ve yaz
     * `start_idx`: Seçim başlangıç metin konumu.
     * `end_idx`: Seçim bitiş metin konumu.
     * `link_tag_urls`: Köprü etiket-URL eşleme sözlüğü.
-    * `run_tag_orig_pt`: run_tag_orig_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `run_tag_orig_pt`: Run etiket adlarını orijinal punto boyutlarına (float) eşleyen ve HTML span stil üretiminde _build_span_css fonksiyonuna aktarılan isteğe bağlı sözlük (varsayılan None).
 
 
 ---
@@ -15989,6 +16077,9 @@ Paket-4A biçimli kopyala, HTML/Markdown dışa aktarma ve yazdırma testleri.
 
   * **`test_viewer_html_md_export_and_print_flows(self)`**
     * **İşlevi:** UI üzerinden HTML, Markdown (.md + önizleme) ve Word COM / Tarayıcı yazdırma akışlarını doğrular.
+
+  * **`test_viewer_selection_rich_copy_preserves_original_font_size_under_zoom(self)`**
+    * **İşlevi:** Okuyucu yazı boyutu ve yakınlaştırma artırıldığında bile seçimli `CF_HTML` biçimli kopyalamanın belgedeki orijinal punto boyutunu koruduğunu doğrular.
 
 
 #### Bağımsız Fonksiyonlar
@@ -16160,9 +16251,9 @@ DocxViewerDialog için pencere içi yedek sürüm rozeti ve yan yana/Word COM ka
   * **`compare_two_backup_versions(self, item_a, item_b, use_word_com)`**
     * **İşlevi:** Seçilen iki geçmiş yedek sürümü kronolojik (eski → yeni) sırayla kendi aralarında karşılaştırır.
     * **Parametreler:**
-      * `item_a`: item_a parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `item_b`: item_b parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `use_word_com`: use_word_com parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `item_a`: Kendi aralarında karşılaştırılacak ilk geçmiş yedek sürüme ait dosya yolu, tarih ve kimlik meta verilerini içeren sözlük.
+      * `item_b`: Kendi aralarında karşılaştırılacak ikinci geçmiş yedek sürüme ait dosya yolu, tarih ve kimlik meta verilerini içeren sözlük.
+      * `use_word_com`: Karşılaştırmanın dahili VersionDiffPreviewDialog yerine Microsoft Word COM üzerinden açılıp açılmayacağını belirleyen mantıksal bayrak (varsayılan False).
 
 
 #### Bağımsız Fonksiyonlar
@@ -16179,13 +16270,13 @@ DocxViewerDialog için pencere içi yedek sürüm rozeti ve yan yana/Word COM ka
     * `old_path`: Eski/referans Word dosyasının yolu.
     * `current_path`: Açık güncel Word dosyasının yolu.
     * `meta`: Tarih, boyut ve arşiv nedenini taşıyan isteğe bağlı sürüm sözlüğü.
-    * `right_meta`: right_meta parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `right_meta`: Sağ panelde gösterilecek yeni yedek sürüme ait tarih meta verilerini (backup_at/file_modified_at) sağlayarak özel panel başlıkları ve arşivlenme satırı ekleyen isteğe bağlı sözlük (varsayılan None).
 
 * **`_sort_versions_chronologically(item_a, item_b)`**
   * **İşlevi:** İki yedek sürüm kaydını tarih ve kimliğe göre (eski, yeni) sırasına dizer.
   * **Parametreler:**
-    * `item_a`: item_a parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `item_b`: item_b parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `item_a`: Kronolojik sıralamada backup_at/file_modified_at tarihi ve version_id değeri üzerinden karşılaştırılacak ilk yedek sürüm kaydı sözlüğü.
+    * `item_b`: Kronolojik sıralamada backup_at/file_modified_at tarihi ve version_id değeri üzerinden karşılaştırılacak ikinci yedek sürüm kaydı sözlüğü.
 
 
 ---
@@ -16262,6 +16353,12 @@ Paket-5A sürüm geçmişi, karşılaştırma, üst menü çubuğu ve sade araç
   * **`test_simplified_toolbar_preserves_controls(self)`**
     * **İşlevi:** Sadeleştirilmiş araç çubuğunda tüm düğme özniteliklerinin kompakt genişlikle korunduğunu doğrular.
 
+  * **`test_compare_two_past_backup_versions_internal_and_word_com(self)`**
+    * **İşlevi:** Sürüm seçicide iki geçmiş yedek sürüm seçildiğinde kronolojik sırayla hem dahili fark penceresinde hem Word COM üzerinden karşılaştırıldığını doğrular.
+
+  * **`test_viewer_remembers_sidebar_width_in_db(self)`**
+    * **İşlevi:** Word okuyucunun sol kenar çubuğu genişliğini ayarlardan yüklediğini, sürükleme (`sash`) bırakıldığında veritabanına kaydettiğini ve sonraki açılışta hatırladığını doğrular.
+
 
 
 #### Bağımsız Fonksiyonlar
@@ -16309,6 +16406,21 @@ Word Viewer için bildirilen 4 hata düzeltmesinin kalıcı regresyon testleri.
 
   * **`test_body_inline_and_anchored_image_alignment(self)`**
     * **İşlevi:** Belge içi ortalı/sağa dayalı (w:jc ve wp:anchor) görsellerin doğru justify etiketiyle çizildiğini doğrular.
+
+  * **`test_centered_table_aligns_grid_frame_center(self)`**
+    * **İşlevi:** `<w:jc w:val="center"/>` ve `<w:tblGrid>` içeren çok sütunlu tablonun Word okuyucuda ortalanarak çizildiğini doğrular.
+
+  * **`test_grid_cell_image_height_not_clipped_after_sync(self)`**
+    * **İşlevi:** Görsel tablo hücresindeki resmin `sync_visual_table_grids` çağrısı sonrasında 1 satıra sıkışıp yüksekliğinin kesilmediğini doğrular.
+
+  * **`test_single_column_table_preserves_leading_and_trailing_empty_paragraphs(self)`**
+    * **İşlevi:** Tek sütunlu kutu tablosunun başındaki ve sonundaki boş paragrafların (üst/alt boşluk) ayrıştırma ve çizim sırasında korunduğunu doğrular.
+
+  * **`test_floating_wrap_none_image_renders_as_overlay_without_pushing_text(self)`**
+    * **İşlevi:** `<wp:wrapNone/>` yüzen görselin metin akışını itmeden floating overlay olarak yerleştiğini, sağ tık menüsünü ve çift tıkla tam boyut açılışını desteklediğini doğrular.
+
+  * **`test_a4_mode_zoom_scales_paper_width_and_margins(self)`**
+    * **İşlevi:** A4 modunda yakınlaştırma değiştiğinde kağıt genişliği ve iç kenar boşluklarının orantılı ölçeklendiğini ve akışkan modda tam genişliğe döndüğünü doğrular.
 
 
 #### Bağımsız Fonksiyonlar
@@ -16460,21 +16572,21 @@ Zengin OOXML ayrıştırma sonucunda elde edilen belge öğeleri, görseller ve 
 * **`_is_empty_para(para)`**
   * **İşlevi:** Paragrafın metin ve görsel içermeyen boş bir satır olup olmadığını döndürür.
   * **Parametreler:**
-    * `para`: para parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `para`: Düz metin (plain_text) ve run öğelerindeki metin/görsel varlığı denetlenerek boş satır olup olmadığı belirlenen paragraf nesnesi.
 
 * **`_plan_exact_with_gap_fills(units, safe_page_h, meta_pages)`**
   * **İşlevi:** Tam XML modunu koruyarak yalnızca aşırı uzun atlanmış aralıklara tahmini kırılım (gap_breaks) ekler.
   * **Parametreler:**
-    * `units`: units parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `safe_page_h`: safe_page_h parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `meta_pages`: meta_pages parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `units`: Her biri key, h_px, kırılım bayrakları ve is_empty alanlarını barındıran düzleştirilmiş sayfalama birim sözlüklerinin listesi.
+    * `safe_page_h`: Aşırı uzun kırılımsız aralıkların (gap) tespitinde referans sayfa yüksekliği eşiği olarak kullanılan piksel cinsinden ondalıklı yükseklik değeri.
+    * `meta_pages`: Tahmini toplam sayfa sayısı (est_total) hesaplanırken alt sınır olarak değerlendirilen belge meta veri sayfa sayısı (varsayılan 0).
 
 * **`resolve_current_and_total_pages(doc_text, renderer, doc)`**
   * **İşlevi:** Görünür satıra ve belge sayfa işaretlerine göre (mevcut_sayfa, toplam_sayfa) ikilisini döndürür.
   * **Parametreler:**
-    * `doc_text`: doc_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `renderer`: renderer parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `doc`: doc parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `doc_text`: Görünür satır konumunu (index) ve dikey kaydırma oranını (yview) okumak için kullanılan Tkinter metin bileşeni (None olabilir).
+    * `renderer`: Sayfa işaret haritasını (page_marks) ve tahmini toplam sayfa bilgisini (_page_state) sağlayan isteğe bağlı belge çizici nesnesi (varsayılan None).
+    * `doc`: Toplam sayfa hesabında belge üst verisindeki sayfa sayısını (metadata.pages) sağlamak için kullanılan isteğe bağlı belge modeli (varsayılan None).
 
 
 ---
@@ -16501,6 +16613,9 @@ Word Okuyucu sayfa tahmini ve sayfa geçiş ayırıcılarının regresyon testle
 
   * **`test_short_single_page_doc_emits_no_spurious_breaks(self)`**
     * **İşlevi:** Gerçek tek sayfalık kısa belgede hiç sayfa ayıracı üretilmediğini doğrular.
+
+  * **`test_gap_fill_inserts_estimated_break_on_empty_para_when_word_omits_last_rendered_break(self)`**
+    * **İşlevi:** Word'ün boş paragrafa `lastRenderedPageBreak` yazmadığı aralıkta araya tahmini sayfa kırılımı eklendiğini ve paragraf ortası XML kırılımlarının korunduğunu doğrular.
 
 
 #### Bağımsız Fonksiyonlar
@@ -16619,7 +16734,7 @@ Tablo içinde tablo yapılarının görünürlük, sayfalama ve etkileşim testl
 * **`extract_table_align_and_grid(tbl_elem)`**
   * **İşlevi:** <w:tbl> içinden tablo hizalamasını ('left'/'center'/'right') ve <w:tblGrid> sütun genişliklerini (dxa) çıkarır.
   * **Parametreler:**
-    * `tbl_elem`: tbl_elem parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tbl_elem`: Hizalama (<w:jc>) ve sütun genişliklerinin (<w:tblGrid>/<w:gridCol>) okunacağı OOXML <w:tbl> düğümü (None ise varsayılan değerler döner).
 
 
 ---
@@ -16630,13 +16745,23 @@ Tablo içinde tablo yapılarının görünürlük, sayfalama ve etkileşim testl
 
 #### Bağımsız Fonksiyonlar
 
-* **`_bind_grid_interactions(widget, tb, owner, table_index)`**
-  * **İşlevi:** Tablo hücresi widget'larına belge kaydırma, Ctrl+tekerlek zoom ve tablo sağ tık menüsünü bağlar.
+* **`_resolve_cell_info_at(widget, x_root, y_root, entry)`**
+  * **İşlevi:** Verilen ekran koordinatındaki hücre bilgisini aynı tablo dilimi içindeyse döndürür.
+  * **Parametreler:**
+    * `widget`: Koordinat çözümlemesi (`winfo_containing`) için kullanılan kaynak Tkinter bileşeni.
+    * `x_root`: Fare imlecinin ekran tabanlı yatay piksel koordinatı.
+    * `y_root`: Fare imlecinin ekran tabanlı dikey piksel koordinatı.
+    * `entry`: Aynı tablo eşleşmesini doğrulamak için kullanılan referans görsel tablo dilimi sözlüğü.
+
+* **`_bind_grid_interactions(widget, tb, owner, table_index, cell_info, grid_entry)`**
+  * **İşlevi:** Tablo hücresi widget'larına belge kaydırma, Zoom, sağ tık ve çoklu hücre seçimini bağlar.
   * **Parametreler:**
     * `widget`: Etkileşim bağlanacak hücre widget'ı (`tk.Frame`, `tk.Label` veya `tk.Text`).
     * `tb`: Ana belge `tk.Text` bileşeni.
-    * `owner`: Yakınlaştırma ve sağ tık menüsünü yöneten pencere nesnesi.
+    * `owner`: Yakınlaştırma, sağ tık menüsü ve çoklu hücre seçimini yöneten pencere nesnesi.
     * `table_index`: Belge içi 1-tabanlı tablo sıra numarası.
+    * `cell_info`: Çoklu hücre seçimi ve kopyalama için bağlanan hücrenin satır/sütun meta veri sözlüğü (varsayılan `None`).
+    * `grid_entry`: Hücrenin ait olduğu görsel tablo dilimi kayıt sözlüğü (varsayılan `None`).
 
 * **`_compute_cell_text_height(cell_tb, fallback_lines)`**
   * **İşlevi:** Hücre içi tk.Text bileşeninin güncel sütun genişliğinde sarılmış gerçek satır sayısını döndürür.
@@ -16686,7 +16811,7 @@ Tablo içinde tablo yapılarının görünürlük, sayfalama ve etkileşim testl
     * `avail_w`: Tablonun kullanılabilir toplam piksel genişliği.
     * `rule_pad`: Soldan/sağdan dış girinti boşluğu (piksel).
     * `pal`: Aktif okuma teması renk sözlüğü.
-    * `suppress_top_border`: suppress_top_border parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `suppress_top_border`: Tekdüze kenarlıklı tablo diliminin ilk satırındaki üst kenarlık boşluğunun (pady) bastırılıp bastırılmayacağını belirleyen mantıksal bayrak (varsayılan False).
 
 * **`sync_visual_table_grids(grid_entries, base_w)`**
   * **İşlevi:** Pencere/A4 genişliği değiştiğinde gömülü tablo ızgaralarının genişlik, wraplength ve satır yüksekliğini günceller.
@@ -16709,39 +16834,39 @@ Tablo içinde tablo yapılarının görünürlük, sayfalama ve etkileşim testl
 * **`clear_table_cell_selection(owner)`**
   * **İşlevi:** Görsel tablodaki aktif çoklu hücre seçim vurgusunu temizler.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Aktif tablo seçim durumu (_active_table_selection) temizlenecek ve varsa yer imi vurguları yeniden uygulanacak belge görüntüleyici sahip nesnesi.
 
 * **`apply_table_cell_selection(owner, entry, r1, c1, r2, c2)`**
   * **İşlevi:** Belirtilen satır ve sütun aralığındaki hücreleri vurgular ve TSV metnini döndürür.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `entry`: entry parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `r1`: r1 parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `c1`: c1 parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `r2`: r2 parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `c2`: c2 parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Aktif tema bilgisini sağlayan ve oluşturulan çoklu hücre seçim durumunun (_active_table_selection) kaydedileceği görüntüleyici sahip nesnesi.
+    * `entry`: Seçimin uygulandığı görsel tablo dilimini ve hücre meta verilerini barındıran sözlük kaydı.
+    * `r1`: Seçim dikdörtgeninin başlangıç (çapa) satır indeksini belirten tam sayı.
+    * `c1`: Seçim dikdörtgeninin başlangıç (çapa) sütun indeksini belirten tam sayı.
+    * `r2`: Seçim dikdörtgeninin bitiş satır indeksini belirten tam sayı.
+    * `c2`: Seçim dikdörtgeninin bitiş sütun indeksini belirten tam sayı.
 
 * **`get_selected_table_text(owner)`**
   * **İşlevi:** Tablo içinde seçili hücre metnini (tekil tk.Text veya çoklu hücre TSV) döndürür.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Odaktaki hücre metin seçimi (focus_get) veya çoklu hücre TSV seçimi (_active_table_selection) sorgulanacak görüntüleyici sahip nesnesi.
 
 * **`_get_text_line_height_px(cell_tb)`**
   * **İşlevi:** Hücre içi tk.Text yazı tipinin tek satır piksel yüksekliğini (linespace) döndürür.
   * **Parametreler:**
-    * `cell_tb`: cell_tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `cell_tb`: Yazı tipi metriği (linespace) üzerinden tek satır piksel yüksekliği hesaplanacak hücre içi tk.Text bileşeni.
 
 * **`_resolve_grid_col_widths(entry, avail_w)`**
   * **İşlevi:** Görsel tablo dilimi için aktif sayfa genişliğine göre kesin sütun piksel genişliklerini hesaplar.
   * **Parametreler:**
-    * `entry`: entry parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `avail_w`: avail_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `entry`: Sütun genişliklerini (col_widths), ham dxa değerlerini (dxa_cols) ve zoom_scale bilgisini içeren görsel tablo dilimi sözlüğü.
+    * `avail_w`: Tablo sütunlarının piksel cinsinden sığdırılacağı kullanılabilir azami toplam genişlik tam sayısı.
 
 * **`_entries_for_table(owner, entry)`**
   * **İşlevi:** Aynı table_index değerine sahip tüm görsel tablo dilimlerini döndürür.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `entry`: entry parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Tüm görsel tablo dilimlerini (_rich_renderer._grid_entries) barındıran belge görüntüleyici sahip nesnesi.
+    * `entry`: Aynı table_index değerine sahip kardeş dilimleri bulunacak referans görsel tablo dilimi sözlüğü (None olabilir).
 
 
 ---
@@ -16765,6 +16890,33 @@ Word tablo stilleri ve görsel çok sütunlu tablo ızgarası testleri.
 
   * **`test_visual_grid_adapts_colors_for_dark_reading_theme(self)`**
     * **İşlevi:** Koyu okuma temasında görsel tablo hücresi arka planlarının koyu temaya uyarlandığını doğrular.
+
+  * **`test_visual_grid_multi_cell_range_selection_and_ctrl_c_copy(self)`**
+    * **İşlevi:** Görsel tabloda seçilen alt satır/sütun aralığının vurgulandığını, yalnızca seçili hücrelerin TSV biçiminde kopyalandığını ve seçimin temizlendiğini doğrular.
+
+  * **`test_select_single_column_box_table_and_multi_para_grid_cell(self)`**
+    * **İşlevi:** Tek sütunlu büyük kutu tablosunun ve çok paragraflı görsel tablo hücresinin tek komutla seçilip panoya kopyalandığını doğrular.
+
+  * **`test_split_table_chunks_keep_exact_tblgrid_widths_and_fit_page(self)`**
+    * **İşlevi:** Sayfa kırılımıyla bölünen tabloda iki parçanın da `<w:tblGrid>` sütun genişlik oranlarını koruyup sayfaya sığdığını ve dar tabloların gereksiz genişlemediğini doğrular.
+
+  * **`test_single_cell_narrow_centered_table_uses_defined_width(self)`**
+    * **İşlevi:** Tek hücreli ve dar genişlikli ortalı tablonun sayfa genişliğine yayılmadan tanımlı genişlikte ve ortalanarak çizildiğini doğrular.
+
+  * **`test_empty_shaded_bordered_table_is_parsed_and_rendered(self)`**
+    * **İşlevi:** İçinde hiç metin bulunmayan ancak dolgu rengi veya kenarlığı olan tablonun ayrıştırılıp görsel ızgara olarak çizildiğini doğrular.
+
+  * **`test_grid_per_cell_colored_and_thick_borders(self)`**
+    * **İşlevi:** Izgara tablosunda kalın üst mavi kenarlığın ve hücre bazlı kırmızı iç/alt kenarlıkların kendi renk ve kalınlığında çizildiğini doğrular.
+
+  * **`test_grid_multiline_cell_with_trailing_empty_para_not_clipped(self)`**
+    * **İşlevi:** Çok satırlı ve sonunda boş paragraf bulunan dar hücrenin yüksekliğinin yakınlaştırma altında tüm satırları kesmeden gösterecek biçimde ayarlandığını doğrular.
+
+  * **`test_large_uniform_table_uses_lightweight_cells_and_seamless_chunks(self)`**
+    * **İşlevi:** Tek tip kenarlıklı büyük tabloların 12 satırlık bitişik dilimlere bölündüğünü, hafif tek widget hücreleri kullandığını ve dilimler arası çoklu hücre seçimini koruduğunu doğrular.
+
+  * **`test_asymmetric_border_table_preserves_strip_borders(self)`**
+    * **İşlevi:** Farklı renkli veya kalınlıklı asimetrik kenarlıklara sahip tablolarda şerit kenarlık çizim yolunun korunduğunu doğrular.
 
 
 #### Bağımsız Fonksiyonlar
@@ -16792,50 +16944,56 @@ Word tablo stilleri ve görsel çok sütunlu tablo ızgarası testleri.
 * **`resolve_display_line_span(doc_text, anchor_idx)`**
   * **İşlevi:** Verilen Tk Text konumu için yalnızca o görsel satırın (display line) başlangıç/bitiş indeksini döndürür.
   * **Parametreler:**
-    * `doc_text`: doc_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `anchor_idx`: anchor_idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `doc_text`: Görsel satır (display line) başlangıç ve bitiş indekslerinin hesaplanacağı Tkinter metin bileşeni.
+    * `anchor_idx`: Görsel satır aralığı çözümlenecek başlangıç Tk Text konum dizesi (boşsa '1.0' kabul edilir).
+
+* **`_build_table_row_preview(entry, row_index)`**
+  * **İşlevi:** Belirtilen tablo satırındaki hücre metinlerinden kısa bir yer imi etiketi üretir.
+  * **Parametreler:**
+    * `entry`: Satır hücre listesini (`cells`) barındıran görsel tablo dilimi sözlüğü.
+    * `row_index`: Önizleme etiketi üretilecek 0-tabanlı tablo satırı indeksi.
 
 * **`resolve_active_table_row_context(owner)`**
   * **İşlevi:** Kullanıcının aktif olarak seçtiği veya odaklandığı tablo satırı bilgisini döndürür.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Aktif tablo seçimi, odaklanan hücre veya sürükleme çapası üzerinden etkin tablo satırı bağlamı çözümlenecek görüntüleyici sahip nesnesi.
 
 * **`find_table_row_cells(owner, table_index, row_index)`**
   * **İşlevi:** Belirtilen tablo ve satır numarasına ait görsel tablo dilimini ve hücre listesini döndürür.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `table_index`: table_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `row_index`: row_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Görsel tablo dilimlerinin (_rich_renderer._grid_entries) taranacağı belge görüntüleyici sahip nesnesi.
+    * `table_index`: Hücreleri aranacak tablonun belge içindeki tablo sıra numarası (tam sayı).
+    * `row_index`: Belirtilen tabloda eşleştirilecek sıfır tabanlı satır indeksi (tam sayı).
 
 * **`apply_table_row_bookmark_highlight(owner, table_index, row_index, active)`**
   * **İşlevi:** Belirtilen tablo satırındaki tüm hücreleri tema uyumlu yer imi rengiyle vurgular.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `table_index`: table_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `row_index`: row_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `active`: active parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Tablo hücrelerinin bulunacağı ve okuma temasına (_reading_theme) göre yer imi renginin seçileceği görüntüleyici sahip nesnesi.
+    * `table_index`: Yer imi vurgusu uygulanacak tablonun belge içindeki tablo sıra numarası (tam sayı).
+    * `row_index`: Yer imi vurgusu uygulanacak sıfır tabanlı tablo satırı indeksi (tam sayı).
+    * `active`: Satırın standart yer imi rengi yerine aktif (seçili) yer imi vurgusu rengiyle boyanıp boyanmayacağını belirleyen mantıksal bayrak (varsayılan False).
 
 * **`clear_table_row_bookmark_highlight(owner, table_index, row_index)`**
   * **İşlevi:** Belirtilen tablo satırındaki hücrelerin orijinal arka plan rengini geri yükler.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `table_index`: table_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `row_index`: row_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Yer imi vurgusu temizlenecek tablo dilimlerine erişim sağlayan belge görüntüleyici sahip nesnesi.
+    * `table_index`: Vurgusu kaldırılacak tablonun belge içindeki tablo sıra numarası (tam sayı).
+    * `row_index`: Hücrelerinin orijinal arka plan rengi geri yüklenecek sıfır tabanlı satır indeksi (tam sayı).
 
 * **`reapply_table_row_bookmarks(owner, bookmarks, active_id)`**
   * **İşlevi:** Tüm tablo satırı yer imlerinin görsel vurgularını aktif yer imi durumuna göre yeniden uygular.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `bookmarks`: bookmarks parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `active_id`: active_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Tablo satırı yer imi vurgularının yeniden uygulanacağı belge görüntüleyici sahip nesnesi.
+    * `bookmarks`: İçindeki kind='table_row' kayıtları taranarak vurgulanacak yer imi sözlüklerinin listesi.
+    * `active_id`: Aktif yer imi rengiyle vurgulanacak kaydın kimlik (id) numarası (varsayılan None).
 
 * **`scroll_to_table_row_bookmark(owner, doc_text, table_index, row_index)`**
   * **İşlevi:** Belge görünümünü belirtilen tablo satırı yer iminin bulunduğu konuma kaydırır.
   * **Parametreler:**
-    * `owner`: owner parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `doc_text`: doc_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `table_index`: table_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `row_index`: row_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `owner`: Hedef tablo dilimini (frame) bulmak için kullanılan belge görüntüleyici sahip nesnesi.
+    * `doc_text`: Tablo çerçevesinin konumuna kaydırılacak (see/yview) Tkinter metin bileşeni (None ise False döner).
+    * `table_index`: Görünümün kaydırılacağı hedef tablonun belge içindeki tablo sıra numarası (tam sayı).
+    * `row_index`: Görünümün kaydırılacağı tablo dilimini belirleyen sıfır tabanlı satır indeksi (tam sayı).
 
 
 ---
@@ -16848,108 +17006,151 @@ Word tablo stilleri ve görsel çok sütunlu tablo ızgarası testleri.
 
 Gömülü HTML parçalarını XSS'e karşı temizleyen stdlib tabanlı HTMLParser alt sınıfı.
 
+  * **`__init__(self, base_dir)`**
+    * **İşlevi:** Sanitizer'ı isteğe bağlı göreli görsel çözümleme diziniyle başlatır.
+    * **Parametreler:**
+      * `base_dir`: Göreli `<img>` `src` yollarının `file:///` URI'sine çözümleneceği temel klasör yolu (varsayılan `""`).
+
+  * **`_build_start_tag(self, tag, attrs, self_closing)`**
+    * **İşlevi:** Açılış veya kendinden kapanan HTML etiketini beyaz liste kurallarına göre temizleyip güvenli biçimde yeniden oluşturur; izin verilmeyen etiketleri kaçışlar.
+    * **Parametreler:**
+      * `tag`: İşlenecek HTML etiket adı.
+      * `attrs`: Ayrıştırıcının ilettiği `(özellik_adı, değer)` çiftlerinden oluşan liste.
+      * `self_closing`: Etiketin kendinden kapanan (`<... />`) biçimde üretilip üretilmeyeceğini belirleyen bayrak (varsayılan `False`).
+
+  * **`handle_starttag(self, tag, attrs)`**
+    * **İşlevi:** Ayrıştırılan HTML açılış etiketini temizleyerek çıktı parçaları listesine ekler.
+    * **Parametreler:**
+      * `tag`: Açılan HTML etiket adı.
+      * `attrs`: Etikete ait `(özellik_adı, değer)` çiftleri listesi.
+
+  * **`handle_startendtag(self, tag, attrs)`**
+    * **İşlevi:** Ayrıştırılan kendinden kapanan HTML etiketini temizleyerek çıktı parçaları listesine ekler.
+    * **Parametreler:**
+      * `tag`: Kendinden kapanan HTML etiket adı.
+      * `attrs`: Etikete ait `(özellik_adı, değer)` çiftleri listesi.
+
+  * **`handle_endtag(self, tag)`**
+    * **İşlevi:** Güvenli kapanış etiketini ekler; izin verilmeyen kapanış etiketlerini HTML kaçış karakterleriyle etkisizleştirir.
+    * **Parametreler:**
+      * `tag`: Kapanan HTML etiket adı.
+
+  * **`handle_data(self, data)`**
+    * **İşlevi:** Etiketler arasındaki düz metin içeriğini HTML özel karakterlerinden kaçışlayarak çıktıya ekler.
+    * **Parametreler:**
+      * `data`: HTML ayrıştırıcısının okuduğu ham metin parçası.
+
+  * **`handle_entityref(self, name)`**
+    * **İşlevi:** Adlandırılmış HTML varlık referansını (`&name;`) olduğu gibi çıktı parçalarına ekler.
+    * **Parametreler:**
+      * `name`: HTML varlık referansı adı (örn. `nbsp`, `amp`).
+
+  * **`handle_charref(self, name)`**
+    * **İşlevi:** Sayısal HTML karakter referansını (`&#name;`) olduğu gibi çıktı parçalarına ekler.
+    * **Parametreler:**
+      * `name`: Ondalık veya onaltılık karakter kodu dizesi.
 
 #### Bağımsız Fonksiyonlar
 
 * **`normalize_anchor_key(key)`**
   * **İşlevi:** Başlık/bağlantı anchor anahtarını küçük harfe indirip ardışık ve uç tireleri sadeleştirir.
   * **Parametreler:**
-    * `key`: key parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `key`: Küçük harfe indirgenip ardışık ve uç tireleri sadeleştirilecek ham başlık veya bağlantı anchor anahtarıdır.
 
 * **`resolve_md_anchor(anchors, target_key)`**
   * **İşlevi:** Önce birebir anchor arar; bulunamazsa baştaki/ardışık tire farklarını tolere ederek eşleştirir.
   * **Parametreler:**
-    * `anchors`: anchors parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `target_key`: target_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `anchors`: Anchor anahtarlarını Tkinter metin indekslerine eşleyen sözlüktür.
+    * `target_key`: Sözlük içinde önce birebir, bulunamazsa normalize edilerek aranacak hedef bağlantı anchor anahtarıdır.
 
 * **`github_slugify(text)`**
   * **İşlevi:** Emoji ve noktalama içeren başlıkları GitHub uyumlu (uç/ardışık tireleri koruyan) anchor kimliğine dönüştürür.
   * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `text`: GitHub uyumlu anchor kimliğine dönüştürülecek ham başlık metnidir.
 
 * **`parse_html_attrs(attr_str)`**
   * **İşlevi:** Bir HTML etiketinin özellik metnini küçük harf anahtarlı sözlüğe ayrıştırır.
   * **Parametreler:**
-    * `attr_str`: attr_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `attr_str`: Küçük harf anahtarlı sözlüğe ayrıştırılacak ham HTML etiket özellik metnidir.
 
 * **`extract_html_alignment(tag_line)`**
   * **İşlevi:** <div ...> veya <p ...> etiketindeki align veya text-align değerini döndürür.
   * **Parametreler:**
-    * `tag_line`: tag_line parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tag_line`: İçindeki align özelliği veya text-align CSS stili taranacak HTML açılış etiketi satırıdır.
 
 * **`merge_multiline_html_lines(lines)`**
   * **İşlevi:** Kod blokları dışındaki çok satıra bölünmüş açık HTML etiketlerini (<img, <a, <div, <p vb.) tek satırda birleştirir.
   * **Parametreler:**
-    * `lines`: lines parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `lines`: Kod blokları dışındaki çok satıra bölünmüş açık HTML etiketlerinin tek satırda birleştirileceği metin satırları listesidir.
 
 * **`collect_html_p_block(lines, start_idx)`**
   * **İşlevi:** start_idx konumundaki <p>...</p> bloğunu toplar ve (iç_metin, hizalama, sonraki_indeks) döndürür.
   * **Parametreler:**
-    * `lines`: lines parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `start_idx`: start_idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `lines`: İçinden <p>...</p> bloğunun çıkarılacağı belge satırları listesidir.
+    * `start_idx`: Toplanacak <p> açılış etiketinin lines listesindeki başlangıç satır indeksidir.
 
 * **`_resolve_badge_color(raw_color, fallback)`**
   * **İşlevi:** Shields.io renk adını veya 6/3 haneli hex kodunu #RRGGBB biçimine çevirir.
   * **Parametreler:**
-    * `raw_color`: raw_color parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `fallback`: fallback parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `raw_color`: #RRGGBB biçimine dönüştürülecek Shields.io renk adı veya 3/6 haneli hex renk kodudur.
+    * `fallback`: Verilen renk adı veya hex kodu tanınmadığında döndürülecek yedek hex renk değeridir (varsayılan "#1f538d").
 
 * **`parse_shields_badge(url, alt_text)`**
   * **İşlevi:** img.shields.io/badge URL'sini (sol_etiket, sağ_mesaj, sol_renk, sağ_renk, tam_metin) olarak ayrıştırır.
   * **Parametreler:**
-    * `url`: url parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `alt_text`: alt_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `url`: Etiket, mesaj, renk ve stil bilgileri ayrıştırılacak img.shields.io/badge URL'sidir.
+    * `alt_text`: Rozet URL yolundaki mesaj bölümü boş olduğunda yedek metin olarak kullanılan alternatif metindir (varsayılan "").
 
 * **`create_shields_badge_widget(tb, url, alt_text)`**
   * **İşlevi:** Shields.io rozet URL'sini Tkinter Frame/Label rozet widget'ına dönüştürür.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `url`: url parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `alt_text`: alt_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Oluşturulacak rozet tk.Frame bileşeninin üst kapsayıcısı olan Tkinter Text bileşenidir.
+    * `url`: Tkinter rozet bileşenine dönüştürülecek Shields.io rozet URL'sidir.
+    * `alt_text`: Rozet mesajı boş kaldığında yedek etiket olarak kullanılacak alternatif görsel metnidir (varsayılan "").
 
 * **`render_html_img_inline(tb, raw_img_tag, base_tags, anchors, dyn_counter, base_dir, img_max_w, load_photo_fn, bind_link_fn, standalone)`**
   * **İşlevi:** HTML <img> etiketini rozet widget'ına, yerel görsele veya okunaklı yer tutucuya dönüştürüp ekler.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `raw_img_tag`: raw_img_tag parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_tags`: base_tags parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `anchors`: anchors parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dyn_counter`: dyn_counter parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `img_max_w`: img_max_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `load_photo_fn`: load_photo_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `bind_link_fn`: bind_link_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `standalone`: standalone parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Rozet widget'ı, yerel görsel veya yer tutucu metnin ekleneceği hedef Tkinter Text bileşenidir.
+    * `raw_img_tag`: src ve alt özellikleri ayrıştırılacak ham HTML <img> etiketi metnidir.
+    * `base_tags`: Eklenen metin, yer tutucu ve satır sonlarına uygulanacak temel Tkinter etiketleri koleksiyonudur.
+    * `anchors`: Uzak görsel yer tutucu bağlantıları bağlanırken bind_link_fn çağrısına iletilen anchor sözlüğüdür.
+    * `dyn_counter`: Benzersiz dinamik bağlantı etiketi adları (md_lnk_*) üretmek için artırılan tek elemanlı tamsayı sayaç listesidir.
+    * `base_dir`: Yerel görsel dosyalarını çözümlemek için load_photo_fn fonksiyonuna iletilen temel dizin yoludur.
+    * `img_max_w`: Yerel görsel ölçeklenirken load_photo_fn fonksiyonuna max_w olarak aktarılan piksel cinsinden azami genişliktir.
+    * `load_photo_fn`: Yerel görsel dosyasını ölçekleyip PhotoImage nesnesi olarak yükleyen geri çağırma fonksiyonudur.
+    * `bind_link_fn`: Uzak http/https görsel yer tutucularını tıklanabilir bağlantıya dönüştüren geri çağırma fonksiyonudur.
+    * `standalone`: True olduğunda eklenen rozet, görsel veya yer tutucudan sonra satır sonu karakteri eklenmesini sağlayan bayraktır (varsayılan False).
 
 * **`resolve_relative_img_uri(src, base_dir)`**
   * **İşlevi:** Göreli görsel yolunu base_dir üzerinden tarayıcıda açılabilir file:/// URI'sine çevirir.
   * **Parametreler:**
-    * `src`: src parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `src`: Göreli yerel dosya yoluysa file:/// URI'sine dönüştürülecek görsel kaynak yoludur.
+    * `base_dir`: Göreli görsel yolunun dışına çıkılmayacak şekilde çözümleneceği temel kök dizin yoludur.
 
 * **`_sanitize_css_style(style_val)`**
   * **İşlevi:** Inline style özelliğinden yalnızca güvenli CSS bildirimlerini bırakır.
   * **Parametreler:**
-    * `style_val`: style_val parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `style_val`: Zararlı ifadelerden arındırılıp yalnızca güvenli CSS özellikleri bırakılacak satır içi style özniteliği değeridir.
 
 * **`_is_safe_url(url_val, is_src)`**
   * **İşlevi:** href veya src değerinin javascript:/vbscript: veya tehlikeli data: şeması içermediğini doğrular.
   * **Parametreler:**
-    * `url_val`: url_val parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_src`: is_src parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `url_val`: Güvenli şema kontrolünden geçirilecek href veya src URL değeridir.
+    * `is_src`: True olduğunda src özniteliği için güvenli data:image/png, jpeg, gif ve webp URI'lerine izin veren bayraktır (varsayılan False).
 
 * **`sanitize_html_fragment_for_export(raw_html, base_dir)`**
   * **İşlevi:** Gömülü HTML bloğunu güvenli etiket/özellik beyaz listesiyle temizler; unsafe etiketleri kaçışlar.
   * **Parametreler:**
-    * `raw_html`: raw_html parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `raw_html`: Güvenli etiket ve özellik beyaz listesiyle XSS'e karşı temizlenecek ham HTML parçasıdır.
+    * `base_dir`: Temizleme sırasında <img> etiketlerindeki göreli src yollarını file:/// URI'sine çözümlemek için kullanılan temel dizin yoludur (varsayılan "").
 
 * **`write_browser_preview_html(html_doc, doc_name, preview_dir)`**
   * **İşlevi:** Üretilen HTML belgesini güvenli geçici bir dosyaya yazar ve dosya yolunu döndürür.
   * **Parametreler:**
-    * `html_doc`: html_doc parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `doc_name`: doc_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `preview_dir`: preview_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `html_doc`: Geçici önizleme dosyasına UTF-8 kodlamasıyla yazılacak tam HTML belge içeriğidir.
+    * `doc_name`: Oluşturulacak önizleme dosyasının adını (md_preview_<ad>.html) belirlemek için temizlenecek belge adıdır (varsayılan "preview").
+    * `preview_dir`: Önizleme HTML dosyasının yazılacağı hedef dizindir ve None verildiğinde oturum geçici önizleme dizini kullanılır (varsayılan None).
 
 
 ---
@@ -16963,31 +17164,31 @@ Gömülü HTML parçalarını XSS'e karşı temizleyen stdlib tabanlı HTMLParse
 * **`_setup_markdown_tags(tb, base_size)`**
   * **İşlevi:** Tkinter Text bileşeni için tüm Markdown tipografi ve renk etiketlerini tanımlar.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_size`: base_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Tüm Markdown tipografi, renk, başlık, tablo ve kod etiketlerinin yapılandırılacağı Tkinter Text bileşenidir.
+    * `base_size`: 9 ile 22 arasına sınırlandırılarak gövde, kod ve başlık yazı tipi boyutlarının hesaplanmasında kullanılan temel punto boyutudur (varsayılan 11).
 
 * **`_extract_refs_and_footnotes(lines)`**
   * **İşlevi:** Referans link tanımları ([id]: url) ile dipnot tanımlarını ([^id]: metin) ayırır.
   * **Parametreler:**
-    * `lines`: lines parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `lines`: İçinden referans bağlantı ([id]: url) ve dipnot ([^id]: metin) tanımları ayrıştırılacak ham Markdown satırları listesidir.
 
 * **`_apply_span_style(tb, text, style_str, base_tags, dyn_counter)`**
   * **İşlevi:** HTML <span style="..."> içindeki color ve font-size stillerini uygular.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `style_str`: style_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_tags`: base_tags parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dyn_counter`: dyn_counter parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Dinamik stil etiketinin tanımlanacağı ve biçimli span metninin ekleneceği Tkinter Text bileşenidir.
+    * `text`: HTML <span> etiketi içinden çıkarılıp bileşene eklenecek metin içeriğidir.
+    * `style_str`: color ve font-size kuralları ayrıştırılacak satır içi CSS stil metnidir.
+    * `base_tags`: Eklenen metne dinamik stil etiketiyle birlikte uygulanacak temel Tkinter etiketleri koleksiyonudur.
+    * `dyn_counter`: Her yeni span stili için benzersiz md_dyn_* etiket adı üretmekte kullanılan tek elemanlı tamsayı sayaç listesidir.
 
 * **`_load_md_photo(tb, src, base_dir, max_w, max_h)`**
   * **İşlevi:** Yerel görsel dosyasını yalnızca base_dir sınırları içinden Pillow ile ölçekleyip ImageTk.PhotoImage olarak döndürür.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `src`: src parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_w`: max_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_h`: max_h parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: ImageTk.PhotoImage için master olarak kullanılan ve görsel referanslarını _md_images listesinde saklayan Tkinter Text bileşenidir.
+    * `src`: Yalnızca yerel ve göreli yol kabul edilerek yüklenecek görselin kaynak yoludur.
+    * `base_dir`: Görsel yolunun dışına çıkılmayacak şekilde çözümlendiği temel kök dizin yoludur.
+    * `max_w`: Görselin en-boy oranı korunarak küçültülmesinde kullanılan piksel cinsinden azami genişliktir (varsayılan 420).
+    * `max_h`: Görselin en-boy oranı korunarak küçültülmesinde kullanılan piksel cinsinden azami yüksekliktir (varsayılan 300).
 
 
 ---
@@ -17001,61 +17202,61 @@ Gömülü HTML parçalarını XSS'e karşı temizleyen stdlib tabanlı HTMLParse
 * **`_get_emoji_font(px_size)`**
   * **İşlevi:** Windows Segoe UI Emoji (seguiemj.ttf) yazı tipini belirtilen piksel boyutunda önbellekli yükler.
   * **Parametreler:**
-    * `px_size`: px_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `px_size`: 12 ile 48 arasına sınırlandırılarak Windows Segoe UI Emoji yazı tipinin yükleneceği piksel boyutudur.
 
 * **`render_emoji_pil_image(emoji_str, px_size)`**
   * **İşlevi:** Tek bir Unicode emojiyi şeffaf RGBA PIL Image olarak renk katmanlarıyla çizer ve önbellekler.
   * **Parametreler:**
-    * `emoji_str`: emoji_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `px_size`: px_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `emoji_str`: Şeffaf RGBA PIL görüntüsü olarak renkli çizilecek tekil Unicode emoji karakter dizisidir.
+    * `px_size`: 12 ile 40 arasına sınırlandırılan hedef kare emoji görselinin piksel boyutudur (varsayılan 16).
 
 * **`get_emoji_photo(tb, emoji_str, px_size)`**
   * **İşlevi:** Belirtilen Tkinter metin bileşeni için önbellekli ImageTk.PhotoImage renkli emoji nesnesi döndürür.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `emoji_str`: emoji_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `px_size`: px_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Oluşturulan emoji PhotoImage nesnesini master olarak sahiplenen ve önbellekleyen Tkinter Text bileşenidir.
+    * `emoji_str`: Önbellekten alınacak veya yeniden çizilecek Unicode emoji karakter dizisidir.
+    * `px_size`: 12 ile 40 arasına sınırlandırılarak önbellek anahtarı ve görsel boyutu olarak kullanılan piksel değeridir (varsayılan 16).
 
 * **`resolve_emoji_px_size(tags, base_size)`**
   * **İşlevi:** Aktif Tkinter başlık/gövde etiketlerine göre uygun renkli emoji piksel boyutunu hesaplar.
   * **Parametreler:**
-    * `tags`: tags parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_size`: base_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tags`: Başlık düzeyine (md_h1–md_h4) göre uygun emoji boyutunu belirlemek için incelenen aktif Tkinter etiketleri koleksiyonudur.
+    * `base_size`: 9 ile 22 arasına sınırlandırılarak emoji piksel boyutunun hesaplanmasında temel alınan metin punto boyutudur (varsayılan 11).
 
 * **`_get_fallback_tag(tb, emoji_str)`**
   * **İşlevi:** seguiemj.ttf yoksa kullanılan tek renkli emoji vurgu etiketini oluşturup döndürür.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `emoji_str`: emoji_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Tek renkli yedek emoji vurgu etiketinin (md_em_*) yapılandırılacağı Tkinter Text bileşenidir.
+    * `emoji_str`: _EMOJI_FALLBACK_COLORS sözlüğünde yedek ön plan rengi aranacak Unicode emoji karakteridir.
 
 * **`insert_text_with_color_emojis(tb, text, tags, base_size)`**
   * **İşlevi:** Metni Tkinter Text bileşenine eklerken içindeki Unicode emojileri renkli görsel olarak yerleştirir.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `tags`: tags parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_size`: base_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Metin parçalarının ve gömülü renkli emoji görsellerinin ekleneceği hedef Tkinter Text bileşenidir.
+    * `text`: İçindeki Unicode emojiler taranarak bileşene eklenecek metin içeriğidir.
+    * `tags`: Eklenen metin parçalarına ve gömülü emoji konumlarına uygulanacak Tkinter etiketleri koleksiyonudur.
+    * `base_size`: Emoji görsel boyutunu hesaplamak için resolve_emoji_px_size fonksiyonuna aktarılan temel yazı tipi punto boyutudur (varsayılan 11).
 
 * **`extract_text_with_emojis(tb, start_idx, end_idx)`**
   * **İşlevi:** Tkinter Text aralığındaki metni çıkarırken gömülü renkli emoji görsellerini gerçek Unicode karakterine çevirir.
   * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `start_idx`: start_idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `end_idx`: end_idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `tb`: Metin ve gömülü emoji görsellerinin okunacağı kaynak Tkinter Text bileşenidir.
+    * `start_idx`: Metin çıkarımının başlayacağı Tkinter metin indeksidir (varsayılan "1.0").
+    * `end_idx`: Metin çıkarımının sona ereceği Tkinter metin indeksidir (varsayılan "end-1c").
 
 * **`build_emoji_table_cell(parent, tb, text, bg, fg, font, wraplength, padx, pady, emoji_px)`**
   * **İşlevi:** Markdown tablo hücresini emoji varsa renkli görsel destekli Label veya mini Frame olarak oluşturur.
   * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `bg`: bg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `fg`: fg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `font`: font parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `wraplength`: wraplength parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `padx`: padx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pady`: pady parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `emoji_px`: emoji_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `parent`: Oluşturulacak tablo hücresi Label veya Frame bileşeninin üst kapsayıcı widget'ıdır.
+    * `tb`: Emoji PhotoImage nesnelerinin üretilmesi ve önbelleklenmesi için get_emoji_photo fonksiyonuna iletilen ana Tkinter Text bileşenidir.
+    * `text`: Hücre içinde gösterilecek ve renkli emoji eşleşmeleri için taranacak ham metindir.
+    * `bg`: Tablo hücresi bileşenlerine uygulanacak arka plan rengidir.
+    * `fg`: Hücre metin etiketlerine ve yedek emojilere uygulanacak ön plan yazı rengidir.
+    * `font`: Hücre içindeki tüm metin etiketlerine uygulanacak Tkinter yazı tipi tanımıdır.
+    * `wraplength`: Hücre metninin alt satıra kaydırılacağı piksel cinsinden satır sarma genişliğidir.
+    * `padx`: Tablo hücresinin yatay iç boşluğunu piksel cinsinden belirleyen değerdir (varsayılan 8).
+    * `pady`: Tablo hücresinin dikey iç boşluğunu piksel cinsinden belirleyen değerdir (varsayılan 4).
+    * `emoji_px`: Tablo hücresi içindeki renkli emoji görsellerinin piksel boyutudur (varsayılan 16).
 
 
 ---
@@ -17077,58 +17278,58 @@ Hesaplanan breadcrumb öğelerini, gizlenen klasör indekslerini ve toplam fizik
 * **`truncate_segment_label(text, max_chars)`**
   * **İşlevi:** Klasör adını verilen karakter sınırını aşıyorsa sonuna '…' ekleyerek kısaltır.
   * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_chars`: max_chars parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `text`: Kısaltma kontrolüne tabi tutulacak klasör segmenti metnini (`str`) belirtir.
+    * `max_chars`: Segment etiketi için izin verilen ve en az 5 olarak uygulanan maksimum karakter sınırını (`int`) belirtir.
 
 * **`calc_button_widths(text, is_bold, measure_text, scaling, min_logical)`**
   * **İşlevi:** Metin piksel genişliği ve DPI ölçeğine göre CTkButton mantıksal ve fiziksel genişliğini döndürür.
   * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_bold`: is_bold parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `measure_text`: measure_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `scaling`: scaling parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `min_logical`: min_logical parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `text`: Genişliği hesaplanacak breadcrumb buton metnini (`str`) belirtir.
+    * `is_bold`: Metin genişliği ölçülürken kalın yazı tipi kullanılıp kullanılmayacağını (`bool`) belirtir.
+    * `measure_text`: Metni ve kalınlık bayrağını alıp piksel genişliği döndüren ölçüm fonksiyonunu (`Callable[[str, bool], int]`) belirtir.
+    * `scaling`: Mantıksal ve fiziksel buton genişliği dönüşümünde kullanılan DPI ölçekleme katsayısını (`float`) belirtir.
+    * `min_logical`: Buton için izin verilen en küçük mantıksal genişliği (`int`, varsayılan `BTN_MIN_LOGICAL_W` = `24`) belirtir.
 
 * **`fit_label_to_phys_width(text, max_phys_w, is_bold, measure_text, scaling)`**
   * **İşlevi:** Etiketi verilen fiziksel genişliğe sığacak şekilde korur veya ikili arama ile '…' ekleyerek kısaltır.
   * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_phys_w`: max_phys_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_bold`: is_bold parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `measure_text`: measure_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `scaling`: scaling parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `text`: Verilen fiziksel genişliğe sığdırılacak veya ikili arama ile sonuna `'…'` eklenerek kısaltılacak etiket metnini (`str`) belirtir.
+    * `max_phys_w`: Buton etiketinin aşmaması gereken azami fiziksel piksel genişliğini (`int`) belirtir.
+    * `is_bold`: Aday etiket genişlikleri ölçülürken kalın yazı tipi kullanılıp kullanılmayacağını (`bool`) belirtir.
+    * `measure_text`: Aday metinlerin piksel genişliğini hesaplayan ölçüm fonksiyonunu (`Callable[[str, bool], int]`) belirtir.
+    * `scaling`: Piksel ölçümlerinden mantıksal ve fiziksel genişlik hesabı yapılırken kullanılan DPI ölçeğini (`float`) belirtir.
 
 * **`_make_segment_item(idx, full_text, display_text, is_last, is_truncated, logical_w, phys_w)`**
   * **İşlevi:** Klasör segmenti için standart BreadcrumbItem nesnesi oluşturur.
   * **Parametreler:**
-    * `idx`: idx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `full_text`: full_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `display_text`: display_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_last`: is_last parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_truncated`: is_truncated parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `logical_w`: logical_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `phys_w`: phys_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `idx`: Oluşturulan klasör segmentinin yol dizisindeki sıfır tabanlı derinlik indeksini (`int`) belirtir.
+    * `full_text`: Segmentin kısaltılmamış tam klasör adını (`str`) belirtir.
+    * `display_text`: Breadcrumb butonunda görüntülenecek (gerekirse kısaltılmış) etiket metnini (`str`) belirtir.
+    * `is_last`: Bu segmentin aktif ve en sondaki klasör olup olmadığını (`bool`) belirtir.
+    * `is_truncated`: Etiketin karakter sınırı veya genişlik nedeniyle kısaltılıp kısaltılmadığını (`bool`) belirtir.
+    * `logical_w`: Segment butonuna atanacak mantıksal genişlik değerini (`int`) belirtir.
+    * `phys_w`: Segment butonunun yerleşim hesabında kullanılan toplam fiziksel piksel genişliğini (`int`) belirtir.
 
 * **`_calc_total_phys_width(items, sep_phys_w)`**
   * **İşlevi:** Görünür öğeler ve aralarındaki ayırıcıların toplam fiziksel genişliğini hesaplar.
   * **Parametreler:**
-    * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sep_phys_w`: sep_phys_w parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `items`: Toplam fiziksel genişliği hesaplanacak görünür `BreadcrumbItem` öğeleri dizisini (`Sequence[BreadcrumbItem]`) belirtir.
+    * `sep_phys_w`: Ardışık breadcrumb öğeleri arasındaki her bir ayırıcının fiziksel piksel genişliğini (`int`) belirtir.
 
 * **`compute_breadcrumb_layout(parts, avail_width, measure_text, scaling, max_seg_chars)`**
   * **İşlevi:** Klasör yolu parçalarını verilen genişliğe göre akıllı kısaltma ve orta '...' ile yerleştirir.
   * **Parametreler:**
-    * `parts`: parts parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `avail_width`: avail_width parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `measure_text`: measure_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `scaling`: scaling parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_seg_chars`: max_seg_chars parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `parts`: Kökten aktif klasöre doğru sıralanmış klasör yolu parçalarını (`Sequence[str]`) belirtir.
+    * `avail_width`: Breadcrumb çubuğunun kullanabileceği mevcut toplam piksel genişliğini (`int`) belirtir.
+    * `measure_text`: Segment ve `'...'` metinlerinin piksel genişliğini ölçen çağrılabilir fonksiyonu (`Callable[[str, bool], int]`) belirtir.
+    * `scaling`: Kenar boşluğu, ayırıcı ve buton genişliklerini ölçeklendiren DPI katsayısını (`float`, varsayılan `1.0`, en az `0.5`) belirtir.
+    * `max_seg_chars`: Aktif olmayan segmentlerin ilk kısaltma aşamasında tabi tutulduğu karakter üst sınırını (`int`, varsayılan `DEFAULT_MAX_SEG_CHARS` = `22`) belirtir.
 
 * **`_get_measure_func(frame, scaling)`**
   * **İşlevi:** Önbellekli piksel tabanlı Tk font ölçüm fonksiyonu döndürür; hata halinde güvenli yedek kullanır.
   * **Parametreler:**
-    * `frame`: frame parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `scaling`: scaling parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `frame`: `tkfont.Font` nesnelerinin kökü olarak kullanılan ve `_bc_measure_cache` önbelleğinin tutulduğu Tkinter/CTk çerçevesini belirtir.
+    * `scaling`: Ölçümde kullanılacak piksel font boyutunu ve yedek karakter genişliği tahminini belirleyen DPI ölçeğini (`float`, en az `0.5`) belirtir.
 
 * **`_destroy_overflow_menu(app)`**
   * **İşlevi:** Açık veya önceki breadcrumb açılır menüsünü güvenli biçimde yok eder.
@@ -17136,9 +17337,9 @@ Hesaplanan breadcrumb öğelerini, gizlenen klasör indekslerini ve toplam fizik
 * **`show_breadcrumb_overflow_menu(app, anchor_widget, parts, hidden_indices)`**
   * **İşlevi:** Gizlenen ara klasörleri tema uyumlu açılır menüde listeler ve tek tıkla geçiş sağlar.
   * **Parametreler:**
-    * `anchor_widget`: anchor_widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `parts`: parts parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `hidden_indices`: hidden_indices parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `anchor_widget`: Açılır menünün tam altında konumlandırılacağı `'...'` buton widget'ını belirtir (`None` ise menü açılmaz).
+    * `parts`: Gizlenen klasör adlarını çözmek için kullanılan tam klasör yolu parçaları dizisini (`Sequence[str]`) belirtir.
+    * `hidden_indices`: Açılır menüde listelenip tıklandığında ilgili derinliğe gidilecek gizli klasör indekslerini (`Sequence[int]`) belirtir.
 
 * **`render_breadcrumb_bar(app)`**
   * **İşlevi:** Breadcrumb çubuğunu gerçek piksel ölçümü, akıllı kısaltma ve tıklanabilir '...' menüsüyle yeniden çizer.
@@ -17156,41 +17357,108 @@ Hesaplanan breadcrumb öğelerini, gizlenen klasör indekslerini ve toplam fizik
 
 Seçilen İnteraktif TreeMap kutusundaki dosyaları KPI özeti, filtreleme ve sıralamayla gösteren pencere.
 
+  * **`__init__(self, parent, node_info, stats)`**
+    * **İşlevi:** Detay penceresini başlatır, seçili TreeMap kutusunun dosyalarını çıkarır ve tabloyu doldurur.
+    * **Parametreler:**
+      * `parent`: Pencereyi açan üst pencere referansı.
+      * `node_info`: Tıklanan TreeMap kutusunun etiket, boyut, pay ve alt düğüm bilgilerini içeren sözlük.
+      * `stats`: Taranan dosya listesini ve tarama özetini barındıran istatistik sözlüğü.
+
+  * **`_create_kpi_card(self, parent, title, default_val, bg_color, title_color)`**
+    * **İşlevi:** Üst özet şeridinde tek bir KPI kartı oluşturur ve değer etiketini döndürür.
+    * **Parametreler:**
+      * `parent`: KPI kartının yerleştirileceği üst çerçeve.
+      * `title`: Kartın üst kısmında gösterilecek başlık metni.
+      * `default_val`: Kartın başlangıç değer metni.
+      * `bg_color`: Kart çerçevesinin hex arka plan rengi.
+      * `title_color`: Kart başlık etiketinin hex metin rengi.
+
+  * **`_build_ui(self)`**
+    * **İşlevi:** Başlık, canlı KPI şeridi, görünüm modu anahtarı, arama/uzantı filtresi, sıralanabilir tablo ve alt barı oluşturur.
+
+  * **`_on_escape(self, _event)`**
+    * **İşlevi:** Arama kutusu doluysa önce filtreyi temizler; aksi halde pencereyi kapatır.
+    * **Parametreler:**
+      * `_event`: Escape tuşu Tkinter klavye olayı nesnesi (varsayılan `None`).
+
+  * **`clear_filters(self)`**
+    * **İşlevi:** Arama metnini ve uzantı filtresini sıfırlayıp tabloyu yeniden doldurur.
+
+  * **`_on_view_mode_changed(self, value)`**
+    * **İşlevi:** Görünüm modunu (Dosyalar / Alt Klasörler / Uzantılar) değiştirip tabloyu yeniden kurar.
+    * **Parametreler:**
+      * `value`: Segmented button üzerinden seçilen yeni görünüm modu etiketi.
+
+  * **`_apply_view_columns(self)`**
+    * **İşlevi:** Aktif görünüm moduna göre tablo sütunlarını, genişliklerini ve hizalamalarını günceller.
+
+  * **`_on_tree_double_click(self, _event)`**
+    * **İşlevi:** Dosyalar görünümünde dosyayı açar; alt klasör veya uzantı görünümünde seçili grubun dosyalarına iner.
+    * **Parametreler:**
+      * `_event`: Çift tıklama Tkinter fare olayı nesnesi (varsayılan `None`).
+
+  * **`sort_by_column(self, col_key)`**
+    * **İşlevi:** Tıklanan sütun başlığına göre artan/azalan sıralama yönünü değiştirip tabloyu yeniler.
+    * **Parametreler:**
+      * `col_key`: Sıralama ölçütü olarak seçilen Treeview sütun kimliği.
+
+  * **`_update_heading_arrows(self)`**
+    * **İşlevi:** Aktif sıralama sütununun başlığına yön oku (`▲`/`▼`) ekler.
+
+  * **`_show_all_rows(self)`**
+    * **İşlevi:** Performans satır sınırını kaldırıp filtrelenmiş tüm satırları tabloda gösterir.
+
+  * **`_get_box_denom_bytes(self)`**
+    * **İşlevi:** Pay yüzdesi hesabı için kutu toplam bayt değerini döndürür.
+
+  * **`_refresh_table(self)`**
+    * **İşlevi:** Aktif görünüm, arama, uzantı filtresi ve sıralamayı uygulayarak tabloyu ve KPI kartlarını günceller.
+
+  * **`_update_kpis(self, visible_count)`**
+    * **İşlevi:** Kutu toplamı, en büyük uzantı, filtrelenen ve seçili özet kartlarını ve alt bilgi barını günceller.
+    * **Parametreler:**
+      * `visible_count`: Performans limiti dahilinde tabloda fiilen listelenen satır adedi.
+
+  * **`_get_selected_records(self)`**
+    * **İşlevi:** Tabloda seçili satırlara karşılık gelen aktif görünüm kayıtlarını döndürür.
+
+  * **`_update_selection_kpi(self)`**
+    * **İşlevi:** Tablo seçimi değiştikçe 'Seçilen Öğeler' KPI kartını mükerrer saymadan canlı günceller.
 
 #### Bağımsız Fonksiyonlar
 
 * **`compute_folder_recursive_totals(file_tuples)`**
   * **İşlevi:** Her göreli klasör için alt klasörleri dahil toplam dosya boyutunu (bayt) hesaplar.
   * **Parametreler:**
-    * `file_tuples`: file_tuples parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `file_tuples`: Her biri `(göreli_klasör_yolu, bayt_boyutu)` biçiminde dosya bilgilerini içeren ikili demetler dizisini (`Sequence[Tuple[str, int]]`) belirtir.
 
 * **`extract_treemap_box_files(stats, node_info)`**
   * **İşlevi:** Tarama istatistiklerinden seçili TreeMap kutusunun kapsamındaki dosya kayıtlarını üretir.
   * **Parametreler:**
-    * `stats`: stats parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `node_info`: node_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `stats`: `scanned_files` dosya listesini barındıran tarama istatistikleri sözlüğünü (`Dict[str, Any]`) belirtir.
+    * `node_info`: Seçili TreeMap kutusunun `label`, `is_other`, `top_sub_names` ve `bytes` bilgilerini içeren düğüm sözlüğünü (`Dict[str, Any]`) belirtir.
 
 * **`build_extension_filter_options(records)`**
   * **İşlevi:** Kutu içindeki uzantıları toplam boyuta göre sıralayıp ComboBox seçenek listesi ve eşleşme sözlüğü üretir.
   * **Parametreler:**
-    * `records`: records parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `records`: Uzantı bazlı adet ve toplam boyut istatistikleri çıkarılacak kutu dosya kayıtları dizisini (`Sequence[Dict[str, Any]]`) belirtir.
 
 * **`filter_and_sort_box_files(records, query, ext_filter, sort_col, sort_reverse)`**
   * **İşlevi:** Dosya kayıtlarını uzantı filtresi ve arama sorgusuna göre süzüp belirtilen sütuna göre sıralar.
   * **Parametreler:**
-    * `records`: records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `query`: query parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ext_filter`: ext_filter parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sort_col`: sort_col parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sort_reverse`: sort_reverse parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `records`: Süzülecek ve sıralanacak kutu dosya kayıtları dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `query`: Dosya adı, klasör, göreli yol ve uzantıda aranan düz metin terimlerini veya `*`/`?` içeren glob desenini (`str`, varsayılan `""`) belirtir.
+    * `ext_filter`: Sadece eşleşen uzantıdaki kayıtları bırakmak için kullanılan uzantı kodunu (`str`, varsayılan `"ALL"` ile filtresiz) belirtir.
+    * `sort_col`: Sıralama anahtarını belirleyen sütun kimliğini (`str`, varsayılan `"size_bytes"`; `name`, `folder`, `ext`, `box_pct`, `date`, `sim_status` desteklenir) belirtir.
+    * `sort_reverse`: Sıralamanın azalan (`True`) veya artan (`False`) yönde yapılacağını (`bool`, varsayılan `True`) belirtir.
 
 * **`summarize_box_records(all_records, filtered_records, selected_records, box_total_bytes)`**
   * **İşlevi:** Kutu geneli, filtrelenmiş ve seçili dosya kayıtları için KPI özet metriklerini hesaplar.
   * **Parametreler:**
-    * `all_records`: all_records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `filtered_records`: filtered_records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `selected_records`: selected_records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `box_total_bytes`: box_total_bytes parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `all_records`: Kutu toplamı, dosya sayısı ve en büyük uzantı metriklerinin hesaplandığı tüm dosya kayıtlarını (`Sequence[Dict[str, Any]]`) belirtir.
+    * `filtered_records`: Aktif arama ve uzantı filtresinden geçen dosya kayıtları dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `selected_records`: Tabloda seçili durumda olan dosya kayıtları dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `box_total_bytes`: Kayıtların toplam boyutu sıfır olduğunda yüzde hesabı paydası olarak kullanılan yedek kutu bayt değerini (`int`, varsayılan `0`) belirtir.
 
 
 ---
@@ -17204,41 +17472,41 @@ Seçilen İnteraktif TreeMap kutusundaki dosyaları KPI özeti, filtreleme ve s�
 * **`get_columns_spec(view_mode)`**
   * **İşlevi:** Seçili görünüm moduna ait sütun tanım demetini döndürür.
   * **Parametreler:**
-    * `view_mode`: view_mode parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `view_mode`: Sütun tanımları döndürülecek görünüm modunu (`str`; `VIEW_FOLDERS`, `VIEW_EXTENSIONS` veya varsayılan olarak dosya görünümü) belirtir.
 
 * **`group_records_by_folder(records, box_total_bytes, query)`**
   * **İşlevi:** Dosya kayıtlarını alt klasörler dahil özyinelemeli toplam boyut, adet ve baskın uzantıyla gruplar.
   * **Parametreler:**
-    * `records`: records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `box_total_bytes`: box_total_bytes parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `query`: query parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `records`: Üst ve alt klasör düzeyinde özyinelemeli olarak gruplanacak dosya kayıtları dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `box_total_bytes`: Klasör pay yüzdesi hesabında payda olarak kullanılan kutu toplam baytını (`int`, varsayılan `0`; sıfırsa kayıtların toplamı kullanılır) belirtir.
+    * `query`: Joker karakter içermeyen arama terimleriyle eşleşen klasör satırlarını öne süzmek için kullanılan metni (`str`, varsayılan `""`) belirtir.
 
 * **`sort_folder_groups(rows, sort_col, sort_reverse)`**
   * **İşlevi:** Alt klasör özet satırlarını belirtilen sütun ve yöne göre sıralar.
   * **Parametreler:**
-    * `rows`: rows parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sort_col`: sort_col parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sort_reverse`: sort_reverse parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `rows`: Sıralanacak klasör grup özeti sözlükleri dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `sort_col`: Klasör satırlarının sıralanacağı sütun anahtarını (`str`, varsayılan `"size_bytes"`; `folder`, `file_count`, `direct_count`, `box_pct`, `top_ext` desteklenir) belirtir.
+    * `sort_reverse`: Klasör gruplarının azalan (`True`) veya artan (`False`) sırada dizileceğini (`bool`, varsayılan `True`) belirtir.
 
 * **`group_records_by_extension(records, box_total_bytes)`**
   * **İşlevi:** Dosya kayıtlarını uzantıya göre toplam boyut, adet, ortalama boyut ve en büyük dosyayla gruplar.
   * **Parametreler:**
-    * `records`: records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `box_total_bytes`: box_total_bytes parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `records`: Uzantı bazında dosya adedi, toplam/ortalama boyut ve en büyük dosya bilgisine göre gruplanacak kayıtları (`Sequence[Dict[str, Any]]`) belirtir.
+    * `box_total_bytes`: Uzantı pay yüzdesi hesabında payda olarak kullanılan kutu toplam bayt değerini (`int`, varsayılan `0`; sıfırsa kayıtların toplamı kullanılır) belirtir.
 
 * **`sort_extension_groups(rows, sort_col, sort_reverse)`**
   * **İşlevi:** Uzantı özet satırlarını belirtilen sütun ve yöne göre sıralar.
   * **Parametreler:**
-    * `rows`: rows parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sort_col`: sort_col parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `sort_reverse`: sort_reverse parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `rows`: Sıralanacak uzantı grup özeti sözlükleri dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `sort_col`: Uzantı satırlarının sıralanacağı sütun anahtarını (`str`, varsayılan `"size_bytes"`; `ext`, `file_count`, `avg_bytes`, `box_pct`, `max_file` desteklenir) belirtir.
+    * `sort_reverse`: Uzantı gruplarının azalan (`True`) veya artan (`False`) sırada dizileceğini (`bool`, varsayılan `True`) belirtir.
 
 * **`summarize_selected_view_rows(view_mode, selected_rows, denom_bytes)`**
   * **İşlevi:** Aktif görünümde seçili satırların (mükerrer sayım olmadan) dosya adedini, boyutunu ve payını döndürür.
   * **Parametreler:**
-    * `view_mode`: view_mode parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `selected_rows`: selected_rows parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `denom_bytes`: denom_bytes parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `view_mode`: Toplama mantığını belirleyen aktif görünüm modunu (`str`; klasör görünümünde üst klasör kapsamındaki alt klasörler mükerrer sayılmaz) belirtir.
+    * `selected_rows`: Toplam dosya sayısı, boyut ve pay yüzdesi hesaplanacak seçili görünüm satırlarını (`Sequence[Dict[str, Any]]`) belirtir.
+    * `denom_bytes`: Seçili satırların yüzde payını hesaplamak için kullanılan toplam bayt paydasını (`int`, varsayılan `0`) belirtir.
 
 
 ---
@@ -17251,33 +17519,384 @@ Seçilen İnteraktif TreeMap kutusundaki dosyaları KPI özeti, filtreleme ve s�
 
 TreeMapDetailDialog için dosya açma, konuma gitme, sağ tık menüsü ve CSV dışa aktarım aksiyonları.
 
+  * **`_open_file_record(self, rec, force_os)`**
+    * **İşlevi:** Yerel dosyayı yerleşik görüntüleyicide veya güvenlik onaylı Windows varsayılan uygulamasıyla açar.
+    * **Parametreler:**
+      * `rec`: Açılacak dosyanın `full_path` ve `name` alanlarını içeren kayıt sözlüğü.
+      * `force_os`: Yerleşik editörü atlayıp doğrudan işletim sisteminin varsayılan uygulamasıyla açma bayrağı (varsayılan `False`).
+
+  * **`_navigate_to_record(self, rec, open_new_tab)`**
+    * **İşlevi:** Seçili dosya veya klasörün konumuna ana gezgin penceresinde gider.
+    * **Parametreler:**
+      * `rec`: Hedef konumun çözümleneceği dosya veya klasör kayıt sözlüğü.
+      * `open_new_tab`: Hedef klasörün ana gezginde yeni bir sekmede açılıp açılmayacağını belirler (varsayılan `False`).
+
+  * **`_reveal_record_in_explorer(self, rec)`**
+    * **İşlevi:** Seçili dosya veya klasörü Windows Gezgini'nde seçili olarak gösterir.
+    * **Parametreler:**
+      * `rec`: Yerel yolu çözümlenip Windows Gezgini'nde gösterilecek dosya veya klasör kayıt sözlüğü.
+
+  * **`_copy_text_to_clipboard(self, text, status_msg)`**
+    * **İşlevi:** Verilen metni panoya kopyalar ve alt bilgi çubuğunda onay mesajı gösterir.
+    * **Parametreler:**
+      * `text`: Panoya aktarılacak metin içeriği.
+      * `status_msg`: Kopyalama sonrasında alt bilgi etiketinde gösterilecek durum mesajı.
+
+  * **`_destroy_context_menu(self)`**
+    * **İşlevi:** Açık veya önceki sağ tık bağlam menüsünü güvenli biçimde yok eder.
+
+  * **`_on_tree_right_click(self, event)`**
+    * **İşlevi:** Aktif görünüme ve seçime göre tema uyumlu sağ tık bağlam menüsünü açar.
+    * **Parametreler:**
+      * `event`: Tıklanan satırı ve menü açılış konumunu (`y`, `x_root`, `y_root`) taşıyan Tkinter fare olayı nesnesi.
+
+  * **`_export_current_view_csv(self, only_selected)`**
+    * **İşlevi:** Aktif görünümdeki tüm filtrelenmiş veya seçili satırları CSV dosyasına aktarır.
+    * **Parametreler:**
+      * `only_selected`: `True` ise yalnızca seçili satırları, `False` ise görünümdeki tüm satırları dışa aktarır (varsayılan `False`).
 
 #### Bağımsız Fonksiyonlar
 
 * **`format_sim_status(sim_matched)`**
   * **İşlevi:** Yedekleme simülasyon eşleşme değerini tabloda gösterilecek kısa durum metnine çevirir.
   * **Parametreler:**
-    * `sim_matched`: sim_matched parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `sim_matched`: Yedekleme simülasyon eşleşme sonucunu (`Any`; `True` için `"✅ Dahil"`, `False` için `"⛔ Hariç"`, diğer durumlarda `"-"`) belirtir.
 
 * **`build_exclude_mask_for_row(view_mode, rec)`**
   * **İşlevi:** Aktif görünümdeki satır için yedekleme hariç tutma maskesi örneği üretir.
   * **Parametreler:**
-    * `view_mode`: view_mode parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `rec`: rec parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `view_mode`: Maske biçimini (`klasör\*`, `*.uzantı` veya dosya adı) belirleyen aktif görünüm modunu (`str`) belirtir.
+    * `rec`: Hariç tutma maskesi üretilecek satıra ait `folder`, `ext` veya `name` alanlarını içeren kayıt sözlüğünü (`Dict[str, Any]`) belirtir.
 
 * **`resolve_folder_local_path(all_records, folder_rel)`**
   * **İşlevi:** Göreli klasör yoluna karşılık gelen gerçek yerel disk klasör yolunu (varsa) çözümler.
   * **Parametreler:**
-    * `all_records`: all_records parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `folder_rel`: folder_rel parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `all_records`: `full_path` ve `folder` alanlarından yerel disk klasör yolunu çözümlemek için taranan tüm dosya kayıtlarını (`Sequence[Dict[str, Any]]`) belirtir.
+    * `folder_rel`: Gerçek yerel disk karşılığı aranan göreli klasör yolunu veya `"(Kök)"` etiketini (`str`) belirtir.
 
 * **`export_rows_to_csv(file_path, view_mode, rows, box_label)`**
   * **İşlevi:** Aktif görünüm satırlarını UTF-8 BOM (Excel uyumlu) ve formül enjeksiyonu korumalı CSV'ye yazar.
   * **Parametreler:**
-    * `file_path`: file_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `view_mode`: view_mode parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `rows`: rows parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `box_label`: box_label parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `file_path`: UTF-8 BOM (`utf-8-sig`) ve noktalı virgül ayırıcıyla yazılacak hedef CSV dosya yolunu (`str`) belirtir.
+    * `view_mode`: CSV başlıklarını ve satır sütunlarını belirleyen aktif görünüm modunu (`str`; `VIEW_FOLDERS`, `VIEW_EXTENSIONS` veya dosya görünümü) belirtir.
+    * `rows`: Formül enjeksiyonuna karşı temizlenerek CSV dosyasına yazılacak satır sözlükleri dizisini (`Sequence[Dict[str, Any]]`) belirtir.
+    * `box_label`: Çağrı uyumluluğu için kabul edilen ancak fonksiyon gövdesinde `del` ile kullanılmadan atlanan kutu etiketini (`str`, varsayılan `""`) belirtir.
 
+
+---
+
+### [ib_test_breadcrumb_bar.py](ib_test_breadcrumb_bar.py)
+
+**Modül Tanımı:** Breadcrumb akıllı kısaltma ve tıklanabilir '...' açılır menüsü için izole regresyon testleri.
+
+#### `TestBreadcrumbLayout` (Sınıf)
+
+compute_breadcrumb_layout saf yerleşim algoritması için birim testleri.
+
+  * **`test_empty_parts_returns_empty_layout(self)`**
+    * **İşlevi:** Boş klasör listesinde boş yerleşim döndürüldüğünü doğrular.
+
+  * **`test_short_path_keeps_all_segments_without_ellipsis(self)`**
+    * **İşlevi:** Geniş alana sığan kısa klasör yolunda '...' öğesinin oluşturulmadığını doğrular.
+
+  * **`test_deep_path_collapses_middle_and_never_overflows_across_dpi_scales(self)`**
+    * **İşlevi:** 9 kademeli derin yolda kökün ve aktif klasörün korunup ara klasörlerin gizlendiğini ve farklı DPI ölçeklerinde taşmadığını doğrular.
+
+  * **`test_very_narrow_width_hides_root_and_truncates_current_safely(self)`**
+    * **İşlevi:** Çok dar genişlikte kökün gizlenip ultra dar genişlikte aktif klasör adının kısaltılarak sığdırıldığını doğrular.
+
+  * **`test_long_parent_name_is_truncated_with_flag(self)`**
+    * **İşlevi:** Çok uzun bir ara klasör adının karakter sınırına göre kısaltılıp işaretlendiğini doğrular.
+
+  * **`test_single_short_hidden_folder_is_not_hidden_behind_ellipsis(self)`**
+    * **İşlevi:** Tek bir kısa ara klasörün '...' arkasına gizlenmeyip doğrudan gösterildiğini doğrular.
+
+#### `TestBreadcrumbWidgetAndMenu` (Sınıf)
+
+render_breadcrumb_bar ve '...' açılır menüsü için gerçek CTk widget testleri.
+
+  * **`_make_dummy_app(self, frame, parts)`**
+    * **İşlevi:** Breadcrumb çizimi ve menü etkileşimi için hafif sahte uygulama nesnesi oluşturur.
+    * **Parametreler:**
+      * `frame`: Breadcrumb öğelerinin içine çizileceği `CTkFrame` kapsayıcı bileşeni.
+      * `parts`: Sahte uygulama örneğinin `current_folder_parts` alanına atanacak klasör yolu parçaları listesi.
+
+  * **`test_render_deep_path_creates_clickable_ellipsis_and_overflow_menu(self)`**
+    * **İşlevi:** Dar CTkFrame içinde '...' butonunun oluştuğunu ve açılır menüden tıklamanın doğru gezinme derinliğine veya tam yol penceresine gittiğini doğrular.
+
+  * **`test_render_caches_signature_and_rebuilds_when_cleared(self)`**
+    * **İşlevi:** Aynı imza için yeniden çizim yapılmadığını, `_last_breadcrumb_sig=None` sonrası yeniden çizildiğini doğrular.
+
+  * **`test_render_empty_parts_shows_default_label(self)`**
+    * **İşlevi:** Klasör yolu boşken varsayılan 'Dosyalar ve Klasörler' etiketinin çizildiğini doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_fake_measure(scale)`**
+  * **İşlevi:** Testler için deterministik ve DPI ölçekli metin genişliği ölçüm fonksiyonu döndürür.
+  * **Parametreler:**
+    * `scale`: Ölçülen karakter genişliklerine uygulanacak DPI ölçek katsayısı (`float`, varsayılan `1.0`).
+
+---
+
+### [ib_test_diff_totals_bar.py](ib_test_diff_totals_bar.py)
+
+**Modül Tanımı:** Güncellenen Dosyalar ve Geri Dön -> Oturumda İşlenenler toplam Python/DOCX satır çubuğu izole testleri.
+
+#### `TestDiffTotalsBar` (Sınıf)
+
+Python ve DOCX toplam satır değişimi özet hesaplama ve arayüz çubuğu testleri.
+
+  * **`test_parse_and_format_total_diff_lines_summary(self)`**
+    * **İşlevi:** Fark özet metinlerinin ayrıştırılmasını ve 'Toplam Satırlar > Python: + xxx – xxx   DOCX: + xxx – xxx' biçimini doğrular.
+
+  * **`test_analysis_updated_dialog_displays_total_diff_lines_bar(self)`**
+    * **İşlevi:** Güncellenen Dosyalar penceresinde Python ve DOCX toplam satır çubuğunun göründüğünü, Yeni Dosyalar penceresinde gizlendiğini doğrular.
+
+  * **`test_restore_session_processed_displays_and_hides_total_diff_lines_bar(self)`**
+    * **İşlevi:** Geri Dön penceresindeki Oturumda İşlenenler modunda toplam satır çubuğunun gösterilip diğer modlarda gizlendiğini doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_create_minimal_docx(path, paragraphs)`**
+  * **İşlevi:** Test için verilen paragraflarla izole ve geçerli bir `.docx` arşivi üretir.
+  * **Parametreler:**
+    * `path`: Oluşturulacak geçici `.docx` dosyasının hedef dosya yolu (`str`).
+    * `paragraphs`: Belge gövdesine `<w:p>` düğümleri olarak yazılacak paragraf metinleri dizisi (`Sequence[str]`).
+
+---
+
+### [ib_test_file_list_sort_filter.py](ib_test_file_list_sort_filter.py)
+
+**Modül Tanımı:** Ana ekran sağ dosya listesi tablosunda sütun sıralamasının filtreleme sırasında korunmasını doğrulayan izole testler.
+
+#### `_DummySortFilterApp` (Sınıf)
+
+Disk, veritabanı ve COM bağlantısı olmadan sağ tablo sıralama ve filtrelemeyi sınayan sahte ana ekran.
+
+  * **`__init__(self, root)`**
+    * **İşlevi:** Sahte ana ekranın ağaç/liste `Treeview` bileşenlerini, filtre değişkenini ve sıralama durum alanlarını başlatır.
+    * **Parametreler:**
+      * `root`: Test `Treeview` bileşenlerinin bağlanacağı Tkinter/CustomTkinter kök penceresi.
+
+  * **`update_selected_count_label(self)`**
+    * **İşlevi:** Mixin çağrıları için seçili öğe sayacı güncellemesini no-op olarak karşılar.
+
+#### `TestFileListSortWithFilter` (Sınıf)
+
+Ana ekran sağ tabloda aktif sütun sıralamasının filtre uygulandığında ve temizlendiğinde korunduğunu doğrular.
+
+  * **`_build_sample_items(self)`**
+    * **İşlevi:** Farklı tür, boyut ve tarih değerlerine sahip örnek dosya kayıtları listesi üretir.
+
+  * **`test_filter_preserves_active_size_and_date_sort(self)`**
+    * **İşlevi:** Boyut ve Tarih sütunlarına göre sıralıyken filtre uygulanınca ve temizlenince sıralamanın bozulmadığını doğrular.
+
+  * **`test_filter_preserves_type_sort(self)`**
+    * **İşlevi:** Tür sütununa göre sıralıyken filtre uygulandığında tür, uzantı ve ad sırasının korunduğunu doğrular.
+
+---
+
+### [ib_test_hidden_folder_nav.py](ib_test_hidden_folder_nav.py)
+
+**Modül Tanımı:** Sol ağaçta gizli (nokta ile başlayan) klasörlere sağ tablodan gezinmeyi doğrulayan izole regresyon testleri.
+
+#### `_FakeNavButton` (Sınıf)
+
+Gezinme butonu aktiflik durumunu izole ortamda kaydeden sahte düğme.
+
+  * **`__init__(self)`**
+    * **İşlevi:** Sahte gezinme butonunu başlangıçta `"disabled"` durumunda başlatır.
+
+  * **`configure(self, **kwargs)`**
+    * **İşlevi:** Düğmeye iletilen yapılandırma argümanları içindeki `state` değerini kaydeder.
+    * **Parametreler:**
+      * `kwargs`: Widget `configure` çağrısını taklit eden anahtar-değer yapılandırma argümanları (özellikle `state`).
+
+#### `_DummyHiddenFolderApp` (Sınıf)
+
+Gerçek disk, DB ve COM kullanmadan ağaçta gizli klasör gezinmesini sınayan sahte ana ekran.
+
+  * **`__init__(self, root, folders_fs)`**
+    * **İşlevi:** Bellek içi klasör haritası, sol/sağ `Treeview` bileşenleri ve sahte gezinme düğmeleriyle test uygulamasını kurar.
+    * **Parametreler:**
+      * `root`: Test bileşenlerinin ekleneceği Tkinter/CustomTkinter kök penceresi.
+      * `folders_fs`: Klasör yolu demetlerini alt klasör adı listelerine eşleyen bellek içi sanal dosya sistemi sözlüğü.
+
+  * **`after(self, _ms, cb)`**
+    * **İşlevi:** Zamanlayıcı geri çağrısını test ortamında beklemeden senkron olarak çalıştırır.
+    * **Parametreler:**
+      * `_ms`: Tk `after` imzasıyla uyumluluk için kabul edilen ancak testte yoksayılan milisaniye gecikmesi.
+      * `cb`: Çağrılabilir ise hemen yürütülecek geri çağrı fonksiyonu (varsayılan `None`).
+
+  * **`set_status_text(self, text, max_chars)`**
+    * **İşlevi:** Durum çubuğuna gönderilen mesajı doğrulama için `status_messages` listesine kaydeder.
+    * **Parametreler:**
+      * `text`: Durum çubuğuna yazılmak istenen bildirim metni.
+      * `max_chars`: Gerçek ana ekran imzasıyla uyumluluk için kabul edilen maksimum karakter sınırı (`int`, varsayılan `36`).
+
+  * **`set_content_path_label(self, path_str)`**
+    * **İşlevi:** İçerik yolu etiketine gönderilen metni doğrulama için `path_labels` listesine kaydeder.
+    * **Parametreler:**
+      * `path_str`: Gösterilmek üzere iletilen klasör yolu metni.
+
+  * **`invalidate_analysis(self)`**
+    * **İşlevi:** Mixin çağrıları için analiz geçersizleştirme işlemini no-op olarak karşılar.
+
+  * **`update_selected_count_label(self)`**
+    * **İşlevi:** Mixin çağrıları için seçili öğe sayacı güncellemesini no-op olarak karşılar.
+
+  * **`update_idletasks(self)`**
+    * **İşlevi:** Mixin çağrıları için arayüz yenileme isteğini no-op olarak karşılar.
+
+  * **`get_folder_object(self, path_parts)`**
+    * **İşlevi:** Verilen yol parçaları sanal dosya sisteminde mevcutsa ilgili klasör anahtarını döndürür.
+    * **Parametreler:**
+      * `path_parts`: Çözümlenecek klasör yolu segmentleri listesi veya demeti.
+
+  * **`load_folder_contents(self, folder_obj)`**
+    * **İşlevi:** Sanal dosya sistemindeki alt klasörleri sağ dosya listesi modeline yükleyip tabloyu yeniden çizer.
+    * **Parametreler:**
+      * `folder_obj`: İçeriği yüklenecek sanal klasör yolu demeti.
+
+  * **`load_subfolders(self, folder_obj, parent_id)`**
+    * **İşlevi:** Nokta ile başlamayan görünür alt klasörleri sol ağaçta ilgili üst düğüm altına ekler.
+    * **Parametreler:**
+      * `folder_obj`: Alt klasörleri okunacak sanal klasör yolu demeti.
+      * `parent_id`: Yeni çocuk düğümlerin ekleneceği sol ağaç (`folder_tree`) üst düğüm kimliği.
+
+  * **`_select_right_row_by_name(self, name)`**
+    * **İşlevi:** Sağ dosya listesinde verilen ada sahip satırı seçip odaklayarak satır kimliğini döndürür.
+    * **Parametreler:**
+      * `name`: Sağ `file_list` tablosunda bulunup seçilecek öğe adı (`str`).
+
+#### `TestHiddenFolderNavigation` (Sınıf)
+
+Sol ağaçta görünmeyen noktalı klasörlerde sağ tablodan gezinme ve koruma davranışlarını doğrular.
+
+  * **`_create_app_with_tree(self, root)`**
+    * **İşlevi:** Gizli ve görünür klasörlerden oluşan örnek sanal dosya sistemi ile başlangıç ağaç düğümlerini oluşturur.
+    * **Parametreler:**
+      * `root`: Sahte test uygulamasının bağlanacağı Tkinter/CustomTkinter kök penceresi.
+
+  * **`test_enter_hidden_folder_from_root_and_project_updates_nav_and_parent_row(self)`**
+    * **İşlevi:** Sürücü kökündeki noktalı klasöre çift tıkla girilince Üst Klasör satırının ve `nav_up_btn` düğmesinin aktif kaldığını doğrular.
+
+  * **`test_nested_hidden_subfolder_with_same_name_as_visible_sibling_and_step_up(self)`**
+    * **İşlevi:** Gizli klasör içindeki kardeşle aynı adlı alt klasöre girilirken görünür kardeşe sıçranmadığını ve yukarı çıkışta odağın doğru klasöre döndüğünü doğrular.
+
+  * **`test_history_breadcrumb_and_suppressed_async_tree_select(self)`**
+    * **İşlevi:** Geri/İleri, breadcrumb ve `navigate_to_path_parts` işlemlerinin gizli yollarda asenkron `TreeviewSelect` olayını bir kez yoksaydığını doğrular.
+
+  * **`test_on_folder_tree_click_returns_to_selected_parent_only_when_needed(self)`**
+    * **İşlevi:** Gizli klasördeyken seçili üst düğüme tıklanınca geri dönüldüğünü; ok tıklamasının veya zaten aynı düğümdeyken tıklamanın yoksayıldığını doğrular.
+
+  * **`test_rename_in_hidden_folder_does_not_rename_same_named_visible_sibling_in_tree(self)`**
+    * **İşlevi:** Gizli alt klasörde yeniden adlandırmanın sol ağaçtaki aynı adlı görünür düğümü değiştirmediğini doğrular.
+
+---
+
+### [ib_test_treemap_detail.py](ib_test_treemap_detail.py)
+
+**Modül Tanımı:** İnteraktif TreeMap kutusu detay penceresi (Faz 1-3) için saf mantık, görünüm geçişi, aksiyon ve arayüz izole regresyon testleri.
+
+#### `TestTreeMapDetailLogic` (Sınıf)
+
+Saf dosya çıkarma, klasör toplam boyutu, filtreleme, sıralama ve KPI testleri.
+
+  * **`test_scanner_and_extract_box_files_with_recursive_folder_totals(self)`**
+    * **İşlevi:** Tarama kayıtlarından seçili kutu dosyalarının ve özyinelemeli klasör toplamlarının doğru üretildiğini doğrular.
+
+  * **`test_compute_folder_recursive_totals_accumulates_ancestors(self)`**
+    * **İşlevi:** Alt klasör boyutlarının tüm üst klasörlere eksiksiz eklendiğini doğrular.
+
+  * **`test_filter_sort_extensions_and_summary(self)`**
+    * **İşlevi:** Arama (alt metin ve glob), uzantı filtresi, sütun sıralaması ve KPI özet hesaplarını doğrular.
+
+#### `TestTreeMapClickAndDialogUI` (Sınıf)
+
+draw_treemap tek tıklama bağlantısı ve TreeMapDetailDialog CTk arayüz testleri.
+
+  * **`test_draw_treemap_binds_single_click_callback(self)`**
+    * **İşlevi:** `draw_treemap` ile çizilen kutulara `<Button-1>` olayının bağlandığını ve doğru `node_info` bilgisinin döndüğünü doğrular.
+
+  * **`test_detail_dialog_populates_sorts_filters_and_updates_kpis(self)`**
+    * **İşlevi:** `TreeMapDetailDialog` penceresinin tabloyu sıralı doldurduğunu, klasör toplamını gösterdiğini ve canlı filtrelemeyle KPI'ları güncellediğini doğrular.
+
+  * **`test_detail_dialog_view_switching_and_drill_down(self)`**
+    * **İşlevi:** Alt Klasörler / Uzantılar görünüm geçişini ve çift tıklamayla Dosyalar görünümüne inişi (drill-down) doğrular.
+
+#### `TestTreeMapDetailViewsLogic` (Sınıf)
+
+Alt klasör/uzantı gruplama, sıralama ve mükerrer sayım korumalı seçim özeti testleri.
+
+  * **`test_folder_grouping_sorting_and_deduped_selection(self)`**
+    * **İşlevi:** `group_records_by_folder` ve `summarize_selected_view_rows` fonksiyonlarının üst ve alt klasör birlikte seçildiğinde mükerrer sayımı önlediğini doğrular.
+
+  * **`test_extension_grouping_and_sorting(self)`**
+    * **İşlevi:** `group_records_by_extension` ve `sort_extension_groups` metriklerinin doğru hesaplanıp sıralandığını doğrular.
+
+#### `TestTreeMapDetailActionsLogic` (Sınıf)
+
+Faz 3 saf aksiyon, maske, yerel klasör çözümleme ve CSV dışa aktarım testleri.
+
+  * **`test_format_sim_status_and_exclude_mask(self)`**
+    * **İşlevi:** Yedekleme durum rozeti ve görünüm bazlı hariç tutma maskesi üretimini doğrular.
+
+  * **`test_resolve_folder_local_path_for_direct_and_parent_folders(self)`**
+    * **İşlevi:** Doğrudan dosya içeren ve yalnızca alt klasörü bulunan klasörlerde yerel yolun doğru çözümlendiğini doğrular.
+
+  * **`test_export_rows_to_csv_all_views_and_formula_sanitization(self)`**
+    * **İşlevi:** 3 görünüm için UTF-8 BOM, ';' ayırıcı ve formül enjeksiyonu korumalı CSV üretimini doğrular.
+
+  * **`test_detail_dialog_double_click_right_click_and_csv_export(self)`**
+    * **İşlevi:** Dosya çift tıkla açma, sağ tık menüsü, Yedekleme sütunu ve CSV aktarımını CTk penceresinde doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_scan_sample_tree(tmpdir)`**
+  * **İşlevi:** İç içe klasörlerden oluşan geçici bir dizin ağacı kurar ve `PropertiesScanner` ile tarayarak istatistik sözlüğünü döndürür.
+  * **Parametreler:**
+    * `tmpdir`: Örnek klasör ve dosyaların oluşturulup taranacağı geçici kök dizin yolu (`str`).
+
+---
+
+### [ib_test_usb_session_banner.py](ib_test_usb_session_banner.py)
+
+**Modül Tanımı:** Yedekleme oturumu hedef USB bilgisi kaydı ve Geri Dön alt bilgi şeridi regresyon testleri.
+
+#### `TestUsbSessionBanner` (Sınıf)
+
+Oturum bazlı USB kaydı ve Geri Dön ekranındaki alt şerit renk/metin davranışını doğrular.
+
+  * **`test_collect_and_persist_session_target_usb_info(self)`**
+    * **İşlevi:** `start_backup_session` ve `get_profile_backup_sessions` üzerinden hedef USB bilgisinin veritabanında saklandığını doğrular.
+
+  * **`test_build_session_target_banner_colors_for_disconnected_connected_and_local(self)`**
+    * **İşlevi:** USB takılı değilken parlak kırmızı (`#dc2626`), takılıyken (`#1b4332`) ve yerel diskte koyu yeşil (`#14532d`) şerit renk/metninin döndüğünü doğrular.
+
+  * **`test_restore_dialog_shows_usb_banner_on_session_select(self)`**
+    * **İşlevi:** Geri Dön penceresinde oturum seçildiğinde alt şeridin parlak kırmızı USB uyarısı gösterdiğini doğrular.
+
+  * **`test_v8_database_migrates_to_v9_with_target_usb_info_json(self)`**
+    * **İşlevi:** Mevcut v8 veritabanı açıldığında `target_usb_info_json` sütununun otomatik eklendiğini ve şemanın güncellendiğini doğrular.
+
+  * **`test_point_in_time_snapshot_scopes_to_selected_session_drive(self)`**
+    * **İşlevi:** Tam Ayna sorgusunun yalnızca seçili oturumun hedef sürücüsündeki kayıtları getirdiğini doğrular.
+
+  * **`test_execute_restore_action_ignores_stale_offline_entries_when_session_drive_online(self)`**
+    * **İşlevi:** Seçili oturumun hedef USB diski takılıyken eski çevrimdışı kayıtların Etki Önizleme penceresinin açılışını engellemediğini doğrular.
+
+  * **`test_execute_restore_action_warns_when_selected_session_usb_disconnected(self)`**
+    * **İşlevi:** Seçili oturumun kendi hedef USB diski takılı değilse 'Hedef Disk Takılı Değil' uyarısı verildiğini doğrular.
+
+  * **`test_point_in_time_default_scope_excludes_other_sessions_projects(self)`**
+    * **İşlevi:** Varsayılan Tam Ayna modunun yalnızca seçili oturumdaki projelerin dosyalarını kapsayıp diğer oturum projelerini dışladığını doğrular.
+
+  * **`test_point_in_time_snapshot_isolates_same_drive_letter_by_usb_key(self)`**
+    * **İşlevi:** Aynı sürücü harfini paylaşan farklı USB belleklerde Tam Ayna sorgusunun `usb_key` ile doğru USB oturumlarını ayırdığını doğrular.
+
+  * **`test_point_in_time_snapshot_remaps_drive_letter_when_usb_key_moves(self)`**
+    * **İşlevi:** USB belleğin sürücü harfi değiştiğinde Tam Ayna yollarının `usb_key` üzerinden güncel sürücü harfine çevrildiğini doğrular.
 
 ---
