@@ -412,7 +412,13 @@ class AnalysisCategoryDialog(ctk.CTkToplevel):
         return entry, source_path, backup_path
 
     def _on_tree_right_click(self, event):
-        """Güncellenen dosyalar tablosunda sağ tıklanan satır için bağlam menüsünü açar."""
+        """Güncellenen dosyalar tablosunda sağ tıklanan satır için MenuBuilder bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_subscreens import register_subscreens_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         if self.category_key != "UPDATED":
             return
         row_id = self.tree.identify_row(event.y)
@@ -423,20 +429,14 @@ class AnalysisCategoryDialog(ctk.CTkToplevel):
             return
         self.tree.selection_set(row_id)
         self.tree.focus(row_id)
-        menu = tk.Menu(
-            self,
-            tearoff=0,
-            bg="#23272e",
-            fg="#e0e0e0",
-            activebackground="#1f538d",
-            activeforeground="#ffffff",
-            font=("Segoe UI", 12),
+        mgr = getattr(self, "menu_manager", None) or getattr(
+            getattr(self, "master", None), "menu_manager", None
+        ) or get_menu_manager(db=getattr(getattr(self, "master", None), "db", None))
+        register_subscreens_catalog(mgr.catalog)
+        MenuBuilder(manager=mgr, catalog=mgr.catalog).popup_context_menu(
+            self, "analysis_list", "updated_ctx", event,
+            ctx=MenuContext(extra={"item": item}), theme_dict=get_theme(),
         )
-        menu.add_command(label="🔍 Değişenler", command=lambda it=item: self._open_item_diff_dialog(it))
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()
 
     def _restore_modal_grab(self):
         """Karşılaştırma penceresi kapandığında modal odağı analiz listesi penceresine geri verir."""

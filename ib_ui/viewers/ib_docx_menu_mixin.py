@@ -38,107 +38,102 @@ class DocxMenuMixin:
             self._copy_full_text_to_clipboard("Belge metni panoya kopyalandı.")
         return "break"
 
+    def _get_menu_manager(self):
+        """Word okuyucu penceresi için bağlı MenuManager örneğini döndürür."""
+        from ib_core.ib_menu_manager import get_menu_manager
+
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            return mgr
+        parent = getattr(self, "app_ref", None) or getattr(self, "master", None)
+        mgr = getattr(parent, "menu_manager", None) or getattr(
+            getattr(parent, "app_ref", None), "menu_manager", None
+        )
+        if mgr is None:
+            mgr = get_menu_manager(db=getattr(self, "db", None))
+        self.menu_manager = mgr
+        return mgr
+
+    def _bind_docx_toolbar_widgets(self) -> None:
+        """Word okuyucu araç çubuğu düğmelerini ToolbarBinder ile ilişkilendirir."""
+        mgr = self._get_menu_manager()
+        bindings = (
+            ("docx.view.toc", "toc_btn"),
+            ("docx.file.reload", "reload_btn"),
+            ("docx.help.shortcuts", "help_btn"),
+            ("docx.view.page_layout", "_layout_btn"),
+            ("docx.view.focus", "_focus_btn"),
+            ("docx.file.open_word", "word_open_btn"),
+            ("docx.file.open_folder", "folder_btn"),
+            ("docx.edit.copy_all", "copy_btn"),
+            ("docx.view.zoom_in", "zoom_in_btn"),
+            ("docx.view.zoom_reset", "zoom_reset_btn"),
+            ("docx.view.zoom_out", "zoom_out_btn"),
+            ("docx.go.quick_jump", "_quick_jump_btn"),
+            ("docx.go.bookmark_toggle", "_bookmark_btn"),
+            ("docx.file.close", "close_btn"),
+        )
+        for item_id, attr_name in bindings:
+            widget = getattr(self, attr_name, None)
+            if widget is not None:
+                mgr.register_toolbar_widget(self, item_id, widget)
+
     def _build_docx_menubar(self) -> None:
-        """7 düzenli üst menüyü oluşturur ve pencereye bağlar (Hariç: Başka Word Aç, TXT, PDF)."""
-        menu_cfg = {
-            "tearoff": 0,
-            "background": "#232730",
-            "foreground": "#e6edf3",
-            "activebackground": "#1f538d",
-            "activeforeground": "#ffffff",
-            "font": ("Segoe UI", 13),
-        }
-        self.menubar = Menu(self, tearoff=0)
+        """7 düzenli üst menüyü MenuBuilder üzerinden oluşturur ve pencereye bağlar (Hariç: Başka Word Aç, TXT, PDF)."""
+        from ib_core.ib_menu_catalog_viewers import register_docx_viewer_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
 
-        # 1. Dosya
-        self.file_menu = Menu(self.menubar, **menu_cfg)
-        self.file_menu.add_command(label="Diskten Yenile", accelerator="F5", command=self.reload_document_from_disk)
-        self.file_menu.add_command(label="Bulunduğu Klasörü Aç", command=self.open_containing_folder)
-        self.file_menu.add_command(label="Microsoft Word ile Aç", command=self._open_in_external_word)
-        self.file_menu.add_separator()
-        self.file_menu.add_command(label="Yazdır...", accelerator="Ctrl+P", command=self.print_document)
-        self.file_menu.add_separator()
-        self.file_menu.add_command(label="Kapat", accelerator="Ctrl+W", command=self.destroy)
-        self.menubar.add_cascade(label="Dosya", menu=self.file_menu)
-
-        # 2. Düzen
-        self.edit_menu = Menu(self.menubar, **menu_cfg)
-        self.edit_menu.add_command(label="Seçili Metni Kopyala", accelerator="Ctrl+C", command=self._copy_selected_doc_text)
-        self.edit_menu.add_command(label="Biçimli Kopyala (Word / HTML)", accelerator="Ctrl+Shift+C", command=self.copy_rich_html)
-        self.edit_menu.add_command(
-            label="Tüm Metni Kopyala",
-            command=lambda: self._copy_full_text_to_clipboard("Belge metni panoya kopyalandı."),
+        mgr = self._get_menu_manager()
+        register_docx_viewer_catalog(mgr.catalog)
+        menubar, groups = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_menubar(
+            self, "docx_viewer", theme_dict=get_theme(), attach_to_window=True
         )
-        self.edit_menu.add_command(label="Tümünü Seç", accelerator="Ctrl+A", command=self._select_all_doc_text)
-        self.edit_menu.add_separator()
-        self.edit_menu.add_command(label="Belgede Bul...", accelerator="Ctrl+F", command=self._focus_search)
-        self.edit_menu.add_command(label="Sonraki Eşleşme", accelerator="F3", command=self.find_next)
-        self.edit_menu.add_command(label="Önceki Eşleşme", accelerator="Shift+F3", command=self.find_prev)
-        self.menubar.add_cascade(label="Düzen", menu=self.edit_menu)
+        self.menubar = menubar
+        self.file_menu = groups.get("Dosya")
+        self.edit_menu = groups.get("Düzen")
+        self.view_menu = groups.get("Görünüm")
+        self.go_menu = groups.get("Git")
+        self.tools_menu = groups.get("Araçlar")
+        self.export_menu = groups.get("Dışa Aktar")
+        self.help_menu = groups.get("Yardım")
 
-        # 3. Görünüm
-        self.view_menu = Menu(self.menubar, **menu_cfg)
-        self.view_menu.add_command(
-            label="Gezinme Panelini Aç / Gizle", accelerator="Ctrl+Shift+O", command=self._toggle_toc_sidebar
-        )
-        self.view_menu.add_command(label="Sayfa Düzeni (A4 ↔ Akışkan)", command=self.toggle_page_layout)
-        self.theme_submenu = Menu(self.view_menu, **menu_cfg)
-        self.theme_submenu.add_command(label="Beyaz Kağıt", command=lambda: self.set_reading_theme("white"))
-        self.theme_submenu.add_command(label="Sepya", command=lambda: self.set_reading_theme("sepia"))
-        self.theme_submenu.add_command(label="Gece Modu", command=lambda: self.set_reading_theme("dark"))
-        self.view_menu.add_cascade(label="Okuma Teması", menu=self.theme_submenu)
-        self.view_menu.add_command(label="Odak Modu", accelerator="F10", command=self.toggle_focus_mode)
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="Yakınlaştır", accelerator="Ctrl++", command=self.zoom_in)
-        self.view_menu.add_command(label="Uzaklaştır", accelerator="Ctrl+-", command=self.zoom_out)
-        self.view_menu.add_command(label="Yakınlaştırmayı Sıfırla (%100)", accelerator="Ctrl+0", command=self.reset_zoom)
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="Revizyonları Göster / Gizle", command=self.toggle_revisions_mode)
-        self.menubar.add_cascade(label="Görünüm", menu=self.view_menu)
+    def refresh_dynamic_menus(self) -> None:
+        """Kullanım modu veya görünüm ayarı değiştiğinde açık Word okuyucu penceresini canlı yeniler."""
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        self._build_docx_menubar()
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            mgr.toolbar_binder.apply_to_window(self, mgr.is_enabled)
 
-        # 4. Git
-        self.go_menu = Menu(self.menubar, **menu_cfg)
-        self.go_menu.add_command(label="Hızlı Atla...", accelerator="Ctrl+G", command=self.open_quick_jump_palette)
-        self.go_menu.add_separator()
-        self.go_menu.add_command(label="Yer İmi Ekle / Kaldır", accelerator="Ctrl+B", command=self.toggle_bookmark_at_current_line)
-        self.go_menu.add_command(label="Sonraki Yer İmi", accelerator="F2", command=self.jump_to_next_bookmark)
-        self.go_menu.add_command(label="Önceki Yer İmi", accelerator="Shift+F2", command=self.jump_to_prev_bookmark)
-        self.go_menu.add_separator()
-        self.go_menu.add_command(label="Başlıklar Sekmesi", command=lambda: self.switch_sidebar_tab("headings"))
-        self.go_menu.add_command(label="Tablolar Sekmesi", command=lambda: self.switch_sidebar_tab("tables"))
-        self.go_menu.add_command(label="Görseller Sekmesi", command=lambda: self.switch_sidebar_tab("media"))
-        self.go_menu.add_command(label="Notlar Sekmesi", command=lambda: self.switch_sidebar_tab("notes"))
-        self.menubar.add_cascade(label="Git", menu=self.go_menu)
+    def _bind_shortcuts(self) -> None:
+        """Pencere içi arama, TOC, yenileme, yardım, fare/klavye yakınlaştırma ve kapatma kısayollarını ShortcutGuard ile bağlar."""
+        mgr = self._get_menu_manager()
 
-        # 5. Araçlar
-        self.tools_menu = Menu(self.menubar, **menu_cfg)
-        self.tools_menu.add_command(label="Belge Özellikleri ve Teknik Denetçi...", command=self.open_docx_inspector)
-        self.tools_menu.add_command(label="Tüm Gömülü Görselleri Klasöre Çıkar...", command=self.extract_all_embedded_media)
-        self.tools_menu.add_separator()
-        self.tools_menu.add_command(label="Yedek Sürümler ve Karşılaştır...", command=self.open_version_history_picker)
-        self.tools_menu.add_command(
-            label="Diskten Başka .docx ile Karşılaştır (Dahili)...",
-            command=lambda: self.compare_with_disk_docx(use_word_com=False),
-        )
-        self.tools_menu.add_command(
-            label="Diskten Başka .docx ile Karşılaştır (MS Word)...",
-            command=lambda: self.compare_with_disk_docx(use_word_com=True),
-        )
-        self.menubar.add_cascade(label="Araçlar", menu=self.tools_menu)
+        def _gbind(seqs, item_id, cb):
+            mgr.bind_guarded(self, seqs, item_id, cb)
 
-        # 6. Dışa Aktar (Hariç: Düz Metin TXT ve PDF)
-        self.export_menu = Menu(self.menubar, **menu_cfg)
-        self.export_menu.add_command(
-            label="HTML Olarak Dışa Aktar (Çevrimdışı / Base64)...", command=self.export_document_as_html
-        )
-        self.export_menu.add_command(
-            label="Markdown (.md) Olarak Dışa Aktar...", command=self.export_document_as_markdown
-        )
-        self.menubar.add_cascade(label="Dışa Aktar", menu=self.export_menu)
+        self.bind("<FocusIn>", self._on_window_focus_in)
+        self.bind("<Control-MouseWheel>", self._on_ctrl_mousewheel)
+        self.bind("<Escape>", lambda _e: self._on_search_escape())
 
-        # 7. Yardım
-        self.help_menu = Menu(self.menubar, **menu_cfg)
-        self.help_menu.add_command(label="Klavye Kısayolları ve İpuçları", accelerator="F1", command=self.show_docx_shortcuts_info)
-        self.menubar.add_cascade(label="Yardım", menu=self.help_menu)
-
-        self.configure(menu=self.menubar)
+        _gbind(("<Control-f>", "<Control-F>"), "docx.edit.find", lambda _e: self._focus_search())
+        _gbind(("<Control-w>", "<Control-W>"), "docx.file.close", lambda _e: self.destroy())
+        _gbind(("<Control-r>", "<Control-R>", "<F5>"), "docx.file.reload", self.reload_document_from_disk)
+        _gbind("<F1>", "docx.help.shortcuts", self.show_docx_shortcuts_info)
+        _gbind(("<Control-Shift-o>", "<Control-Shift-O>"), "docx.view.toc", lambda _e: self._toggle_toc_sidebar())
+        _gbind(("<Control-plus>", "<Control-equal>", "<Control-KP_Add>"), "docx.view.zoom_in", self.zoom_in)
+        _gbind(("<Control-minus>", "<Control-KP_Subtract>"), "docx.view.zoom_out", self.zoom_out)
+        _gbind(("<Control-0>", "<Control-KP_0>"), "docx.view.zoom_reset", self.reset_zoom)
+        _gbind("<F3>", "docx.edit.find_next", lambda _e: self.find_next())
+        _gbind("<Shift-F3>", "docx.edit.find_prev", lambda _e: self.find_prev())
+        _gbind(("<Control-b>", "<Control-B>"), "docx.go.bookmark_toggle", self.toggle_bookmark_at_current_line)
+        _gbind("<F2>", "docx.go.bookmark_next", self.jump_to_next_bookmark)
+        _gbind("<Shift-F2>", "docx.go.bookmark_prev", self.jump_to_prev_bookmark)
+        _gbind(("<Control-g>", "<Control-G>"), "docx.go.quick_jump", self.open_quick_jump_palette)
+        _gbind("<F10>", "docx.view.focus", lambda _e: (self.toggle_focus_mode(), "break")[1])
+        self._bind_docx_export_shortcuts()

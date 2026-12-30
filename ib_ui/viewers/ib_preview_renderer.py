@@ -10,6 +10,8 @@ from PIL import Image, ImageOps, ImageTk
 
 from ib_core.ib_docx_parser import DOCX_EXTS
 from ib_core.ib_docx_rich_parser import parse_docx_rich_document
+from ib_core.ib_pdf_engine import PDF_EXTS
+from ib_core.ib_udf_parser import UDF_EXTS
 from ib_core.ib_mtp_service import IMAGE_EXTS, MTPService, TEXT_EXTS
 from ib_core.ib_src_content import decode_text_bytes, is_binary_bytes
 from ib_editor.ib_syntax_highlighter import (
@@ -19,13 +21,17 @@ from ib_editor.ib_syntax_highlighter import (
 )
 from ib_ui.explorer.ib_window_utils import safe_after
 from ib_ui.viewers.ib_docx_rich_renderer import DocxRichRenderer, PAPER_BG, PAPER_FG
+from ib_ui.viewers.ib_image_preview_helper import render_image_preview
 from ib_ui.viewers.ib_json_code_mixin import highlight_json_syntax_range, setup_json_syntax_tags
 from ib_ui.viewers.ib_json_engine import JSON_FILE_EXTENSIONS, format_json_text
 from ib_ui.viewers.ib_markdown_renderer import render_markdown_to_text
+from ib_ui.viewers.ib_pdf_preview_helper import render_pdf_preview
+from ib_ui.viewers.ib_udf_preview_helper import render_udf_preview
 from ib_ui.viewers.ib_preview_helpers import (
     ASYNC_DOCX_PREVIEW_THRESHOLD_BYTES,
     PREVIEW_DOCX_MAX_ELEMENTS,
     PREVIEW_DOCX_MAX_IMAGES,
+    PREVIEW_UDF_MAX_CHARS,
     SEARCH_TEXT_PREVIEW_BYTES,
     ZIP_PREVIEW_EXTS,
     ZIP_PREVIEW_MAX_ENTRIES,
@@ -48,6 +54,7 @@ class PreviewContentRenderer:
         text_bg=None,
         text_fg=None,
         image_bg="#1a1d24",
+        is_wide_fn=None,
     ):
         """Ortak içerik çiziciyi sahip widget, hedef kapsayıcı ve isteğe bağlı başlık/tema kancalarıyla başlatır."""
         self.owner = owner
@@ -55,6 +62,7 @@ class PreviewContentRenderer:
         self._get_width_fn = get_width_fn
         self._on_before_render = on_before_render
         self._require_mapped = bool(require_mapped)
+        self._is_wide_fn = is_wide_fn
         self._text_bg = text_bg
         self._text_fg = text_fg
         self._image_bg = image_bg or "#1a1d24"
@@ -63,6 +71,14 @@ class PreviewContentRenderer:
         self.docx_photo_refs = []
         self.docx_rich_renderer = None
         self.docx_preview_text = None
+        self.udf_preview_text = None
+        self.udf_photo_refs = []
+        self._html_preview_host = None
+        self._html_preview_engine = None
+
+    def _is_wide(self) -> bool:
+        """Ön izleme panelinin geniş modda olup olmadığını döndürür."""
+        return bool(callable(self._is_wide_fn) and self._is_wide_fn())
 
     def next_request_id(self):
         """Eşzamanlı arka plan ön izleme yarışlarını önlemek için yeni bir istek kimliği üretir."""
@@ -98,18 +114,24 @@ class PreviewContentRenderer:
         if self.docx_rich_renderer is not None:
             self.docx_rich_renderer.cancel()
             self.docx_rich_renderer = None
-        self.docx_preview_text = None
+        self.docx_preview_text = self.udf_preview_text = self._pdf_preview_state = self._image_preview_state = None
         self.photo_ref = None
         self.docx_photo_refs = []
+        self.udf_photo_refs = []
+        from ib_ui.viewers.ib_html_preview_helper import cleanup_html_preview_state
+        cleanup_html_preview_state(self)
 
     def clear_container(self):
         """Aktif zengin çizimi iptal edip içerik kapsayıcısındaki tüm alt widget'ları yok eder."""
         if self.docx_rich_renderer is not None:
             self.docx_rich_renderer.cancel()
             self.docx_rich_renderer = None
-        self.docx_preview_text = None
+        self.docx_preview_text = self.udf_preview_text = self._pdf_preview_state = self._image_preview_state = None
         self.photo_ref = None
         self.docx_photo_refs = []
+        self.udf_photo_refs = []
+        from ib_ui.viewers.ib_html_preview_helper import cleanup_html_preview_state
+        cleanup_html_preview_state(self)
         try:
             for child in self.container.winfo_children():
                 child.destroy()
@@ -243,7 +265,7 @@ class PreviewContentRenderer:
         elif is_md or is_json:
             read_limit = 32768
         else:
-            read_limit = 4096
+            read_limit = 32768 if self._is_wide() else 4096
 
         file_size = 0
         try:
@@ -365,12 +387,13 @@ class PreviewContentRenderer:
         scroll_y = ttk.Scrollbar(paper_wrap)
         scroll_y.pack(side="right", fill="y")
 
+        font_sz = 11 if self._is_wide() else 10
         txt = tk.Text(
             paper_wrap,
             bg=PAPER_BG,
             fg=PAPER_FG,
             insertbackground=PAPER_FG,
-            font=("Segoe UI", 10),
+            font=("Segoe UI", font_sz),
             wrap="word",
             relief="flat",
             padx=12,
@@ -402,7 +425,7 @@ class PreviewContentRenderer:
         self.docx_rich_renderer = renderer
         renderer.render(
             doc,
-            font_size=10,
+            font_size=font_sz,
             max_img_w=max(160, self._logical_width() - 54),
             max_elements=PREVIEW_DOCX_MAX_ELEMENTS,
             max_images=PREVIEW_DOCX_MAX_IMAGES,
@@ -410,6 +433,21 @@ class PreviewContentRenderer:
             on_done=_on_docx_done,
         )
         self.docx_photo_refs = renderer.photo_refs
+
+    def render_udf(self, source, item_data, highlight_pattern=None, full_view_callback=None, req_id=None):
+        """UDF (.udf) belgesini ortak zengin UDF Okuyucu motoruyla ön izleme panelinde çizer."""
+        render_udf_preview(
+            self,
+            source,
+            item_data,
+            highlight_pattern=highlight_pattern,
+            full_view_callback=full_view_callback,
+            req_id=req_id,
+        )
+
+    def render_pdf(self, source, item_data, full_view_callback=None, req_id=None, page_index=0):
+        """PDF dosyasını veya ham baytlarını ortak yardımcı üzerinden ön izleme olarak çizer."""
+        render_pdf_preview(self, source, item_data, full_view_callback=full_view_callback, req_id=req_id, page_index=page_index)
 
     def render_zip_preview(self, source, item_data, highlight_pattern=None, req_id=None):
         """ZIP arşivinin klasör/dosya yapısını ve sıkıştırma özetini çıkarmadan ön izleme paneline çizer."""
@@ -460,63 +498,9 @@ class PreviewContentRenderer:
             apply_pattern_highlight_to_text_widget(box, highlight_pattern, tag_name="search_hit", is_light_bg=False)
         box.configure(state="disabled")
 
-    def render_image_source(self, source, item_data, req_id=None):
-        """Yerel görsel yolunu veya bellek baytlarını Pillow (PIL) ile ölçekleyip arka planda ön izleme hazırlar."""
-        active_req_id = self._req_id if req_id is None else req_id
-        self._prepare_header(item_data, extra_note="⏳ Görsel yükleniyor...")
-        try:
-            self.container.update_idletasks()
-            avail_w = max(220, int(self.container.winfo_width() or self._logical_width()) - 18)
-            avail_h = max(200, int(self.container.winfo_height() or 360) - 160)
-        except tk.TclError:
-            avail_w, avail_h = 300, 300
-
-        def _worker():
-            try:
-                img_target = io.BytesIO(source) if isinstance(source, (bytes, bytearray)) else source
-                with Image.open(img_target) as img:
-                    img = ImageOps.exif_transpose(img)
-                    w, h = img.size
-                    scale = min(avail_w / max(1, w), avail_h / max(1, h))
-                    if scale < 1.0:
-                        nw = max(1, int(w * scale))
-                        nh = max(1, int(h * scale))
-                        resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.LANCZOS)
-                        resized = img.resize((nw, nh), resample)
-                    else:
-                        resized = img.copy()
-                if resized.mode not in ("RGB", "RGBA", "L", "1"):
-                    resized = resized.convert("RGBA")
-                dims = f"{w} x {h}"
-                safe_after(self.owner, 0, self._show_image_result, resized, dims, item_data, active_req_id)
-                return
-            except Exception:
-                pass
-            safe_after(self.owner, 0, self._show_image_error, item_data, active_req_id)
-
-        threading.Thread(target=_worker, daemon=True).start()
-
-    def _show_image_result(self, pil_img, dims, item_data, req_id):
-        """Arka planda hazırlanan PIL görselini ve çözünürlük bilgisini kapsayıcıya çizer."""
-        if not self.is_active(req_id):
-            return
-        note = f"Çözünürlük: {dims}" if dims else "Görsel ön izleme"
-        self._prepare_header(item_data, extra_note=note)
-        try:
-            photo = ImageTk.PhotoImage(pil_img, master=self.container)
-            self.photo_ref = photo
-            img_box = ctk.CTkFrame(self.container, fg_color=self._image_bg, corner_radius=8)
-            img_box.pack(fill="both", expand=True, padx=2, pady=(4, 2))
-            lbl = tk.Label(img_box, image=photo, bg=self._image_bg, bd=0)
-            lbl.pack(expand=True, padx=4, pady=4)
-        except tk.TclError:
-            pass
-
-    def _show_image_error(self, item_data, req_id):
-        """Görsel ön izleme oluşturulamazsa kullanıcıya hata bilgisini gösterir."""
-        if not self.is_active(req_id):
-            return
-        self._prepare_header(item_data, extra_note="Görsel ön izleme oluşturulamadı.")
+    def render_image_source(self, source, item_data, req_id=None, page_index=0):
+        """Yerel görsel yolunu veya bellek baytlarını ortak yardımcı üzerinden ön izleme olarak çizer."""
+        render_image_preview(self, source, item_data, req_id=req_id, page_index=page_index)
 
     def render_bytes(
         self,
@@ -535,6 +519,12 @@ class PreviewContentRenderer:
             return
         if norm_ext in DOCX_EXTS:
             self.render_docx(raw_bytes, item_data, highlight_pattern=highlight_pattern, req_id=active_req_id)
+            return
+        if norm_ext in UDF_EXTS:
+            self.render_udf(raw_bytes, item_data, highlight_pattern=highlight_pattern, req_id=active_req_id)
+            return
+        if norm_ext in PDF_EXTS:
+            self.render_pdf(raw_bytes, item_data, req_id=active_req_id)
             return
         if norm_ext in ZIP_PREVIEW_EXTS:
             self.render_zip_preview(raw_bytes, item_data, highlight_pattern=highlight_pattern, req_id=active_req_id)
@@ -576,6 +566,18 @@ class PreviewContentRenderer:
                 full_view_callback=full_view_callback,
                 req_id=active_req_id,
             )
+            return
+        if norm_ext in UDF_EXTS:
+            self.render_udf(
+                file_path,
+                item_data,
+                highlight_pattern=highlight_pattern,
+                full_view_callback=full_view_callback,
+                req_id=active_req_id,
+            )
+            return
+        if norm_ext in PDF_EXTS:
+            self.render_pdf(file_path, item_data, full_view_callback=full_view_callback, req_id=active_req_id)
             return
         if norm_ext in ZIP_PREVIEW_EXTS:
             self.render_zip_preview(file_path, item_data, highlight_pattern=highlight_pattern, req_id=active_req_id)

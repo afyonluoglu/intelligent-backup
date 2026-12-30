@@ -6,7 +6,6 @@ import shutil
 import stat
 import subprocess
 import tempfile
-from tkinter import messagebox
 from ib_core.ib_logger import get_logger
 
 _logger = get_logger("ib_safety_utils")
@@ -51,6 +50,59 @@ def resolve_app_local_file_path(app, item_name, device=None):
     parts = list(getattr(app, "current_folder_parts", []) or [])
     sub_parts = parts[1:] if len(parts) > 1 else []
     return os.path.join(root_path, *sub_parts, item_name)
+
+
+def resolve_lnk_target(lnk_path):
+    """Windows .lnk kısayol dosyasının gösterdiği yerel dosya veya klasör yolunu çalıştırmadan COM üzerinden çözümler."""
+    norm = safe_normpath(lnk_path)
+    if not norm or not norm.lower().endswith(".lnk") or not os.path.isfile(norm) or os.name != "nt":
+        return None
+    abs_lnk = os.path.abspath(norm)
+
+    import pythoncom
+    import win32com.client
+
+    com_inited = False
+    target = ""
+    try:
+        try:
+            pythoncom.CoInitialize()
+            com_inited = True
+        except Exception:
+            com_inited = False
+
+        try:
+            wsh = win32com.client.Dispatch("WScript.Shell")
+            shortcut = wsh.CreateShortcut(abs_lnk)
+            target = str(getattr(shortcut, "TargetPath", "") or "").strip()
+        except Exception:
+            target = ""
+
+        if not target:
+            try:
+                shell = win32com.client.Dispatch("Shell.Application")
+                parent_ns = shell.Namespace(os.path.dirname(abs_lnk))
+                shell_item = parent_ns.ParseName(os.path.basename(abs_lnk)) if parent_ns else None
+                link_obj = getattr(shell_item, "GetLink", None) if shell_item else None
+                target = str(getattr(link_obj, "Path", "") or "").strip()
+            except Exception:
+                target = ""
+    finally:
+        if com_inited:
+            try:
+                pythoncom.CoUninitialize()
+            except Exception:
+                pass
+
+    if not target or target.startswith("::"):
+        return None
+    expanded = os.path.expandvars(target).strip()
+    if not expanded or expanded.startswith("::"):
+        return None
+    norm_target = os.path.normpath(expanded)
+    if len(norm_target) == 2 and norm_target[1] == ":":
+        norm_target += "\\"
+    return norm_target
 
 
 def normalize_rel_path(rel_path):
@@ -283,6 +335,8 @@ def confirm_open_executable(file_path, parent=None):
     """Çalıştırılabilir uzantılı bir dosya açılmadan önce kullanıcıdan açık güvenlik onayı alır."""
     if not is_dangerous_executable(file_path):
         return True
+    from tkinter import messagebox
+
     fname = os.path.basename(str(file_path or ""))
     return bool(messagebox.askyesno(
         "Güvenlik Uyarısı — Çalıştırılabilir Dosya",
@@ -299,6 +353,8 @@ def safe_open_file(file_path, parent=None, show_errors=True):
     norm_path = safe_normpath(file_path)
     if not norm_path or not os.path.exists(norm_path):
         if show_errors:
+            from tkinter import messagebox
+
             messagebox.showwarning("Dosya Yok", f"Hedef bulunamadı:\n{file_path}", parent=parent)
         return False
     if os.path.isfile(norm_path) and not confirm_open_executable(norm_path, parent=parent):
@@ -308,6 +364,8 @@ def safe_open_file(file_path, parent=None, show_errors=True):
         return True
     except OSError as exc:
         if show_errors:
+            from tkinter import messagebox
+
             messagebox.showerror("Açma Hatası", f"Dosya/klasör açılamadı:\n{exc}", parent=parent)
         return False
 

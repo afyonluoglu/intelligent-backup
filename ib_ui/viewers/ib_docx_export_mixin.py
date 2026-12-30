@@ -164,24 +164,21 @@ class DocxExportMixin:
         self.export_menu_btn.pack(side="right", padx=3, pady=7)
 
     def _open_export_menu(self) -> None:
-        """Biçimli kopyala, HTML/Markdown dışa aktarma ve yazdırma seçeneklerini menü olarak açar."""
+        """Biçimli kopyala, HTML/Markdown dışa aktarma ve yazdırma seçeneklerini MenuBuilder ile açar."""
         btn = getattr(self, "export_menu_btn", None)
         if btn is None:
             return
-        menu = tk.Menu(
-            self,
-            tearoff=0,
-            bg="#1e293b",
-            fg="#e2e8f0",
-            activebackground="#2563eb",
-            activeforeground="#ffffff",
+        from ib_core.ib_menu_catalog_viewers import register_docx_viewer_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager()
+        register_docx_viewer_catalog(mgr.catalog)
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "docx_viewer", "export_ctx", theme_dict=get_theme()
         )
-        menu.add_command(label="✨ Biçimli Kopyala (Ctrl + Shift + C)", command=self.copy_rich_html)
-        menu.add_separator()
-        menu.add_command(label="🌐 HTML Olarak Dışa Aktar...", command=self.export_document_as_html)
-        menu.add_command(label="📝 Markdown (.md) Olarak Dışa Aktar...", command=self.export_document_as_markdown)
-        menu.add_separator()
-        menu.add_command(label="🖨️ Yazdır... (Ctrl + P)", command=self.print_document)
+        if menu is None:
+            return
         try:
             x_root = btn.winfo_rootx()
             y_root = btn.winfo_rooty() + btn.winfo_height() + 2
@@ -190,11 +187,10 @@ class DocxExportMixin:
             menu.grab_release()
 
     def _bind_docx_export_shortcuts(self) -> None:
-        """Biçimli kopyala (Ctrl+Shift+C) ve Yazdır (Ctrl+P) kısayollarını pencereye bağlar."""
-        self.bind("<Control-Shift-c>", self.copy_rich_html)
-        self.bind("<Control-Shift-C>", self.copy_rich_html)
-        self.bind("<Control-p>", self.print_document)
-        self.bind("<Control-P>", self.print_document)
+        """Biçimli kopyala (Ctrl+Shift+C) ve Yazdır (Ctrl+P) kısayollarını ShortcutGuard ile pencereye bağlar."""
+        mgr = self._get_menu_manager()
+        mgr.bind_guarded(self, ("<Control-Shift-c>", "<Control-Shift-C>"), "docx.edit.copy_rich", self.copy_rich_html)
+        mgr.bind_guarded(self, ("<Control-p>", "<Control-P>"), "docx.file.print", self.print_document)
 
     def _default_export_stem(self) -> str:
         """Dışa aktarma kayıt penceresi için dosya uzantısız güvenli temel adı döndürür."""
@@ -305,6 +301,93 @@ class DocxExportMixin:
         from ib_ui.viewers.ib_markdown_viewer_dialog import MarkdownViewerDialog
 
         MarkdownViewerDialog(self, md_path, {"name": os.path.basename(md_path)}, read_only=True)
+
+    def export_document_as_udf(self, dest_path: Optional[str] = None, ask_preview: bool = True) -> str:
+        """Açık Word belgesini imzasız UDF (.udf) dosyasına dönüştürür; istenirse UDF Okuyucu'da açar."""
+        from ib_core.ib_docx_to_udf import convert_docx_to_udf_file
+
+        doc = getattr(self, "_doc", None)
+        if doc is None or getattr(doc, "error", ""):
+            return ""
+        interactive = dest_path is None
+        chosen = dest_path
+        if not chosen:
+            chosen = filedialog.asksaveasfilename(
+                parent=self,
+                title="UDF (.udf) Olarak Dışa Aktar",
+                defaultextension=".udf",
+                initialfile=f"{self._default_export_stem()}.udf",
+                filetypes=[("UDF Belgesi", "*.udf"), ("Tüm Dosyalar", "*.*")],
+            )
+        if not chosen:
+            return ""
+        try:
+            saved = convert_docx_to_udf_file(getattr(self, "file_path", ""), chosen, rich_doc=doc)
+        except Exception as exc:
+            if getattr(self, "status_lbl", None) is not None:
+                self.status_lbl.configure(text=f"⚠️ UDF kaydedilemedi: {exc}")
+            return ""
+        if getattr(self, "status_lbl", None) is not None:
+            self.status_lbl.configure(text=f"⚖️ UDF (.udf) olarak dışa aktarıldı: {os.path.basename(saved)}")
+        if interactive and ask_preview:
+            open_now = messagebox.askyesno(
+                "UDF Önizleme",
+                f"Dosya imzasız UDF (.udf) olarak kaydedildi:\n{saved}\n\n"
+                "Uygulama içi UDF Okuyucu'da açmak ister misiniz?",
+                parent=self,
+            )
+            if open_now:
+                self.open_udf_preview(saved)
+        return saved
+
+    def export_document_as_pdf(self, dest_path: Optional[str] = None, ask_preview: bool = True) -> str:
+        """Açık Word belgesini MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder."""
+        from ib_core.ib_doc_pdf_export import export_docx_to_pdf_file
+
+        doc = getattr(self, "_doc", None)
+        if doc is None or getattr(doc, "error", ""):
+            return ""
+        interactive = dest_path is None
+        chosen = dest_path
+        if not chosen:
+            chosen = filedialog.asksaveasfilename(
+                parent=self,
+                title="PDF Olarak Dışa Aktar",
+                defaultextension=".pdf",
+                initialfile=f"{self._default_export_stem()}.pdf",
+                filetypes=[("PDF Belgesi", "*.pdf"), ("Tüm Dosyalar", "*.*")],
+            )
+        if not chosen:
+            return ""
+        ok, page_count, err = export_docx_to_pdf_file(
+            getattr(self, "file_path", ""), chosen, rich_doc=doc, title=self._default_export_stem()
+        )
+        if not ok:
+            if getattr(self, "status_lbl", None) is not None:
+                self.status_lbl.configure(text=f"⚠️ PDF kaydedilemedi: {err}")
+            messagebox.showerror("PDF Oluşturma Hatası", err or "Word belgesi PDF'e dönüştürülemedi.", parent=self)
+            return ""
+        if getattr(self, "status_lbl", None) is not None:
+            self.status_lbl.configure(text=f"📕 PDF olarak dışa aktarıldı ({page_count} sayfa): {os.path.basename(chosen)}")
+        if interactive and ask_preview:
+            if messagebox.askyesno(
+                "PDF Oluşturuldu",
+                f"Aranabilir PDF başarıyla oluşturuldu ({page_count} sayfa):\n{chosen}\n\n"
+                "PDF Okuyucu'da açmak ister misiniz?",
+                parent=self,
+            ):
+                from ib_ui.viewers.ib_pdf_viewer_dialog import PdfViewerDialog
+
+                PdfViewerDialog(self, chosen, {"name": os.path.basename(chosen), "full_path": chosen})
+        return os.path.abspath(chosen)
+
+    def open_udf_preview(self, udf_path: str) -> None:
+        """Kaydedilen .udf dosyasını uygulamanın salt-okunur UdfViewerDialog penceresinde açar."""
+        if not udf_path or not os.path.isfile(udf_path):
+            return
+        from ib_ui.viewers.ib_udf_viewer_dialog import UdfViewerDialog
+
+        UdfViewerDialog(self, udf_path, {"name": os.path.basename(udf_path), "full_path": udf_path})
 
     def print_document(self, _event=None, mode: Optional[str] = None) -> str:
         """Microsoft Word COM veya tarayıcıda yazdırılabilir A4 HTML üzerinden belgeyi yazdırır."""

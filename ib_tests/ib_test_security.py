@@ -283,7 +283,7 @@ class TestPaket1CAppAndPreviewSecurity(unittest.TestCase):
         self.assertFalse(is_dangerous_executable("photo.jpg"))
         self.assertFalse(is_dangerous_executable("notes.txt"))
 
-        with patch("ib_core.ib_safety_utils.messagebox.askyesno", return_value=False) as m_ask:
+        with patch("tkinter.messagebox.askyesno", return_value=False) as m_ask:
             self.assertFalse(confirm_open_executable("C:\\tmp\\run.bat"))
             self.assertEqual(m_ask.call_count, 1)
             self.assertTrue(confirm_open_executable("C:\\tmp\\readme.md"))
@@ -666,7 +666,7 @@ class TestPaket4AObservabilityAndDBVersion(unittest.TestCase):
             exe_fp = os.path.join(tmp_dir, "run.ps1")
             with open(exe_fp, "wb") as fh:
                 fh.write(b"echo 1")
-            with patch("ib_core.ib_safety_utils.messagebox.askyesno", return_value=False), patch("ib_core.ib_safety_utils.os.startfile") as m_start2:
+            with patch("tkinter.messagebox.askyesno", return_value=False), patch("ib_core.ib_safety_utils.os.startfile") as m_start2:
                 self.assertFalse(safe_open_file(exe_fp, show_errors=False))
                 m_start2.assert_not_called()
 

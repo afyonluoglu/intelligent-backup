@@ -11,6 +11,7 @@ import customtkinter as ctk
 import pythoncom
 import win32com.client
 from ib_ui.explorer.ib_file_compress_ops import MobileExplorerCompressOpsMixin
+from ib_ui.explorer.ib_file_delete_dialog import confirm_delete_files_dialog
 from ib_core.ib_logger import get_logger
 from ib_core.ib_mtp_service import MTPService, com_shell
 from ib_core.ib_safety_utils import is_reparse_or_symlink, is_windows_reserved_name, send_to_recycle_bin, validate_windows_path_length
@@ -125,17 +126,28 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
         return result["value"]
 
     def _select_right_item_by_name(self, target_name):
-        """Sağ tabloda verilen ada sahip gerçek öğeyi seçili ve görünür hale getirir."""
+        """Sağ tabloda verilen ada sahip gerçek öğeyi (gerekirse büyük/küçük harf duyarsız) seçili ve görünür hale getirir."""
         if not target_name or not hasattr(self, "file_list"):
             return
+        target_low = str(target_name).lower()
+        fallback_row_id = None
+        matched_row_id = None
         for row_id in self.file_list.get_children():
             info = self.current_items_data.get(row_id, {})
-            if not info.get("is_parent_nav") and info.get("name") == target_name:
-                self.file_list.selection_set(row_id)
-                self.file_list.focus(row_id)
-                self.file_list.see(row_id)
-                self.update_selected_count_label()
+            if info.get("is_parent_nav"):
+                continue
+            row_name = str(info.get("name") or "")
+            if row_name == target_name:
+                matched_row_id = row_id
                 break
+            if fallback_row_id is None and row_name.lower() == target_low:
+                fallback_row_id = row_id
+        chosen = matched_row_id or fallback_row_id
+        if chosen:
+            self.file_list.selection_set(chosen)
+            self.file_list.focus(chosen)
+            self.file_list.see(chosen)
+            self.update_selected_count_label()
 
     def _update_tree_renamed_folder(self, old_name, new_name):
         """Sol klasör ağacında yeniden adlandırılan alt klasör düğümünün görünen adını günceller."""
@@ -259,26 +271,36 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
         except Exception as exc:
             messagebox.showerror("Yeniden Adlandırma Hatası", f"MTP öğesi yeniden adlandırılamadı:\n{exc}", parent=self)
 
+    def _confirm_delete_files_dialog(self, selected, is_local=True):
+        """Silinecek dosya(lar) için dikkat çekici onay penceresini alt modül üzerinden açar."""
+        local_dir = self._get_current_local_dir() if is_local else None
+        return confirm_delete_files_dialog(
+            self,
+            selected,
+            is_local=is_local,
+            local_dir=local_dir,
+            resolve_path_fn=self._resolve_local_item_path,
+        )
+
+    def on_file_list_delete_key(self, _event=None):
+        """Sağ tabloda Delete tuşuna basıldığında seçili dosya(lar) için onaylı silme akışını başlatır."""
+        self.delete_selected_files()
+        return "break"
+
     def delete_selected_files(self):
-        """Sağ tabloda seçili dosyaları kullanıcı onayı aldıktan sonra siler."""
+        """Sağ tabloda seçili dosyaları dikkat çekici kullanıcı onayı aldıktan sonra siler."""
         selected = self.get_selected_right_panel_items()
         if not selected or any(it.get("is_folder") for it in selected):
             return
 
-        if len(selected) == 1:
-            prompt_msg = f"'{selected[0]['name']}' dosyasını silmek istediğinize emin misiniz?\n\nBu işlem geri alınamaz."
-        else:
-            preview = "\n".join(f"• {it['name']}" for it in selected[:5])
-            if len(selected) > 5:
-                preview += f"\n... ve {len(selected) - 5} dosya daha"
-            prompt_msg = f"Seçilen {len(selected)} dosyayı silmek istediğinize emin misiniz?\n\n{preview}\n\nBu işlem geri alınamaz."
-
-        if not messagebox.askyesno("Silme Onayı", prompt_msg, icon="warning", parent=self):
-            return
-
         local_dir = self._get_current_local_dir()
         has_feed_items = any(bool(it.get("full_path")) for it in selected)
-        if local_dir or has_feed_items:
+        is_local = bool(local_dir or has_feed_items)
+
+        if not self._confirm_delete_files_dialog(selected, is_local=is_local):
+            return
+
+        if is_local:
             deleted_count = 0
             deleted_paths = []
             errors = []

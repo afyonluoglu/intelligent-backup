@@ -501,16 +501,16 @@ class TestRuleNameAndBatchRuleSelection(unittest.TestCase):
                 )
 
                 # 1. Manuel modda (active_prof=None) "Kural Bazında Analiz Yap..." menüde olmamalı
-                with patch("ib_ui.explorer.ib_batch_actions_mixin.Menu", _FakeMenu):
+                with patch("ib_ui.explorer.ib_menu_builder.Menu", _FakeMenu):
                     MobileExplorerBatchMixin.show_analyze_btn_context_menu(host)
-                self.assertEqual(captured_menus[-1], ["📦 Toplu Analiz..."])
+                self.assertEqual(captured_menus[-1], ["Toplu Analiz..."])
 
-                # 2. Aktif profil seçiliyken "🎯 Kural Bazında Analiz Yap..." menüde olmalı
+                # 2. Aktif profil seçiliyken "Kural Bazında Analiz Yap..." menüde olmalı
                 host.get_active_profile_object = lambda: prof1
-                with patch("ib_ui.explorer.ib_batch_actions_mixin.Menu", _FakeMenu):
+                with patch("ib_ui.explorer.ib_menu_builder.Menu", _FakeMenu):
                     MobileExplorerBatchMixin.show_analyze_btn_context_menu(host)
-                self.assertIn("🎯 Kural Bazında Analiz Yap...", captured_menus[-1])
-                self.assertIn("📦 Toplu Analiz...", captured_menus[-1])
+                self.assertIn("Kural Bazında Analiz Yap...", captured_menus[-1])
+                self.assertIn("Toplu Analiz...", captured_menus[-1])
 
                 # 3. Single-profile dialog: tüm hazır kurallar işaretli başlamalı, wait_chk olmamalı, toplu tercihler korunmalı
                 started = {}

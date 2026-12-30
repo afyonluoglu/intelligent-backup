@@ -16,110 +16,96 @@ class JsonToolbarMixin:
     if TYPE_CHECKING:
         def __getattr__(self, name: str) -> Any: ...
 
-    def _build_json_menubar(self):
-        """Aktif moda göre (salt-okunurda düzenleme öğeleri gizli) JSON Editör üst menü çubuğunu oluşturur."""
-        menu_cfg: dict[str, Any] = {
-            "tearoff": 0,
-            "background": "#232730",
-            "foreground": "#e6edf3",
-            "activebackground": "#1f538d",
-            "activeforeground": "#ffffff",
-            "font": ("Segoe UI", 12),
-        }
-        is_ro = bool(getattr(self, "read_only", False))
-        self.menubar = Menu(cast(Any, self), tearoff=0)
+    def _get_menu_manager(self):
+        """JSON editörü penceresi için bağlı MenuManager örneğini döndürür."""
+        from ib_core.ib_menu_manager import get_menu_manager
 
-        # 1. Dosya
-        self.file_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.file_menu.add_command(label="📄 Yeni JSON", accelerator="Ctrl+N", command=self.new_json_document)
-            self.file_menu.add_command(label="📂 Dosya Aç...", accelerator="Ctrl+O", command=self.open_json_file_dialog)
-            self.file_menu.add_separator()
-            self.file_menu.add_command(label="💾 Kaydet", accelerator="Ctrl+S", command=self.save_file)
-            self.file_menu.add_command(label="📄 Farklı Kaydet...", accelerator="Ctrl+Shift+S", command=self.save_file_as)
-        self.file_menu.add_command(label="🔄 Diskten Yeniden Yükle", accelerator="Ctrl+R", command=self.reload_from_disk)
-        self.file_menu.add_separator()
-        mode_lbl = (
-            "🔒 Farklı Kaydet & Düzenle"
-            if getattr(self, "is_protected_context", False)
-            else ("✏️ Düzenleme Moduna Geç" if is_ro else "🔒 Salt-Okunur Moda Geç")
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            return mgr
+        parent = getattr(self, "parent_app", None)
+        mgr = getattr(parent, "menu_manager", None) or getattr(
+            getattr(parent, "app_ref", None), "menu_manager", None
         )
-        self.file_menu.add_command(label=mode_lbl, accelerator="Ctrl+E", command=self.on_mode_button_click)
-        self.file_menu.add_command(label="📂 Dosya Klasörünü Aç", command=self.open_containing_folder)
-        self.file_menu.add_separator()
-        self.file_menu.add_command(label="❌ Kapat", accelerator="Ctrl+W", command=self._on_close)
-        self.menubar.add_cascade(label="Dosya", menu=self.file_menu)
+        if mgr is None:
+            mgr = get_menu_manager(db=getattr(self, "db", None))
+        self.menu_manager = mgr
+        return mgr
 
-        # 2. Düzen
-        self.edit_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.edit_menu.add_command(label="↩️ Geri Al", accelerator="Ctrl+Z", command=self.undo_edit)
-            self.edit_menu.add_command(label="↪️ Yinele", accelerator="Ctrl+Y", command=self.redo_edit)
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="✂️ Kes", accelerator="Ctrl+X", command=self.cut_selected_text)
-        self.edit_menu.add_command(label="📋 Kopyala", accelerator="Ctrl+C", command=self.copy_selected_text)
-        if not is_ro:
-            self.edit_menu.add_command(label="📥 Yapıştır", accelerator="Ctrl+V", command=self.paste_from_clipboard)
-        self.edit_menu.add_command(label="☑️ Tümünü Seç", accelerator="Ctrl+A", command=self.select_all_text)
-        self.edit_menu.add_command(label="📑 Tüm JSON'ı Kopyala", command=self.copy_all_json)
-        self.edit_menu.add_separator()
-        self.edit_menu.add_command(label="🔎 Bul", accelerator="Ctrl+F", command=self._focus_search)
-        if not is_ro:
-            self.edit_menu.add_command(label="🔁 Bul ve Değiştir", accelerator="Ctrl+H", command=self.toggle_replace_bar)
-        self.edit_menu.add_command(label="📍 Satıra Git...", accelerator="Ctrl+G", command=self.goto_line_dialog)
-        self.menubar.add_cascade(label="Düzen", menu=self.edit_menu)
+    def _is_json_toolbar_item_visible(self, item_id: str) -> bool:
+        """Kapı 1 (salt-okunur güvenliği) AND Kapı 2 (kullanım modu) ile JSON toolbar görünürlüğünü belirler."""
+        is_ro = bool(getattr(self, "read_only", False))
+        edit_only_ids = {
+            "json.file.new", "json.file.open", "json.file.save", "json.backup.live_diff",
+        }
+        if is_ro and item_id in edit_only_ids:
+            return False
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None and not mgr.is_enabled(item_id):
+            return False
+        return True
 
-        # 3. Biçim & Doğrula
-        self.format_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.format_menu.add_command(label="✨ Güzel Biçimlendir (Pretty Print)", accelerator="Ctrl+Shift+F", command=lambda: self.format_pretty_json())
-            self.format_menu.add_command(label="🗜️ Sıkıştır (Minify)", accelerator="Ctrl+Shift+M", command=self.minify_current_json)
-            self.format_menu.add_command(label="🔤 Anahtarları Sırala (A→Z)", command=lambda: self.format_pretty_json(sort_keys=True))
-            self.format_menu.add_command(label="🩹 Hızlı JSON Onarım", command=self.repair_current_json)
+    def _bind_json_toolbar_widgets(self):
+        """JSON Editörü üst komut çubuğu düğmelerini ToolbarBinder ile ilişkilendirir."""
+        mgr = self._get_menu_manager()
+        file_grp = getattr(self, "_file_toolbar_group", None)
+        view_grp = getattr(self, "_view_toolbar_group", None)
+        bindings = (
+            ("json.file.toggle_mode", "mode_btn", None),
+            ("json.file.new", "tb_new_btn", file_grp),
+            ("json.file.open", "tb_open_btn", file_grp),
+            ("json.file.save", "save_btn", file_grp),
+            ("json.view.mode_tree", "tb_tree_btn", view_grp),
+            ("json.view.mode_code", "tb_code_btn", view_grp),
+            ("json.view.mode_split", "tb_split_btn", view_grp),
+            ("json.view.mode_table", "tb_table_btn", view_grp),
+            ("json.help.guide", "tb_help_btn", None),
+            ("json.backup.live_diff", "tb_diff_btn", None),
+            ("json.edit.find", "tb_find_btn", None),
+        )
+        for item_id, attr_name, grp in bindings:
+            widget = getattr(self, attr_name, None)
+            if widget is not None:
+                mgr.register_toolbar_widget(self, item_id, widget, group_widget=grp)
+
+    def _build_json_menubar(self):
+        """Aktif moda ve kullanım moduna göre MenuBuilder üzerinden JSON Editör üst menü çubuğunu oluşturur."""
+        from ib_core.ib_menu_catalog_editors import register_json_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        if not hasattr(self, "_indent_menu_var"):
             self._indent_menu_var = tk.IntVar(value=int(getattr(self, "json_indent", 2)))
-            self.indent_submenu = Menu(self.format_menu, **menu_cfg)
-            for sp in (2, 4):
-                self.indent_submenu.add_radiobutton(
-                    label=f"{sp} Boşluk", value=sp, variable=self._indent_menu_var,
-                    command=lambda s=sp: self.set_json_indent(s),
-                )
-            self.format_menu.add_cascade(label="📏 Girinti Genişliği", menu=self.indent_submenu)
-            self.format_menu.add_separator()
-        self.format_menu.add_command(label="✅ Sözdizimini Şimdi Denetle", accelerator="F7", command=lambda: self.run_json_validation(interactive=True))
-        self.format_menu.add_command(label="📋 Seçili JSONPath'i Kopyala", command=self.copy_selected_jsonpath)
-        self.format_menu.add_command(label="🧬 Seçili Alt Ağacı Kopyala", command=self.copy_selected_subtree_json)
-        self.menubar.add_cascade(label="Biçim & Doğrula", menu=self.format_menu)
+        else:
+            self._indent_menu_var.set(int(getattr(self, "json_indent", 2)))
 
-        # 4. Görünüm
-        self.view_menu = Menu(self.menubar, **menu_cfg)
-        self.view_menu.add_command(label="◫ Bölünmüş Mod (Ağaç + Kod)", command=lambda: self.set_view_mode("split"))
-        self.view_menu.add_command(label="🌳 Yalnızca Ağaç Görünümü", command=lambda: self.set_view_mode("tree"))
-        self.view_menu.add_command(label="📝 Yalnızca Ham Kod", command=lambda: self.set_view_mode("code"))
-        self.view_menu.add_command(label="📊 Tablo Görünümü", command=lambda: self.set_view_mode("table"))
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="⊞ Tüm Ağaç Düğümlerini Aç", command=self.expand_all_tree_nodes)
-        self.view_menu.add_command(label="⊟ Tüm Ağaç Düğümlerini Kapat", command=self.collapse_all_tree_nodes)
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="⏎ Satır Kaydırma (Word Wrap)", accelerator="Alt+Z", command=self.toggle_wrap)
-        self.view_menu.add_command(label="🔎 Yazı Tipini Büyüt", accelerator="Ctrl++", command=lambda: self.change_font_size(1))
-        self.view_menu.add_command(label="🔎 Yazı Tipini Küçült", accelerator="Ctrl+-", command=lambda: self.change_font_size(-1))
-        self.view_menu.add_command(label="🔁 Yazı Tipini Sıfırla (13)", accelerator="Ctrl+0", command=lambda: self.change_font_size(13 - self.font_size))
-        self.menubar.add_cascade(label="Görünüm", menu=self.view_menu)
+        mgr = self._get_menu_manager()
+        register_json_editor_catalog(mgr.catalog)
+        builder = MenuBuilder(manager=mgr, catalog=mgr.catalog)
+        menubar, groups = builder.build_menubar(
+            self, "json_editor", theme_dict=get_theme(), attach_to_window=True
+        )
+        self.menubar = menubar
+        self.file_menu = groups.get("Dosya")
+        self.edit_menu = groups.get("Düzen")
+        self.format_menu = groups.get("Biçim & Doğrula")
+        self.view_menu = groups.get("Görünüm")
+        self.backup_menu = groups.get("Yedekleme")
+        self.help_menu = groups.get("Yardım")
 
-        # 5. Yedekleme
-        self.backup_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.backup_menu.add_command(label="🔍 Canlı Disk Farkı", accelerator="Ctrl+Shift+D", command=self.toggle_json_live_diff)
-            self.backup_menu.add_command(label="🛡️ Kayıt Öncesi .bak Yedeği", command=self.toggle_json_pre_save_backup)
-        self.backup_menu.add_command(label="⏪ Yedek Sürümleriyle Karşılaştır", accelerator="Ctrl+Shift+V", command=self.open_json_version_compare)
-        self.menubar.add_cascade(label="Yedekleme", menu=self.backup_menu)
-
-        # 6. Yardım
-        self.help_menu = Menu(self.menubar, **menu_cfg)
-        self.help_menu.add_command(label="📖 JSON Editör Yardımı", accelerator="F1", command=self.open_json_help)
-        self.menubar.add_cascade(label="Yardım", menu=self.help_menu)
-
-        self.config(menu=self.menubar)
+    def refresh_dynamic_menus(self):
+        """Kullanım modu veya görünüm ayarı değiştiğinde açık JSON Editörü penceresini canlı yeniler."""
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        self._build_json_menubar()
+        if hasattr(self, "_refresh_toolbars_for_mode"):
+            self._refresh_toolbars_for_mode()
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            mgr.toolbar_binder.apply_to_window(self, self._is_json_toolbar_item_visible)
 
     def _build_top_command_bar(self):
         """1. satır üst komut çubuğunu (Mod, Dosya, 4 Görünüm Modu, Bul/Fark/Yardım) ve tooltiplerini oluşturur."""
@@ -241,67 +227,67 @@ class JsonToolbarMixin:
         btn_font = ctk.CTkFont(family="Segoe UI", size=12, weight="bold")
         mono_font = ctk.CTkFont(family="Consolas", size=12, weight="bold")
 
-        # (icon, width, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example)
+        # (icon, width, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example, item_id)
         groups = [
             # Grup 1: Geçmiş & Ağaç Gezintisi
             [
                 ("↩", 30, False, True, None, self.undo_edit,
-                 "Geri Al", "Ctrl+Z", "Son yapılan JSON metin değişikliğini geri alır.", "Adım adım Undo"),
+                 "Geri Al", "Ctrl+Z", "Son yapılan JSON metin değişikliğini geri alır.", "Adım adım Undo", "json.edit.undo"),
                 ("↪", 30, False, True, None, self.redo_edit,
-                 "Yinele", "Ctrl+Y", "Geri alınan değişikliği yeniden uygular.", "Adım adım Redo"),
+                 "Yinele", "Ctrl+Y", "Geri alınan değişikliği yeniden uygular.", "Adım adım Redo", "json.edit.redo"),
                 ("⊞", 30, False, False, None, self.expand_all_tree_nodes,
-                 "Tümünü Aç (Expand All)", "", "Ağaç görünümündeki tüm nesne ve dizileri açar.", "▾ {} root → tüm alt dallar"),
+                 "Tümünü Aç (Expand All)", "", "Ağaç görünümündeki tüm nesne ve dizileri açar.", "▾ {} root → tüm alt dallar", "json.view.expand_all"),
                 ("⊟", 30, False, False, None, self.collapse_all_tree_nodes,
-                 "Tümünü Kapat (Collapse All)", "", "Kök düğümü açık bırakıp tüm alt dalları kapatır.", "▸ {} dalları toplar"),
+                 "Tümünü Kapat (Collapse All)", "", "Kök düğümü açık bırakıp tüm alt dalları kapatır.", "▸ {} dalları toplar", "json.view.collapse_all"),
                 ("📍", 30, False, False, None, self.goto_line_dialog,
-                 "Satıra Git", "Ctrl+G", "Girilen satır numarasına doğrudan atlar.", "Satır No → 120"),
+                 "Satıra Git", "Ctrl+G", "Girilen satır numarasına doğrudan atlar.", "Satır No → 120", "json.edit.goto_line"),
             ],
             # Grup 2: Biçimlendirme & Onarım
             [
                 ("✨", 30, False, True, None, lambda: self.format_pretty_json(),
-                 "Güzel Biçimlendir (Pretty Print)", "Ctrl+Shift+F", "JSON içeriğini seçili girintiyle okunaklı biçimlendirir.", '{\n  "ad": "deger"\n}'),
+                 "Güzel Biçimlendir (Pretty Print)", "Ctrl+Shift+F", "JSON içeriğini seçili girintiyle okunaklı biçimlendirir.", '{\n  "ad": "deger"\n}', "json.format.pretty"),
                 ("🗜️", 30, False, True, None, self.minify_current_json,
-                 "Sıkıştır (Minify)", "Ctrl+Shift+M", "Gereksiz tüm boşluk ve satır sonlarını kaldırır.", '{"ad":"deger"}'),
+                 "Sıkıştır (Minify)", "Ctrl+Shift+M", "Gereksiz tüm boşluk ve satır sonlarını kaldırır.", '{"ad":"deger"}', "json.format.minify"),
                 ("🔤", 30, False, True, None, lambda: self.format_pretty_json(sort_keys=True),
-                 "Anahtarları Sırala (A→Z)", "", "Tüm iç içe nesne anahtarlarını alfabetik sıraya dizer.", '"a": 1, "b": 2'),
+                 "Anahtarları Sırala (A→Z)", "", "Tüm iç içe nesne anahtarlarını alfabetik sıraya dizer.", '"a": 1, "b": 2', "json.format.sort_keys"),
                 ("🩹", 30, False, True, None, self.repair_current_json,
-                 "Hızlı JSON Onarım", "", "Sondaki fazla virgülleri, // yorumlarını ve tek tırnakları temizler.", '{"a": 1,} → {"a": 1}'),
+                 "Hızlı JSON Onarım", "", "Sondaki fazla virgülleri, // yorumlarını ve tek tırnakları temizler.", '{"a": 1,} → {"a": 1}', "json.format.repair"),
             ],
             # Grup 3: Düğüm & Veri İşlemleri
             [
                 ("➕", 30, False, True, None, self.add_tree_node_action,
-                 "Düğüm / Anahtar Ekle", "", "Seçili nesneye yeni anahtar veya diziye yeni öğe ekler.", '"yeni_anahtar": "deger"'),
+                 "Düğüm / Anahtar Ekle", "", "Seçili nesneye yeni anahtar veya diziye yeni öğe ekler.", '"yeni_anahtar": "deger"', "json.ctx.tree.add_node"),
                 ("✏️", 30, False, True, None, self.edit_tree_node_action,
-                 "Seçili Değeri Düzenle", "", "Ağaçta seçili düğümün değerini veya anahtarını düzenler.", "Tip korumalı düzenleme"),
+                 "Seçili Değeri Düzenle", "", "Ağaçta seçili düğümün değerini veya anahtarını düzenler.", "Tip korumalı düzenleme", "json.ctx.tree.edit_node"),
                 ("🗑", 30, False, True, None, self.delete_tree_node_action,
-                 "Düğümü Sil", "", "Ağaçta seçili anahtarı veya dizi elemanını kaldırır.", "Seçili düğümü siler"),
+                 "Düğümü Sil", "", "Ağaçta seçili anahtarı veya dizi elemanını kaldırır.", "Seçili düğümü siler", "json.ctx.tree.delete_node"),
                 ("📋", 30, False, False, None, self.copy_selected_jsonpath,
-                 "JSONPath Kopyala", "", "Seçili düğümün standart JSONPath ifadesini panoya kopyalar.", "$.profiles[0].name"),
+                 "JSONPath Kopyala", "", "Seçili düğümün standart JSONPath ifadesini panoya kopyalar.", "$.profiles[0].name", "json.format.copy_jsonpath"),
                 ("🧬", 30, False, False, None, self.copy_selected_subtree_json,
-                 "Alt Ağacı JSON Kopyala", "", "Seçili düğümün (veya kökün) biçimli JSON karşılığını kopyalar.", "Seçili dal → Pano"),
+                 "Alt Ağacı JSON Kopyala", "", "Seçili düğümün (veya kökün) biçimli JSON karşılığını kopyalar.", "Seçili dal → Pano", "json.format.copy_subtree"),
             ],
             # Grup 4: Sorgu & Dışa Aktarma
             [
                 ("🎯", 30, False, False, "tb_filter_btn", self.open_jsonpath_filter_action,
-                 "JSONPath / Anahtar Filtresi", "", "JSONPath veya anahtar parçasına göre düğümleri arar ve listeler.", "*.target_dir"),
+                 "JSONPath / Anahtar Filtresi", "", "JSONPath veya anahtar parçasına göre düğümleri arar ve listeler.", "*.target_dir", ""),
                 ("⇄", 34, True, False, "tb_export_btn", self._show_export_menu,
-                 "Dışa Aktar / Dönüştür", "", "CSV dışa aktarma, sıkıştırılmış JSON kaydetme veya Python dict kopyalama.", "CSV | Minify | dict"),
+                 "Dışa Aktar / Dönüştür", "", "CSV dışa aktarma, sıkıştırılmış JSON kaydetme veya Python dict kopyalama.", "CSV | Minify | dict", "__export_ctx__"),
             ],
             # Grup 5: Görünüm
             [
                 ("⏎", 30, False, False, "tb_wrap_btn", self.toggle_wrap,
-                 "Satır Kaydırma (Word Wrap)", "Alt+Z", "Uzun JSON satırlarını pencere genişliğine göre sarar.", "Açık / Kapalı"),
+                 "Satır Kaydırma (Word Wrap)", "Alt+Z", "Uzun JSON satırlarını pencere genişliğine göre sarar.", "Açık / Kapalı", "json.view.wrap"),
                 ("A-", 32, False, False, None, lambda: self.change_font_size(-1),
-                 "Yazı Boyutunu Küçült", "Ctrl+-", "Kod alanı ve satır numaralarının yazı boyutunu küçültür.", "13pt → 12pt"),
+                 "Yazı Boyutunu Küçült", "Ctrl+-", "Kod alanı ve satır numaralarının yazı boyutunu küçültür.", "13pt → 12pt", "json.view.font_dec"),
                 ("A+", 32, False, False, None, lambda: self.change_font_size(1),
-                 "Yazı Boyutunu Büyüt", "Ctrl++", "Kod alanı ve satır numaralarının yazı boyutunu büyütür.", "13pt → 14pt"),
+                 "Yazı Boyutunu Büyüt", "Ctrl++", "Kod alanı ve satır numaralarının yazı boyutunu büyütür.", "13pt → 14pt", "json.view.font_inc"),
             ],
             # Grup 6: Yedekleme
             [
                 ("🛡️", 30, False, True, "tb_bak_btn", self.toggle_json_pre_save_backup,
-                 "Kayıt Öncesi .bak Yedeği", "", "Açıkken kaydetmeden önce otomatik '.bak' yedeği alır.", "dosya.json → dosya.json.bak"),
+                 "Kayıt Öncesi .bak Yedeği", "", "Açıkken kaydetmeden önce otomatik '.bak' yedeği alır.", "dosya.json → dosya.json.bak", "json.backup.pre_save"),
                 ("⏪", 30, False, False, "tb_versions_btn", self.open_json_version_compare,
-                 "Yedek Sürümleriyle Karşılaştır", "Ctrl+Shift+V", "Dosyanın yedek sürümüyle yan yana farkını açar.", "Sürüm farkı"),
+                 "Yedek Sürümleriyle Karşılaştır", "Ctrl+Shift+V", "Dosyanın yedek sürümüyle yan yana farkını açar.", "Sürüm farkı", "json.backup.versions"),
             ],
         ]
 
@@ -310,7 +296,7 @@ class JsonToolbarMixin:
                 sep = tk.Frame(self.coding_toolbar, width=1, height=18, bg="#3b4454")
                 sep.pack(side="left", padx=(4, 4), pady=4)
                 self._coding_bar_separators.append((sep, g_idx))
-            for lbl, w, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example in grp:
+            for lbl, w, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example, item_id in grp:
                 btn = ctk.CTkButton(
                     self.coding_toolbar, text=lbl, width=w, height=26,
                     fg_color="#2a313d", hover_color="#3b4659", corner_radius=5,
@@ -319,7 +305,7 @@ class JsonToolbarMixin:
                 btn.pack(side="left", padx=2, pady=4)
                 if attr_name:
                     setattr(self, attr_name, btn)
-                self._coding_bar_items.append((btn, edit_only, g_idx))
+                self._coding_bar_items.append((btn, edit_only, g_idx, item_id))
                 self._coding_bar_tooltips.append(
                     attach_tooltip(btn, title=title, description=desc, example=example, shortcut=shortcut)
                 )
@@ -327,26 +313,38 @@ class JsonToolbarMixin:
     def _refresh_toolbars_for_mode(self):
         """Salt-okunur / düzenleme moduna göre üst komut barı, 2. satır ikonları ve Bul şeridini filtreler."""
         is_ro = bool(getattr(self, "read_only", False))
+        mgr = getattr(self, "menu_manager", None)
         if hasattr(self, "_file_toolbar_group"):
             if is_ro:
                 self._file_toolbar_group.pack_forget()
             elif not self._file_toolbar_group.winfo_ismapped():
                 self._file_toolbar_group.pack(side="left", pady=5, after=self.mode_btn)
         if hasattr(self, "tb_diff_btn"):
-            if is_ro:
+            show_diff = not is_ro and (mgr is None or mgr.is_enabled("json.backup.live_diff"))
+            if not show_diff:
                 self.tb_diff_btn.pack_forget()
             elif not self.tb_diff_btn.winfo_ismapped():
                 self.tb_diff_btn.pack(side="right", padx=2, pady=5, after=self.tb_help_btn)
 
+        mgr = getattr(self, "menu_manager", None)
         if hasattr(self, "coding_toolbar") and hasattr(self, "_coding_bar_items"):
             for child in list(self.coding_toolbar.winfo_children()):
                 child.pack_forget()
             sep_map = {g_idx: sep for sep, g_idx in getattr(self, "_coding_bar_separators", [])}
             shown_any = False
             last_group = None
-            for btn, edit_only, g_idx in self._coding_bar_items:
+            for entry in self._coding_bar_items:
+                btn, edit_only, g_idx = entry[0], entry[1], entry[2]
+                item_id = entry[3] if len(entry) > 3 else ""
                 if is_ro and edit_only:
                     continue
+                if mgr is not None and item_id:
+                    if item_id == "__export_ctx__":
+                        exp_ids = ("json.ctx.export.python_dict", "json.ctx.export.minified_file", "json.ctx.export.csv_file")
+                        if not any(mgr.is_enabled(eid) for eid in exp_ids):
+                            continue
+                    elif not mgr.is_enabled(item_id):
+                        continue
                 if shown_any and g_idx != last_group and g_idx in sep_map:
                     sep_map[g_idx].pack(side="left", padx=(4, 4), pady=4)
                 btn.pack(side="left", padx=2, pady=4)
@@ -358,6 +356,8 @@ class JsonToolbarMixin:
                 self._replace_expand_btn.pack_forget()
             elif not self._replace_expand_btn.winfo_ismapped():
                 self._replace_expand_btn.pack(side="left", padx=(6, 2), pady=4, before=self._find_icon_lbl)
+        if mgr is not None and hasattr(self, "_is_json_toolbar_item_visible"):
+            mgr.toolbar_binder.apply_to_window(self, self._is_json_toolbar_item_visible)
         self._sync_toolbar_toggle_states()
 
     def _sync_toolbar_toggle_states(self):
@@ -397,16 +397,25 @@ class JsonToolbarMixin:
                     pass
 
     def _show_export_menu(self):
-        """⇄ düğmesinin altında dışa aktarma ve dönüştürme açılır menüsünü gösterir."""
+        """⇄ düğmesinin altında dışa aktarma ve dönüştürme açılır menüsünü MenuBuilder ile gösterir."""
         if not hasattr(self, "tb_export_btn"):
             return
-        menu = Menu(
-            cast(Any, self), tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 11),
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_editors import register_json_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager()
+        register_json_editor_catalog(mgr.catalog)
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self,
+            "json_editor",
+            "export_ctx",
+            ctx=MenuContext(read_only=bool(getattr(self, "read_only", False))),
+            theme_dict=get_theme(),
         )
-        menu.add_command(label="🐍 Python dict Olarak Panoya Kopyala", command=self.copy_as_python_dict)
-        menu.add_command(label="🗜️ Sıkıştırılmış JSON Olarak Kaydet...", command=self.export_minified_json_file)
-        menu.add_command(label="📊 CSV Olarak Dışa Aktar...", command=self.export_table_to_csv_file)
+        if menu is None:
+            return
         try:
             bx = self.tb_export_btn.winfo_rootx()
             by = self.tb_export_btn.winfo_rooty() + self.tb_export_btn.winfo_height() + 2

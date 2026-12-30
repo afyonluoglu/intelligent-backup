@@ -46,6 +46,46 @@ def highlight_text_search_matches(text_widget, query, match_tag="search_match", 
     return matches
 
 
+def focus_child_dialog(window, focus_widget=None) -> None:
+    """Açılan alt pencereyi öne getirip klavye odağını CTkToplevel kurulumu sonrasında da güvenilir biçimde verir."""
+    if window is None:
+        return
+    after_ids = []
+
+    def _cancel_focus_jobs(event=None) -> None:
+        if event is not None and event.widget is not window:
+            return
+        for jid in list(after_ids):
+            try:
+                window.after_cancel(jid)
+            except tk.TclError:
+                pass
+        after_ids.clear()
+
+    def _apply_focus() -> None:
+        try:
+            if not window.winfo_exists() or window.state() == "withdrawn":
+                return
+            window.lift()
+            window.focus_force()
+            if focus_widget is not None and focus_widget.winfo_exists():
+                focus_widget.focus_set()
+        except tk.TclError:
+            pass
+
+    try:
+        window.bind("<Destroy>", _cancel_focus_jobs, add="+")
+    except tk.TclError:
+        pass
+    _apply_focus()
+    for delay_ms in (40, 220):
+        try:
+            if window.winfo_exists():
+                after_ids.append(window.after(delay_ms, _apply_focus))
+        except tk.TclError:
+            pass
+
+
 def step_search_match_index(current_idx, total_count, step=1):
     """Arama eşleşme listesinde ileri (+1) veya geri (-1) döngüsel indeks hesaplar."""
     if total_count <= 0:
@@ -254,6 +294,7 @@ class ViewerBaseMixin:
         if not sel and hasattr(self, "_get_table_cell_selection_text"):
             sel = str(self._get_table_cell_selection_text() or "")
         if sel:
+            sel = sel.replace("\u200a", "").replace("\u2009", "")
             self.clipboard_clear()
             self.clipboard_append(sel)
 
@@ -272,6 +313,7 @@ class ViewerBaseMixin:
         if not sel and hasattr(self, "_get_table_cell_selection_text"):
             sel = str(self._get_table_cell_selection_text() or "").strip()
         if sel:
+            sel = sel.replace("\u200a", "").replace("\u2009", "")
             self.search_var.set(sel)
             self.perform_search()
 
@@ -324,19 +366,45 @@ class ViewerBaseMixin:
             messagebox.showinfo("Kopyalandı", done_msg, parent=self)
 
     def _show_standard_context_menu(self, event, copy_all_label, copy_all_cmd, extra_commands=()):
-        """Salt-okunur görüntüleyiciler için standart sağ tık bağlam menüsünü oluşturup gösterir."""
-        menu = tk.Menu(
-            self, tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 13),
-        )
-        menu.add_command(label="Seçili Metni Kopyala", command=self.copy_selected_text)
-        menu.add_command(label=copy_all_label, command=copy_all_cmd)
-        menu.add_command(label="Seçili Metni Belgede Ara", command=self.search_selected_text)
+        """Salt-okunur görüntüleyiciler için ortak stilli, ikonsuz ve kullanım modu süzgeçli sağ tık menüsü gösterir."""
+        from ib_core.ib_menu_catalog import strip_menu_icon
+        from ib_core.ib_menu_catalog_subscreens import register_subscreens_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = getattr(self, "menu_manager", None) or get_menu_manager(db=getattr(self, "db", None))
+        register_subscreens_catalog(mgr.catalog)
+        style = mgr.get_menu_style(theme_dict=get_theme())
+        entries = []
+        if mgr.is_enabled("viewer.ctx.std.copy_sel"):
+            entries.append(("command", ("Seçili Metni Kopyala", self.copy_selected_text)))
+        if mgr.is_enabled("viewer.ctx.std.copy_all"):
+            entries.append(("command", (strip_menu_icon(copy_all_label), copy_all_cmd)))
+        if mgr.is_enabled("viewer.ctx.std.search_sel"):
+            entries.append(("command", ("Seçili Metni Belgede Ara", self.search_selected_text)))
         if extra_commands:
-            menu.add_separator()
+            entries.append(("separator", None))
             for lbl, cmd in extra_commands:
+                entries.append(("command", (strip_menu_icon(lbl), cmd)))
+        if mgr.is_enabled("viewer.ctx.std.open_folder"):
+            entries.append(("separator", None))
+            entries.append(("command", ("Bulunduğu Klasörü Aç", self.open_containing_folder)))
+
+        pruned = []
+        for kind, payload in entries:
+            if kind == "separator" and (not pruned or pruned[-1][0] == "separator"):
+                continue
+            pruned.append((kind, payload))
+        while pruned and pruned[-1][0] == "separator":
+            pruned.pop()
+        if not pruned:
+            return
+        menu = tk.Menu(self, **style)
+        for kind, payload in pruned:
+            if kind == "separator":
+                menu.add_separator()
+            else:
+                lbl, cmd = payload
                 menu.add_command(label=lbl, command=cmd)
-        menu.add_separator()
-        menu.add_command(label="Bulunduğu Klasörü Aç", command=self.open_containing_folder)
         self.context_menu = menu
         self._popup_context_menu(event)

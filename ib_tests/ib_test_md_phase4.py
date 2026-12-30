@@ -192,7 +192,7 @@ class TestMarkdownEditorPhase4(unittest.TestCase):
                      patch("ib_ui.restore.ib_restore_actions.Menu.tk_popup"), \
                      patch("ib_ui.restore.ib_restore_actions.Menu.grab_release"):
                     rst.show_sessions_context_menu(types.SimpleNamespace(y=5, x_root=10, y_root=10))
-                self.assertEqual(rst.sessions_context_menu.entrycget(0, "label"), "📝 Yedek için Açıklama Hazırla")
+                self.assertEqual(rst.sessions_context_menu.entrycget(0, "label"), "Yedek için Açıklama Hazırla")
 
                 md_dlg = rst.open_selected_session_notes_dialog(rid)
                 md_dlg.update()
@@ -269,6 +269,10 @@ class TestMarkdownEditorPhase4(unittest.TestCase):
                 md_item = {"name": "notlar.md", "is_folder": False}
                 preview_var = BooleanVar(root, value=False)
                 fake_main = types.SimpleNamespace(
+                    tk=root.tk,
+                    _w=root._w,
+                    _last_child_ids=root._last_child_ids if root._last_child_ids is not None else {},
+                    children=root.children,
                     file_list=fake_list,
                     current_items_data={"row1": md_item},
                     context_menu=ctx_menu,
@@ -282,25 +286,38 @@ class TestMarkdownEditorPhase4(unittest.TestCase):
                     _populate_file_ops_menu=lambda _items: ops_menu.add_command(label="Yeniden Adlandır"),
                     show_file_properties=lambda: None,
                 )
-                with patch.object(ctx_menu, "tk_popup"), patch.object(ctx_menu, "grab_release"):
-                    MobileFileExplorer.show_context_menu(fake_main, types.SimpleNamespace(x=5, y=5, x_root=10, y_root=10))
-                labels_closed = [
-                    ctx_menu.entrycget(i, "label")
-                    for i in range(ctx_menu.index("end") + 1)
-                    if ctx_menu.type(i) == "command"
-                ]
-                self.assertIn("MD Düzenle", labels_closed)
-                self.assertIn("MD Göster", labels_closed)
+                with patch("tkinter.Menu.tk_popup"), patch("tkinter.Menu.grab_release"):
+                    built_closed = None
+                    orig_popup = MobileFileExplorer.show_context_menu
+                    captured_menus = []
+                    from ib_ui.explorer.ib_menu_builder import MenuBuilder
+                    orig_build = MenuBuilder.build_context_menu
 
-                # Önizleme paneli açıkken yalnızca 'MD Düzenle' görünür, 'MD Göster' gizlenir
-                preview_var.set(True)
-                with patch.object(ctx_menu, "tk_popup"), patch.object(ctx_menu, "grab_release"):
-                    MobileFileExplorer.show_context_menu(fake_main, types.SimpleNamespace(x=5, y=5, x_root=10, y_root=10))
-                labels_open = [
-                    ctx_menu.entrycget(i, "label")
-                    for i in range(ctx_menu.index("end") + 1)
-                    if ctx_menu.type(i) == "command"
-                ]
+                    def _capture_build(self_b, *args, **kwargs):
+                        m = orig_build(self_b, *args, **kwargs)
+                        captured_menus.append(m)
+                        return m
+
+                    with patch.object(MenuBuilder, "build_context_menu", _capture_build):
+                        orig_popup(fake_main, types.SimpleNamespace(x=5, y=5, x_root=10, y_root=10))
+                        built_closed = captured_menus[-1]
+                        labels_closed = [
+                            built_closed.entrycget(i, "label")
+                            for i in range(built_closed.index("end") + 1)
+                            if built_closed.type(i) == "command"
+                        ]
+                        self.assertIn("MD Düzenle", labels_closed)
+                        self.assertIn("MD Göster", labels_closed)
+
+                        # Önizleme paneli açıkken yalnızca 'MD Düzenle' görünür, 'MD Göster' gizlenir
+                        preview_var.set(True)
+                        orig_popup(fake_main, types.SimpleNamespace(x=5, y=5, x_root=10, y_root=10))
+                        built_open = captured_menus[-1]
+                        labels_open = [
+                            built_open.entrycget(i, "label")
+                            for i in range(built_open.index("end") + 1)
+                            if built_open.type(i) == "command"
+                        ]
                 self.assertIn("MD Düzenle", labels_open)
                 self.assertNotIn("MD Göster", labels_open)
             finally:
@@ -603,6 +620,74 @@ class TestMarkdownEditorPhase4(unittest.TestCase):
             self.assertIn("⚖️", html_frag)
             self.assertNotIn('<img src="file:///', html_frag)
             tb.destroy()
+        finally:
+            destroy_tk_root(root)
+
+    def test_table_font_size_matches_body_font_size_and_scales_with_zoom(self):
+        """Markdown ve HTML tablo hücre font boyutlarının gövde font boyutuyla eşleştiğini ve zoom ile ölçeklendiğini doğrular."""
+        import tkinter as tk
+        import tkinter.font as tkfont
+        from ib_ui.viewers.ib_markdown_renderer import render_markdown_to_text
+        from ib_ui.viewers.ib_rich_clipboard import build_markdown_preview_rich_html
+
+        def _font_pt(root_w, font_spec):
+            return abs(int(tkfont.Font(root=root_w, font=font_spec).cget("size")))
+
+        def _collect_text_labels(widget):
+            found = []
+            for ch in widget.winfo_children():
+                if isinstance(ch, tk.Label) and str(ch.cget("text") or "").strip():
+                    found.append(ch)
+                else:
+                    found.extend(_collect_text_labels(ch))
+            return found
+
+        md_doc = (
+            "Gövde paragraf metni.\n\n"
+            "| Özellik | Durum |\n"
+            "| :--- | :--- |\n"
+            "| Hız | Hızlı |\n"
+            "| Çoklu | ✅ Tamam ⚠️ Uyarı |\n\n"
+            "<table><tr><td>HTML A</td><td>HTML B</td></tr></table>\n"
+        )
+        root = ctk.CTk()
+        root.withdraw()
+        try:
+            tb = tk.Text(root)
+            for sz in (15, 18):
+                tb.delete("1.0", "end")
+                render_markdown_to_text(tb, md_doc, base_size=sz, img_max_w=420)
+                self.assertEqual(_font_pt(root, tb.tag_cget("md_body", "font")), sz)
+                self.assertEqual(_font_pt(root, tb.tag_cget("md_table_hdr", "font")), sz)
+                self.assertEqual(_font_pt(root, tb.tag_cget("md_table_row", "font")), sz)
+                tbl_widgets = [tb.nametowidget(wn) for wn in tb.window_names()]
+                self.assertEqual(len(tbl_widgets), 1)
+                labels = _collect_text_labels(tbl_widgets[0])
+                self.assertGreaterEqual(len(labels), 6)
+                for lbl in labels:
+                    self.assertEqual(_font_pt(root, lbl.cget("font")), sz)
+                if sz == 15:
+                    html_frag, _, _ = build_markdown_preview_rich_html(tb, base_size=sz, use_selection=False)
+                    self.assertIn("font-size:15pt", html_frag)
+            tb.destroy()
+
+            dlg = MarkdownViewerDialog(root, content=md_doc, document_title="tbl.md", read_only=True)
+            dlg.update()
+            init_sz = dlg.base_size
+            init_tbls = [dlg.doc_text.nametowidget(wn) for wn in dlg.doc_text.window_names()]
+            self.assertEqual(len(init_tbls), 1)
+            for lbl in _collect_text_labels(init_tbls[0]):
+                self.assertEqual(_font_pt(root, lbl.cget("font")), init_sz)
+            dlg.change_font_size(3)
+            dlg.update()
+            new_sz = dlg.base_size
+            self.assertEqual(new_sz, min(22, init_sz + 3))
+            self.assertEqual(_font_pt(root, dlg.doc_text.tag_cget("md_body", "font")), new_sz)
+            new_tbls = [dlg.doc_text.nametowidget(wn) for wn in dlg.doc_text.window_names()]
+            self.assertEqual(len(new_tbls), 1)
+            for lbl in _collect_text_labels(new_tbls[0]):
+                self.assertEqual(_font_pt(root, lbl.cget("font")), new_sz)
+            dlg.destroy()
         finally:
             destroy_tk_root(root)
 

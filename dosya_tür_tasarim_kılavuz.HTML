@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intelligent Backup — Dosya Türleri Renk Tasarım ve Dağıtım Kılavuzu</title>
+    <style>
+        :root[data-theme="dark"] {
+            --bg-main: #0f141c;
+            --bg-sidebar: #151c28;
+            --bg-card: #1a2332;
+            --bg-card-alt: #141c28;
+            --bg-code: #0d121a;
+            --bg-badge: #243247;
+            --text-primary: #ecf2f8;
+            --text-secondary: #a8b9cd;
+            --text-muted: #788ca3;
+            --border-color: #2a3950;
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --accent-green: #22c55e;
+            --accent-green-soft: rgba(34, 197, 94, 0.14);
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-purple: #a855f7;
+            --accent-purple-soft: rgba(168, 85, 247, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --accent-teal: #14b8a6;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        :root[data-theme="light"] {
+            --bg-main: #f4f7fb;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-alt: #f8fafc;
+            --bg-code: #eef2f7;
+            --bg-badge: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --accent-blue: #2563eb;
+            --accent-blue-soft: rgba(37, 99, 235, 0.09);
+            --accent-green: #16a34a;
+            --accent-green-soft: rgba(22, 163, 74, 0.09);
+            --accent-amber: #d97706;
+            --accent-amber-soft: rgba(217, 119, 6, 0.09);
+            --accent-purple: #7e22ce;
+            --accent-purple-soft: rgba(126, 34, 206, 0.09);
+            --accent-red: #dc2626;
+            --accent-red-soft: rgba(220, 38, 38, 0.09);
+            --accent-teal: #0d9488;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.7;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #reading-progress {
+            position: fixed; top: 0; left: 0; height: 4px; width: 0%; z-index: 9999;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal), var(--accent-green));
+            transition: width 0.08s linear;
+        }
+
+        .sidebar {
+            width: 300px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-color);
+            position: fixed; top: 0; left: 0; bottom: 0; overflow-y: auto;
+            padding: 22px 16px 28px; display: flex; flex-direction: column; z-index: 1000;
+        }
+
+        .brand-box {
+            display: flex; align-items: center; gap: 12px; padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color); margin-bottom: 14px;
+        }
+        .brand-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #14b8a6);
+            display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+        }
+        .brand-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+        .theme-btn {
+            width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border-color);
+            background: var(--bg-card); color: var(--text-primary); cursor: pointer; font-weight: 600;
+            margin-bottom: 16px; transition: background 0.15s;
+        }
+        .theme-btn:hover { background: var(--bg-badge); }
+
+        .nav-group-label {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+            color: var(--text-muted); margin: 12px 6px 6px; font-weight: 700;
+        }
+        .nav-link {
+            display: block; padding: 8px 10px; border-radius: 7px; color: var(--text-secondary);
+            text-decoration: none; font-size: 13.5px; margin-bottom: 2px; transition: all 0.15s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--accent-blue-soft); color: var(--accent-blue); font-weight: 600;
+        }
+
+        main { margin-left: 300px; flex: 1; padding: 34px 44px 70px; max-width: 1060px; }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(20, 184, 166, 0.12));
+            border: 1px solid var(--border-color); border-radius: 16px; padding: 28px 32px;
+            margin-bottom: 28px; box-shadow: var(--shadow);
+        }
+        .hero h1 { font-size: 28px; margin-bottom: 10px; }
+        .hero p { color: var(--text-secondary); font-size: 15px; }
+        .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .badge {
+            display: inline-block; padding: 4px 10px; border-radius: 999px;
+            background: var(--bg-badge); color: var(--text-primary); font-size: 12px; font-weight: 600;
+        }
+
+        section.card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 24px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+        }
+        section.card h2 {
+            font-size: 20px; margin-bottom: 12px; padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        section.card h3 { font-size: 15.5px; margin: 16px 0 8px; color: var(--accent-teal); }
+        section.card p, section.card li { color: var(--text-secondary); font-size: 14.5px; }
+        section.card ul, section.card ol { margin: 8px 0 10px 22px; }
+        section.card li { margin-bottom: 6px; }
+
+        code {
+            font-family: Consolas, "Cascadia Code", monospace;
+            background: var(--bg-code); padding: 2px 6px; border-radius: 5px;
+            font-size: 13px; color: var(--text-primary); border: 1px solid var(--border-color);
+        }
+
+        .code-wrap { position: relative; margin: 12px 0; }
+        .code-wrap pre {
+            background: var(--bg-code); border: 1px solid var(--border-color); border-radius: 10px;
+            padding: 16px; overflow-x: auto; font-family: Consolas, "Cascadia Code", monospace;
+            font-size: 13px; line-height: 1.55; color: var(--text-primary);
+        }
+        .copy-btn {
+            position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 6px;
+            border: 1px solid var(--border-color); background: var(--bg-badge); color: var(--text-primary);
+            cursor: pointer; font-size: 12px;
+        }
+        .copy-btn:hover { background: var(--accent-blue-soft); color: var(--accent-blue); }
+
+        .callout {
+            border-radius: 10px; padding: 14px 16px; margin: 14px 0; font-size: 14px;
+            border-left: 4px solid var(--accent-blue); background: var(--accent-blue-soft);
+        }
+        .callout.green { border-color: var(--accent-green); background: var(--accent-green-soft); }
+        .callout.amber { border-color: var(--accent-amber); background: var(--accent-amber-soft); }
+        .callout.purple { border-color: var(--accent-purple); background: var(--accent-purple-soft); }
+        .callout.red { border-color: var(--accent-red); background: var(--accent-red-soft); }
+
+        .table-wrap { overflow-x: auto; margin: 12px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td {
+            text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+        th { background: var(--bg-card-alt); color: var(--text-primary); font-weight: 700; }
+        td { color: var(--text-secondary); }
+
+        .step-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 26px; border-radius: 50%; background: var(--accent-blue);
+            color: #fff; font-weight: 700; font-size: 13px; margin-right: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
+            body { flex-direction: column; }
+            main { margin-left: 0; padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="reading-progress"></div>
+
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-icon">🎨</div>
+            <div>
+                <div class="brand-title">Intelligent Backup</div>
+                <div class="brand-sub">Dosya Türleri Renk Kılavuzu</div>
+            </div>
+        </div>
+        <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">☀️ Açık Temaya Geç</button>
+
+        <div class="nav-group-label">İçindekiler</div>
+        <a class="nav-link" href="#genel">1. Genel Bakış</a>
+        <a class="nav-link" href="#klasor-ve-ad">2. Klasör ve Dosya Adı</a>
+        <a class="nav-link" href="#adim-adim">3. Adım Adım Hazırlama</a>
+        <a class="nav-link" href="#imza-yapisi">4. İmzalı JSON Yapısı</a>
+        <a class="nav-link" href="#oncelik">5. Yükleme Önceliği</a>
+        <a class="nav-link" href="#sorun-giderme">6. Sık Karşılaşılan Durumlar</a>
+    </aside>
+
+    <main>
+        <div class="hero">
+            <h1>Dosya Türleri Renk Tasarım ve Dağıtım Kılavuzu</h1>
+            <p>
+                Bu kılavuz, <strong>Ayarlar → Dosya Türleri</strong> sekmesinde oluşturduğunuz renk kurallarını
+                kimlik imzalı (<code>IB-FILE-TYPE-COLORS-V1</code>) JSON dosyası olarak dışa aktarma,
+                doğrulama ve <code>ib_presets/</code> klasörü aracılığıyla programın ilk açılışında otomatik
+                olarak yükletme adımlarını anlatır.
+            </p>
+            <div class="badge-row">
+                <span class="badge">Klasör: ib_presets/</span>
+                <span class="badge">Dosya: ib_file_type_colors.json</span>
+                <span class="badge">İmza: IB-FILE-TYPE-COLORS-V1</span>
+                <span class="badge">Doğrulama: SHA-256</span>
+            </div>
+        </div>
+
+        <section id="genel" class="card">
+            <h2>1. Genel Bakış</h2>
+            <p>
+                Intelligent Backup, hem menü kullanım paketlerini hem de varsayılan dosya türü renk paketlerini
+                tek bir merkezi klasör altında (<code>ib_presets/</code>) yönetir.
+                Dosya türü renk paketleri, menü kullanım modu paketleriyle aynı güvenlik yaklaşımını kullanır:
+            </p>
+            <ul>
+                <li><strong>Kimlik imzalıdır:</strong> Yalnızca <code>IB-FILE-TYPE-COLORS-V1</code> imzasına sahip JSON dosyaları kabul edilir.</li>
+                <li><strong>Bütünlük doğrulamalıdır:</strong> Her dosya kanonik <code>checksum_sha256</code> özeti taşır; bozulmuş veya elle değiştirilmiş dosyalar reddedilir.</li>
+                <li><strong>Canlı çalışır:</strong> Ayarlar penceresinde <strong>Uygula</strong> veya <strong>Tamam</strong> dediğiniz anda Ana Ekran ve Gelişmiş Arama tabloları anında güncellenir.</li>
+            </ul>
+        </section>
+
+        <section id="klasor-ve-ad" class="card">
+            <h2>2. Klasör ve Dosya Adı Standardı</h2>
+            <p>
+                Programın ilk açılışında renk ayarlarını otomatik olarak yüklemesi için dışa aktardığınız
+                JSON dosyasını aşağıdaki tam yol ve isimle yerleştirmeniz gerekir:
+            </p>
+            <div class="callout green">
+                <strong>Zorunlu Dosya Adı ve Konumu:</strong><br />
+                <code>&lt;Proje_Kök_Dizini&gt;\ib_presets\ib_file_type_colors.json</code>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ortam</th>
+                            <th>Beklenen Klasör Yolu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Geliştirme (Kaynak Kod)</td>
+                            <td><code>ib_presets\ib_file_type_colors.json</code></td>
+                        </tr>
+                        <tr>
+                            <td>Kurulum / EXE Dağıtımı</td>
+                            <td><code>{app}\ib_presets\ib_file_type_colors.json</code></td>
+                        </tr>
+                        <tr>
+                            <td>Özel Ortam Değişkeni (İsteğe Bağlı)</td>
+                            <td><code>IB_PRESETS_DIR</code> (yedek: <code>IB_MENU_PRESETS_DIR</code>)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="adim-adim" class="card">
+            <h2>3. Adım Adım Hazırlama ve Yerleştirme</h2>
+            <ol>
+                <li>
+                    <span class="step-badge">1</span>
+                    <strong>Ayarlar → Dosya Türleri</strong> sekmesini açın.
+                </li>
+                <li>
+                    <span class="step-badge">2</span>
+                    <strong>Ekle</strong>, <strong>Değiştir</strong>, <strong>Sil</strong> veya <strong>Aktif / Pasif</strong> düğmelerini kullanarak istediğiniz uzantı gruplarını, yazı renklerini, isteğe bağlı arka plan renklerini ve kalın/italik stillerini ayarlayın.
+                </li>
+                <li>
+                    <span class="step-badge">3</span>
+                    Önizleme alanından ve WCAG kontrast uyarısından okunabilirliği kontrol edip <strong>Uygula</strong> / <strong>Tamam</strong> ile canlı görünümü doğrulayın.
+                </li>
+                <li>
+                    <span class="step-badge">4</span>
+                    Aynı sekmedeki <strong>Dışa Aktar</strong> düğmesine tıklayın ve dosyayı doğrudan
+                    <code>ib_presets\ib_file_type_colors.json</code> adıyla kaydedin.
+                </li>
+                <li>
+                    <span class="step-badge">5</span>
+                    JSON dosyasını elle düzenlemeyin; aksi hâlde <code>checksum_sha256</code> doğrulaması başarısız olur ve dosya güvenli biçimde atlanır.
+                </li>
+                <li>
+                    <span class="step-badge">6</span>
+                    Test etmek için veritabanı henüz boşken programı açın (veya <strong>Varsayılanlara Sıfırla</strong> düğmesine basın): renklerinizin otomatik yüklendiğini göreceksiniz.
+                </li>
+            </ol>
+        </section>
+
+        <section id="imza-yapisi" class="card">
+            <h2>4. İmzalı JSON Dosya Yapısı</h2>
+            <p>
+                <strong>Dışa Aktar</strong> işlemi tarafından üretilen dosya aşağıdaki yapıya sahiptir:
+            </p>
+            <div class="code-wrap">
+                <button class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+                <pre>{
+  "app_id": "intelligent_backup",
+  "format": "intelligent_backup_file_type_colors",
+  "format_signature": "IB-FILE-TYPE-COLORS-V1",
+  "schema_version": 1,
+  "exported_at": "2026-12-29T13:30:00",
+  "rules": [
+    {
+      "extensions": [".py", ".pyw"],
+      "fg": "#6bfd47",
+      "bg": "",
+      "bold": false,
+      "italic": false,
+      "enabled": true
+    },
+    {
+      "extensions": [".udf"],
+      "fg": "#ffedd5",
+      "bg": "#7c2d12",
+      "bold": true,
+      "italic": false,
+      "enabled": true
+    }
+  ],
+  "checksum_sha256": "&lt;kanonik JSON üzerinden hesaplanan SHA-256 özeti&gt;"
+}</pre>
+            </div>
+            <div class="callout amber">
+                <strong>Önemli:</strong> <strong>İçe Aktar</strong> düğmesi yalnızca <code>app_id</code>, <code>format</code>,
+                <code>format_signature</code>, <code>schema_version</code> ve <code>checksum_sha256</code> alanları eksiksiz
+                ve geçerli olan dosyaları kabul eder. Yedekleme profili JSON dosyaları veya menü modu JSON dosyaları bu alanda reddedilir.
+            </div>
+        </section>
+
+        <section id="oncelik" class="card">
+            <h2>5. Başlangıçta Yükleme Önceliği</h2>
+            <p>
+                Kullanıcının kendi özelleştirmelerini kaybetmemesi için program şu öncelik sırasını izler:
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sıra</th>
+                            <th>Kaynak</th>
+                            <th>Ne Zaman Kullanılır?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Veritabanı (<code>file_type_colors_json</code>)</td>
+                            <td>Kullanıcı Ayarlar → Dosya Türleri sekmesinde <strong>Tamam</strong> ile kayıt yapmışsa her açılışta bu ayarlar korunur.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td><code>ib_presets\ib_file_type_colors.json</code></td>
+                            <td>İlk açılışta (veritabanında kayıt yokken) ve <strong>Varsayılanlara Sıfırla</strong> tıklandığında yüklenir.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Program İçi Varsayılanlar</td>
+                            <td>Hem veritabanı boşsa hem de <code>ib_presets\ib_file_type_colors.json</code> yoksa veya imzası geçersizse devreye girer.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sorun-giderme" class="card">
+            <h2>6. Sık Karşılaşılan Durumlar</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Durum</th>
+                            <th>Sebep / Çözüm</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>"Geçersiz dosya imzası!" hatası</td>
+                            <td>Seçilen JSON başka bir alana (menü modu, profil vb.) aittir. Dosyayı <strong>Dosya Türleri → Dışa Aktar</strong> ile yeniden üretin.</td>
+                        </tr>
+                        <tr>
+                            <td>"SHA-256 doğrulaması başarısız"</td>
+                            <td>JSON dosyası dışarıdan elle değiştirilmiş veya eksik kopyalanmıştır. Dosyayı yeniden dışa aktarın.</td>
+                        </tr>
+                        <tr>
+                            <td><code>ib_presets\ib_file_type_colors.json</code> kondu ama eski renkler geliyor</td>
+                            <td>Veritabanında daha önce kaydedilmiş kullanıcı ayarınız vardır. Yeni paketi almak için <strong>Varsayılanlara Sıfırla</strong> ardından <strong>Tamam</strong> tuşuna basın.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout purple">
+                <strong>Hızlı Kontrol Listesi (Dağıtım Öncesi):</strong>
+                ☐ Dosya adı tam olarak <code>ib_file_type_colors.json</code> &nbsp;|&nbsp;
+                ☐ Konum <code>ib_presets\</code> klasörü içinde &nbsp;|&nbsp;
+                ☐ <strong>Dışa Aktar</strong> ile üretildi (elle değiştirilmedi) &nbsp;|&nbsp;
+                ☐ <strong>Varsayılanlara Sıfırla</strong> ile test edildi.
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById("themeToggle");
+            const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            html.setAttribute("data-theme", next);
+            btn.textContent = next === "dark" ? "☀️ Açık Temaya Geç" : "🌙 Koyu Temaya Geç";
+        }
+
+        function copyCode(button) {
+            const pre = button.closest(".code-wrap").querySelector("pre");
+            const text = pre.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = button.textContent;
+                button.textContent = "✓ Kopyalandı";
+                setTimeout(() => { button.textContent = orig; }, 1600);
+            }).catch(() => {
+                button.textContent = "Seçip Ctrl+C";
+                setTimeout(() => { button.textContent = "Kopyala"; }, 1800);
+            });
+        }
+
+        window.addEventListener("scroll", () => {
+            const doc = document.documentElement;
+            const scrolled = doc.scrollTop;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? (scrolled / total) * 100 : 0;
+            document.getElementById("reading-progress").style.width = pct + "%";
+
+            const links = document.querySelectorAll(".nav-link");
+            let currentId = "";
+            document.querySelectorAll("section.card").forEach(sec => {
+                const top = sec.getBoundingClientRect().top;
+                if (top <= 140) currentId = sec.id;
+            });
+            links.forEach(link => {
+                link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+            });
+        });
+    </script>
+</body>
+
+</html>

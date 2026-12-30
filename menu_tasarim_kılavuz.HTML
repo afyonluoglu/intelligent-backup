@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intelligent Backup — Menü Tasarım ve Dağıtım Kılavuzu</title>
+    <style>
+        :root[data-theme="dark"] {
+            --bg-main: #0f141c;
+            --bg-sidebar: #151c28;
+            --bg-card: #1a2332;
+            --bg-card-alt: #141c28;
+            --bg-code: #0d121a;
+            --bg-badge: #243247;
+            --text-primary: #ecf2f8;
+            --text-secondary: #a8b9cd;
+            --text-muted: #788ca3;
+            --border-color: #2a3950;
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --accent-green: #22c55e;
+            --accent-green-soft: rgba(34, 197, 94, 0.14);
+            --accent-amber: #f59e0b;
+            --accent-amber-soft: rgba(245, 158, 11, 0.14);
+            --accent-purple: #a855f7;
+            --accent-purple-soft: rgba(168, 85, 247, 0.14);
+            --accent-red: #ef4444;
+            --accent-red-soft: rgba(239, 68, 68, 0.14);
+            --accent-teal: #14b8a6;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        :root[data-theme="light"] {
+            --bg-main: #f4f7fb;
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-alt: #f8fafc;
+            --bg-code: #eef2f7;
+            --bg-badge: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --accent-blue: #2563eb;
+            --accent-blue-soft: rgba(37, 99, 235, 0.09);
+            --accent-green: #16a34a;
+            --accent-green-soft: rgba(22, 163, 74, 0.09);
+            --accent-amber: #d97706;
+            --accent-amber-soft: rgba(217, 119, 6, 0.09);
+            --accent-purple: #7e22ce;
+            --accent-purple-soft: rgba(126, 34, 206, 0.09);
+            --accent-red: #dc2626;
+            --accent-red-soft: rgba(220, 38, 38, 0.09);
+            --accent-teal: #0d9488;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.7;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            z-index: 9999;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal), var(--accent-green));
+            transition: width 0.08s linear;
+        }
+
+        /* Sol Sabit Menü */
+        .sidebar {
+            width: 300px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 22px 16px 28px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #14b8a6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .theme-btn {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue-soft);
+        }
+
+        .nav-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin: 10px 8px 6px;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+            margin-bottom: 2px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Ana İçerik */
+        .main-content {
+            margin-left: 300px;
+            flex: 1;
+            padding: 34px 42px 64px;
+            max-width: 1140px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(20, 184, 166, 0.12));
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px 32px;
+            margin-bottom: 26px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            line-height: 1.25;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .hero p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            max-width: 780px;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .stat-pill strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--accent-blue);
+        }
+
+        .stat-pill span {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        section.card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 26px 28px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+            scroll-margin-top: 24px;
+        }
+
+        section.card h2 {
+            font-size: 21px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        section.card h3 {
+            font-size: 16px;
+            margin: 18px 0 8px;
+            color: var(--text-primary);
+        }
+
+        p {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            font-size: 14.5px;
+        }
+
+        ul, ol {
+            margin: 8px 0 14px 22px;
+            color: var(--text-secondary);
+            font-size: 14.5px;
+        }
+
+        li {
+            margin-bottom: 7px;
+        }
+
+        strong {
+            color: var(--text-primary);
+        }
+
+        code, kbd {
+            font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+            font-size: 13px;
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 1px 6px;
+            color: var(--accent-green);
+        }
+
+        kbd {
+            color: var(--accent-amber);
+            font-weight: 700;
+        }
+
+        /* Kod Blokları */
+        .code-wrap {
+            position: relative;
+            margin: 12px 0 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-code);
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 12px;
+            background: var(--bg-card-alt);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            padding: 3px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 11.5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        pre {
+            padding: 14px 16px;
+            overflow-x: auto;
+            font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--text-primary);
+            white-space: pre;
+        }
+
+        /* Uyarı ve İpucu Kutuları */
+        .callout {
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin: 14px 0;
+            border-left: 4px solid var(--accent-blue);
+            background: var(--accent-blue-soft);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .callout.success {
+            border-left-color: var(--accent-green);
+            background: var(--accent-green-soft);
+        }
+
+        .callout.warn {
+            border-left-color: var(--accent-amber);
+            background: var(--accent-amber-soft);
+        }
+
+        .callout.danger {
+            border-left-color: var(--accent-red);
+            background: var(--accent-red-soft);
+        }
+
+        .callout.purple {
+            border-left-color: var(--accent-purple);
+            background: var(--accent-purple-soft);
+        }
+
+        .callout strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Adım Kartları */
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 12px 0 16px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 14px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13.5px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-body {
+            flex: 1;
+        }
+
+        .step-body strong {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 14.5px;
+        }
+
+        .step-body p {
+            margin-bottom: 0;
+            font-size: 13.8px;
+        }
+
+        /* Tablolar */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 12px 0 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        th {
+            background: var(--bg-card-alt);
+            color: var(--accent-blue);
+            font-weight: 700;
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        /* Örnek Senaryo Kartları */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 14px;
+            margin: 12px 0;
+        }
+
+        .preset-card {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .preset-card h4 {
+            font-size: 15px;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: var(--bg-badge);
+            color: var(--text-primary);
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .badge.green { background: var(--accent-green-soft); color: var(--accent-green); }
+        .badge.blue { background: var(--accent-blue-soft); color: var(--accent-blue); }
+        .badge.amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
+        .badge.red { background: var(--accent-red-soft); color: var(--accent-red); }
+
+        @media (max-width: 960px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: static;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 22px 18px 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="reading-progress"></div>
+
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-icon">🎛️</div>
+            <div>
+                <div class="brand-title">Menü Tasarım Kılavuzu</div>
+                <div class="brand-sub">Intelligent Backup</div>
+            </div>
+        </div>
+
+        <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()">
+            ☀️ Açık Temaya Geç
+        </button>
+
+        <div class="nav-label">İçindekiler</div>
+        <a class="nav-link active" href="#mimari">1. Genel Mimari ve Mantık</a>
+        <a class="nav-link" href="#sade-tasarim">2. Sade Kullanım Tasarımı</a>
+        <a class="nav-link" href="#ek-paketler">3. Meslek / Özel Paketler</a>
+        <a class="nav-link" href="#json-yapisi">4. İmzalı JSON Şeması</a>
+        <a class="nav-link" href="#yerlesim-inno">5. Klasör Yerleşimi &amp; Inno Setup</a>
+        <a class="nav-link" href="#test-kurtarma">6. Açılış Ekranı, Test &amp; Kurtarma</a>
+        <a class="nav-link" href="#guncelleme-sss">7. Güncelleme &amp; Sorun Giderme</a>
+
+        <div class="sidebar-footer">
+            <strong>Kapsam:</strong> <code>ib_presets/</code> altyapısı, ilk açılış <em>Sade Kullanım</em> ve <em>Diğer Kullanımlar</em> paketleri.<br />
+            Çevrimdışı kullanım için bağımsız hazırlanmıştır.
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="hero">
+            <div class="hero-badge">Yerleşik Menü Paketleri Rehberi • IB-MENU-MODE-V1</div>
+            <h1>Menü Tasarım ve Kurulum Paketi Dağıtım Kılavuzu</h1>
+            <p>
+                Bu rehber; <strong>Intelligent Backup</strong> kurulum paketine veritabanı henüz oluşmadan önce
+                <strong>Sade Kullanım</strong> ve dilediğiniz kadar özel meslek paketini
+                (<em>Hukuk Kullanıcısı</em>, <em>Yazılım Kullanıcısı</em> vb.) nasıl tasarlayıp
+                tek satır kod değiştirmeden dahil edeceğinizi adım adım ve örneklerle anlatır.
+            </p>
+            <div class="quick-stats">
+                <div class="stat-pill">
+                    <strong>Merkez Klasör</strong>
+                    <span><code>ib_presets/</code></span>
+                </div>
+                <div class="stat-pill">
+                    <strong>Sade Kullanım Dosyası</strong>
+                    <span><code>ib_preset_sade.json</code></span>
+                </div>
+                <div class="stat-pill">
+                    <strong>Doğrulama</strong>
+                    <span>Otomatik SHA-256 imzası</span>
+                </div>
+                <div class="stat-pill">
+                    <strong>Kod Değişikliği</strong>
+                    <span>Yeni paket için sıfır (0)</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- BÖLÜM 1 -->
+        <section class="card" id="mimari">
+            <h2>1. Genel Mimari ve Çalışma Mantığı</h2>
+            <p>
+                Kurulu bir Windows sisteminde SQLite veritabanı (<code>ib_backup_data.db</code>) kurulum sırasında değil,
+                kullanıcı programı <strong>ilk kez çalıştırdığında</strong>
+                <code>%LOCALAPPDATA%\IntelligentBackup</code> klasörü altında oluşturulur.
+                Bu nedenle hazır menü düzenlerini veritabanına gömmek mümkün değildir.
+            </p>
+            <p>
+                Bunun yerine <strong>salt-okunur yerleşik kaynak klasörü (<code>ib_presets/</code>)</strong>
+                mimarisi kullanılır:
+            </p>
+            <ul>
+                <li>Tüm hazır paketler, programın kendi <strong>Kullanım İşlemleri</strong> ekranından dışa aktarılan
+                    kimlik imzalı <code>.json</code> dosyalarıdır.</li>
+                <li>Program açılışta bu klasörü otomatik tarar, her <code>.json</code> dosyasını
+                    <strong>IB-MENU-MODE-V1</strong> imzası ve <strong>SHA-256</strong> bütünlük özetiyle doğrular.</li>
+                <li>Kullanıcı ilk açılışta bir paket seçtiğinde veritabanına tüm menü listesi değil, yalnızca kısa bir anahtar yazılır:
+                    <ul>
+                        <li><code>active_menu_mode = "simple"</code> (Sade Kullanım)</li>
+                        <li><code>active_menu_mode = "preset:ib_preset_hukuk"</code> (Diğer Kullanımlar paketi)</li>
+                    </ul>
+                </li>
+                <li>Bu sayede program her açıldığında kurulum klasöründeki en güncel paket dosyasını okur. İleride yeni sürümle
+                    paketinizi geliştirdiğinizde mevcut kullanıcıların veritabanları bozulmadan yeni menü düzeni uygulanır.</li>
+            </ul>
+
+            <h3>Klasör Arama Öncelik Sırası</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Öncelik</th>
+                            <th>Konum</th>
+                            <th>Ne Zaman Kullanılır?</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge blue">1</span></td>
+                            <td><code>IB_MENU_PRESETS_DIR</code> ortam değişkeni</td>
+                            <td>Yalnızca özel test / otomasyon senaryolarında (ayarlıysa sadece bu dizin taranır).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge green">2</span></td>
+                            <td><code>dist\intelligent_backup_main\ib_presets\</code><br />(Kurulu sistemde: <code>{app}\ib_presets\</code>)</td>
+                            <td>Kurulu EXE'nin hemen yanı. Manuel kopyalama ve Inno Setup otomatik paketleme için birincil hedef.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge amber">3</span></td>
+                            <td><code>dist\intelligent_backup_main\_internal\ib_presets\</code><br />(<code>sys._MEIPASS\ib_presets</code>)</td>
+                            <td>EXE yanında yoksa otomatik kontrol edilir (HTML yardım ve <code>screenshots</code> ile aynı dizin).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge">4</span></td>
+                            <td><code>&lt;Proje_Kökü&gt;\ib_presets\</code></td>
+                            <td>Geliştirme ortamında <code>python intelligent_backup_main.py</code> ile çalıştırırken.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout success">
+                <strong>Çifte Güvence (Aynı Paket İki Yerdeyse):</strong>
+                Aynı paket kimliği (<code>preset_id</code>) hem EXE yanında hem de <code>_internal</code> içinde bulunursa,
+                program her zaman <strong>öncelikli olan EXE yanındaki</strong> dosyayı kullanır. Böylece hızlı yama/test
+                yapmak istediğinizde tüm kurulumu yeniden derlemeniz gerekmez.
+            </div>
+        </section>
+
+        <!-- BÖLÜM 2 -->
+        <section class="card" id="sade-tasarim">
+            <h2>2. Adım Adım "Sade Kullanım" Tasarımı</h2>
+            <p>
+                Menü kimliklerini (ör. <code>main.editors.python</code>) elle yazmanıza hiç gerek yoktur.
+                Tasarımı doğrudan programın kendi görsel editöründe yapıp dışa aktarırsınız:
+            </p>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-body">
+                        <strong>Kullanım İşlemleri Penceresini Açın</strong>
+                        <p>Programı açın ve üst menüden <strong>Ayarlar → Arayüz → Kullanım İşlemleri</strong> düğmesine tıklayın.</p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-body">
+                        <strong>Gizlemek İstediğiniz Menüleri Kapatın</strong>
+                        <p>
+                            Sol ağaçta <em>Sade Kullanım</em>'da görünmesini <strong>istemediğiniz</strong> üst menüleri,
+                            editörleri veya araçları tıklayarak işaretini kaldırın. Bağlı araç çubuğu düğmeleri ve klavye kısayolları
+                            otomatik gizlenir/engellenir.
+                        </p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-body">
+                        <strong>Sağ Tık Menülerini de Sadeleştirmek İsterseniz</strong>
+                        <p>
+                            Ağacın üstündeki <strong>"Sağ tıklama (bağlam) menülerini de özelleştir"</strong> kutusunu işaretleyin.
+                            Ana ekrandaki ve alt ekranlardaki (Arama, Geri Yükleme, Analiz Listesi vb.) gereksiz sağ tık öğelerini kapatabilirsiniz.
+                        </p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-body">
+                        <strong>Ad ve Açıklama Yazın</strong>
+                        <p>
+                            <code>"Sade Kullanım"</code> adı sistem tarafından ayrıldığı için dışa aktarma sırasında
+                            <strong>Kullanım Modu Adı</strong> kutusuna <code>Sade_Taslak</code> (veya <code>Sade</code>) yazın.
+                            <strong>Açıklama</strong> kutusuna yazdığınız metin (ör.
+                            <em>"Günlük yedekleme ve temel dosya gezintisi için sadeleştirilmiş düzen."</em>)
+                            ilk açılış penceresinde doğrudan kullanıcıya gösterilir.
+                        </p>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">5</div>
+                    <div class="step-body">
+                        <strong>Dışa Aktar ve Dosya Adını <code>ib_preset_sade.json</code> Yapın</strong>
+                        <p>
+                            <strong>📤 Dışa Aktar (JSON)</strong> düğmesine basarak dosyayı doğrudan proje kökündeki
+                            <code>ib_presets\ib_preset_sade.json</code> adıyla kaydedin.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout warn">
+                <strong>Önemli İpucu — Dosya Adını Değiştirmek İmzayı Bozmaz:</strong>
+                Dosya adını <code>ib_preset_sade.json</code>, <code>sade_kullanim.json</code> veya <code>sade.json</code>
+                olarak değiştirseniz bile SHA-256 özeti yalnızca dosya <em>içeriği</em> üzerinden hesaplandığı için
+                bütünlük doğrulaması bozulmaz. Program bu dosyayı otomatik olarak
+                <strong>"Sade Kullanım"</strong> radyo düğmesine bağlar; "(Geliştirme Aşamasında)" uyarısı otomatik kalkar.
+            </div>
+
+            <h3>Kilitli Öğeler (Güvenlik Koruması)</h3>
+            <p>
+                Kullanıcıların yanlışlıkla programı kullanılamaz hale getirmesini önlemek için
+                <code>Ayarlar</code> (<code>main.settings</code>) ve <code>Çıkış</code> (<code>main.general.exit</code>)
+                öğeleri kilitlidir. JSON dosyasının içinde kapatılmak istense bile program bu öğeleri daima açık tutar.
+            </p>
+        </section>
+
+        <!-- BÖLÜM 3 -->
+        <section class="card" id="ek-paketler">
+            <h2>3. Meslek ve Özel Kullanım Paketleri ("Diğer Kullanımlar")</h2>
+            <p>
+                <em>Sade Kullanım</em> dışındaki tüm geçerli <code>.json</code> dosyaları,
+                ilk açılış ekranındaki <strong>"Diğer Kullanımlar"</strong> açılır listesinde (combobox) ve
+                <strong>Ayarlar → Arayüz → Kullanım Modu</strong> kutusunda (<code>📦</code> simgesiyle) otomatik listelenir.
+            </p>
+
+            <div class="grid-2">
+                <div class="preset-card">
+                    <h4>⚖️ Örnek 1: Hukuk Kullanıcısı</h4>
+                    <div>
+                        <span class="badge green">Dosya: ib_preset_hukuk.json</span>
+                        <span class="badge blue">Mod Adı: Hukuk Kullanıcısı</span>
+                    </div>
+                    <p style="margin-top:8px;">
+                        <strong>Kapatılacaklar:</strong> Python Editör, JSON Editör, Betik Çalıştırma,
+                        Gelişmiş Teknik Analiz araçları.
+                    </p>
+                    <p style="margin-bottom:0;">
+                        <strong>Açık Kalacaklar:</strong> Yedekleme, Geri Yükleme, Gelişmiş Arama,
+                        <strong>UDF Okuyucu &amp; Dönüştürme</strong>, <strong>PDF Okuyucu / OCR</strong>,
+                        <strong>Word (.docx) Okuyucu</strong>, KVKK Maskeleme.
+                    </p>
+                </div>
+
+                <div class="preset-card">
+                    <h4>💻 Örnek 2: Yazılım Kullanıcısı</h4>
+                    <div>
+                        <span class="badge green">Dosya: ib_preset_yazilim.json</span>
+                        <span class="badge blue">Mod Adı: Yazılım Kullanıcısı</span>
+                    </div>
+                    <p style="margin-top:8px;">
+                        <strong>Kapatılacaklar:</strong> UDF/UYAP özel araçları, KVKK maskeleme,
+                        sadece hukuk bürolarına yönelik dönüştürme menüleri.
+                    </p>
+                    <p style="margin-bottom:0;">
+                        <strong>Açık Kalacaklar:</strong> <strong>Python Editör</strong>,
+                        <strong>Markdown Editör</strong>, <strong>JSON/JSONL Editör</strong>,
+                        Gelişmiş Kod Arama, Sürüm Fark (Diff) araçları, Toplu Yedekleme.
+                    </p>
+                </div>
+            </div>
+
+            <h3>Taslak Paketleri Geçici Olarak Gizleme</h3>
+            <p>
+                Henüz dağıtıma hazır olmayan deneme dosyalarının başına alt çizgi (<code>_</code>) veya nokta (<code>.</code>)
+                koyabilirsiniz. Örneğin:
+            </p>
+            <ul>
+                <li><code>_taslak_muhasebe.json</code> → Program bu dosyayı yoksayar (kullanıcılar görmez).</li>
+                <li>Hazır olduğunda dosya adını <code>ib_preset_muhasebe.json</code> yaptığınız anda otomatik listeye girer.</li>
+            </ul>
+
+            <h3>Hazır Paketleri Şablon Olarak Düzenleme</h3>
+            <p>
+                Bir paketi güncellemek istediğinizde <strong>Ayarlar → Arayüz → Kullanım İşlemleri</strong> penceresinde
+                sağ üstteki <strong>Kayıtlı Kullanım Modları</strong> kutusundan <code>📦 Hukuk Kullanıcısı</code>
+                öğesini seçebilirsiniz. Paket ağaca <em>şablon olarak</em> yüklenir (veritabanına yazılmaz).
+                İstediğiniz değişikliği yapıp tekrar <strong>Dışa Aktar (JSON)</strong> ile aynı dosyanın üzerine yazın.
+            </p>
+        </section>
+
+        <!-- BÖLÜM 4 -->
+        <section class="card" id="json-yapisi">
+            <h2>4. İmzalı JSON Dosya Yapısı ve Gelişmiş Alanlar</h2>
+            <p>
+                <strong>Kullanım İşlemleri → Dışa Aktar (JSON)</strong> çıktısı aşağıdaki standart yapıya sahiptir.
+                Normal kullanımda bu dosyayı elle düzenlemeniz <strong>gerekmez</strong>; ancak teknik yapıyı görmek
+                veya özel politika kullanmak isterseniz referans şema şöyledir:
+            </p>
+
+            <div class="code-wrap">
+                <div class="code-header">
+                    <span>ib_preset_hukuk.json — Örnek İmzalı Paket</span>
+                    <button type="button" class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+                </div>
+<pre>{
+  "app_id": "intelligent_backup",
+  "format": "intelligent_backup_menu_mode",
+  "format_signature": "IB-MENU-MODE-V1",
+  "schema_version": 1,
+  "app_version": "2.2",
+  "exported_at": "2026-12-27T17:30:00",
+  "mode": {
+    "name": "Hukuk Kullanıcısı",
+    "description": "Avukatlar ve hukuk büroları için UDF/PDF/Word odaklı güvenli düzen.",
+    "policy_mode": "blacklist",
+    "customize_context_menus": true,
+    "disabled_item_ids": [
+      "main.editors.json",
+      "main.editors.python",
+      "py.run.script"
+    ]
+  },
+  "ui_appearance": {
+    "use_theme_colors": true,
+    "font_size": 13,
+    "font_family": "Segoe UI",
+    "bg_color": "#40496d",
+    "fg_color": "#ffffff",
+    "active_bg_color": "#2b6ebb",
+    "active_fg_color": "#ffffff"
+  },
+  "checksum_sha256": "otomatik-hesaplanan-64-karakterlik-sha256-ozeti"
+}</pre>
+            </div>
+
+            <h3>İsteğe Bağlı Gelişmiş Alanlar (<code>mode</code> Bölümü İçinde)</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Alan Adı</th>
+                            <th>Varsayılan</th>
+                            <th>Açıklama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>builtin_role</code></td>
+                            <td><code>""</code></td>
+                            <td><code>"simple"</code> verilirse dosya adı ne olursa olsun <strong>Sade Kullanım</strong> olarak tanınır.</td>
+                        </tr>
+                        <tr>
+                            <td><code>display_order</code></td>
+                            <td><code>null</code></td>
+                            <td>Tam sayı verilirse (ör. <code>10</code>, <code>20</code>) <em>Diğer Kullanımlar</em> listesinde önce sıralanır; verilmezse alfabetik dizilir.</td>
+                        </tr>
+                        <tr>
+                            <td><code>apply_appearance</code></td>
+                            <td><code>false</code></td>
+                            <td><code>true</code> yapılırsa paket seçildiğinde <code>ui_appearance</code> içindeki font/renk ayarları da kullanıcıya uygulanır.</td>
+                        </tr>
+                        <tr>
+                            <td><code>policy_mode</code></td>
+                            <td><code>"blacklist"</code></td>
+                            <td>
+                                <strong>blacklist (Kara Liste):</strong> Yalnızca <code>disabled_item_ids</code> içindekileri kapatır; gelecek sürümde eklenen yeni menüler açık gelir.<br />
+                                <strong>whitelist (Beyaz Liste):</strong> Yalnızca <code>enabled_item_ids</code> içindekilere (ve kilitli öğelere) izin verir; yeni eklenen menüler siz onaylayana kadar gizli kalır.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout danger">
+                <strong>Not Defteri ile Elle Düzenlemeyin!</strong>
+                Dosya içindeki tek bir karakteri bile (boşluk hariç değerleri) Not Defteri ile değiştirirseniz
+                <code>checksum_sha256</code> doğrulaması başarısız olur ve program güvenlik nedeniyle paketi atlar.
+                Düzenlemeleri daima <strong>Kullanım İşlemleri</strong> penceresinden içe aktarıp tekrar dışa aktararak yapın.
+                (Gerekirse bir geliştirici <code>ib_core.ib_menu_io.compute_menu_payload_checksum</code> ile özeti yeniden üretebilir.)
+            </div>
+        </section>
+
+        <!-- BÖLÜM 5 -->
+        <section class="card" id="yerlesim-inno">
+            <h2>5. Dosyaların Yerleştirilmesi ve Inno Setup Paketleme Rehberi</h2>
+            <p>
+                HTML yardım dosyalarını ve <code>screenshots</code> klasörünü Inno Setup'tan hemen önce
+                manuel olarak <code>dist</code> klasörüne kopyalıyor olmanız düşünülerek sistem
+                <strong>her iki yerleşime de</strong> tam uyumlu yapılmıştır.
+            </p>
+
+            <h3>Görsel Klasör Yerleşim Haritası</h3>
+            <div class="code-wrap">
+                <div class="code-header">
+                    <span>Proje Kökü ve Dist Klasör Ağacı</span>
+                    <button type="button" class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+                </div>
+<pre>Intelligent Backup\
+├── ib_presets\                         &lt;-- [1] ANA KAYNAK KLASÖR (Her zaman buraya koyun)
+│   ├── ib_preset_sade.json                  &lt;-- Sade Kullanım
+│   ├── ib_preset_hukuk.json                 &lt;-- Diğer Kullanımlar → Hukuk Kullanıcısı
+│   ├── ib_preset_yazilim.json               &lt;-- Diğer Kullanımlar → Yazılım Kullanıcısı
+│   └── _taslak_deneme.json                  &lt;-- '_' ile başladığı için gizli/yoksayılır
+│
+├── intelligent_backup_setup.iss             &lt;-- [2] Inno Setup (ib_presets\* otomatik ekler)
+├── ib_build_installer.bat                   &lt;-- [3] Otomatik derleme betiği
+├── menu_tasarim_kılavuz.HTML                &lt;-- Bu yardım dosyası
+│
+└── dist\
+    └── intelligent_backup_main\
+        ├── intelligent_backup_main.exe
+        ├── ib_presets\                 &lt;-- [A] MANUEL HEDEF 1 (Öncelikli - Önerilen)
+        │   ├── ib_preset_sade.json
+        │   └── ib_preset_hukuk.json
+        └── _internal\
+            ├── screenshots\
+            ├── ib_detay_yardim.html
+            └── ib_presets\             &lt;-- [B] MANUEL HEDEF 2 (Alternatif - Desteklenir)
+                └── ib_preset_sade.json</pre>
+            </div>
+
+            <h3>Yöntem A: Manuel Kopyalama Yapıyorsanız</h3>
+            <p>
+                Inno Setup'ı çalıştırmadan hemen önce proje kökündeki <code>ib_presets</code> klasörünü
+                aşağıdaki iki yerden <strong>herhangi birine</strong> kopyalayabilirsiniz:
+            </p>
+            <ul>
+                <li><strong>Önerilen (Hedef A):</strong> <code>dist\intelligent_backup_main\ib_presets\</code> (EXE'nin hemen yanı)</li>
+                <li><strong>Alternatif (Hedef B):</strong> <code>dist\intelligent_backup_main\_internal\ib_presets\</code> (HTML dosyalarınız ve <code>screenshots</code> ile aynı yer)</li>
+            </ul>
+
+            <h3>Yöntem B: Inno Setup Otomatik Paketleme (Zaten Tanımlı!)</h3>
+            <p>
+                Projenizdeki <code>intelligent_backup_setup.iss</code> dosyasına aşağıdaki satır zaten eklenmiştir:
+            </p>
+            <div class="code-wrap">
+                <div class="code-header">
+                    <span>intelligent_backup_setup.iss — [Files] Bölümü</span>
+                    <button type="button" class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+                </div>
+<pre>Source: "C:\Users\ASUS\Desktop\Python Projects\Intelligent Backup\dist\intelligent_backup_main\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "C:\Users\ASUS\Desktop\Python Projects\Intelligent Backup\ib_presets\*"; DestDir: "{app}\ib_presets"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist</pre>
+            </div>
+            <div class="callout success">
+                <strong>Pratik Avantajı:</strong>
+                Siz yeni bir paket JSON'unu yalnızca proje kökündeki <code>ib_presets\</code> klasörüne bırakıp
+                Inno Setup'ı derlediğinizde, <code>dist</code> içine manuel kopyalamayı unutsanız bile Inno Setup en güncel
+                paketleri otomatik olarak kurulum dosyasının içine (<code>{app}\ib_presets\</code>) dahil eder!
+            </div>
+            <p>
+                Ayrıca <code>ib_build_installer.bat</code> kullanırsanız, 3. adımda <code>screenshots</code> ile birlikte
+                <code>ib_presets</code> klasörü de otomatik olarak <code>%DIST_INTERNAL%\ib_presets</code> içine kopyalanır.
+            </p>
+        </section>
+
+        <!-- BÖLÜM 6 -->
+        <section class="card" id="test-kurtarma">
+            <h2>6. İlk Açılış Ekranı, Hızlı Test ve Acil Kurtarma</h2>
+            <h3>İlk Açılış Penceresi Nasıl Görünür?</h3>
+            <ul>
+                <li><strong>Gelişmiş Kullanım (Önerilen):</strong> Tüm menüler, belge okuyucular, kod editörleri ve kısayollar tam açıktır.</li>
+                <li><strong>Sade Kullanım:</strong> <code>ib_preset_sade.json</code> mevcutsa doğrudan aktif edilir ve içindeki açıklama gösterilir. Dosya yoksa güvenli şekilde <em>"(Geliştirme Aşamasında)"</em> uyarısı verir.</li>
+                <li><strong>Diğer Kullanımlar:</strong> Yanındaki açılır listede (combobox) <code>ib_presets\</code> içindeki diğer tüm paketler listelenir. Listeden bir paket seçildiğinde radyo düğmesi otomatik bu seçeneğe geçer ve paketin açıklaması hemen altında görünür.</li>
+            </ul>
+
+            <h3>Veritabanını Silmeden İlk Açılış Penceresini Test Etme</h3>
+            <p>
+                Kendi kayıtlı ayarlarınızı ve profillerinizi silmeden ilk açılış penceresini görmek için
+                komut satırından <code>--first-run</code> parametresini kullanın:
+            </p>
+            <div class="code-wrap">
+                <div class="code-header">
+                    <span>İlk Açılış Test Komutu</span>
+                    <button type="button" class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+                </div>
+<pre>python intelligent_backup_main.py --first-run</pre>
+            </div>
+            <p>Kurulu EXE üzerinde test etmek için:</p>
+            <div class="code-wrap">
+                <div class="code-header">
+                    <span>Kurulu EXE İlk Açılış Test Komutu</span>
+                    <button type="button" class="copy-btn" onclick="copyCode(this)">Kopyala</button>
+                </div>
+<pre>"C:\Program Files\Intelligent Backup\intelligent_backup_main.exe" --first-run</pre>
+            </div>
+
+            <h3>Acil Kurtarma (Gelişmiş Kullanım'a Anında Dönüş)</h3>
+            <ul>
+                <li><strong>Program İçinden:</strong> <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> tuşlarına basın.</li>
+                <li><strong>Komut Satırından:</strong> <code>intelligent_backup_main.exe --reset-menu-mode</code> çalıştırın.</li>
+                <li><strong>Ayarlar Üzerinden:</strong> <em>Ayarlar → Arayüz → Kullanım Modu → Gelişmiş Kullanım</em> seçip <strong>Tamam</strong> deyin.</li>
+            </ul>
+        </section>
+
+        <!-- BÖLÜM 7 -->
+        <section class="card" id="guncelleme-sss">
+            <h2>7. Sürüm Güncellemeleri ve Sorun Giderme (SSS)</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Soru / Sorun</th>
+                            <th>Çözüm / Açıklama</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Yeni bir menü paketi ekledim ama listede görünmüyor.</strong></td>
+                            <td>
+                                1) Dosya uzantısı <code>.json</code> mu?<br />
+                                2) Dosya adı <code>_</code> veya <code>.</code> ile başlamıyor mu?<br />
+                                3) Dosya doğru klasörde mi (<code>ib_presets\</code>)?<br />
+                                4) Dosya Elle/Not Defteri ile değiştirildi mi? (<code>ib_app.log</code> içinde <code>Geçersiz menü paketi atlandı</code> satırını kontrol edin.)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong><code>Sade Kullanım</code> hâlâ "(Geliştirme Aşamasında)" yazıyor.</strong></td>
+                            <td>
+                                Klasörde <code>ib_preset_sade.json</code> (veya <code>sade_kullanim.json</code> / <code>sade.json</code>)
+                                dosyasının bulunduğunu ve SHA-256 doğrulamasından geçtiğini kontrol edin.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Yeni sürümde programa yeni bir menü eklersem eski paketlere ne olur?</strong></td>
+                            <td>
+                                Paket <code>blacklist</code> (varsayılan) ise yeni özellik o pakette otomatik görünür.
+                                Gizlemek isterseniz paketi <em>Kullanım İşlemleri</em>'nde şablon olarak açıp yeni öğeyi kapatın ve
+                                tekrar <strong>Dışa Aktar (JSON)</strong> ile güncelleyin.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kullanıcı hazır paketlerden birini beğenip kendine göre değiştirebilir mi?</strong></td>
+                            <td>
+                                Evet. <em>Kullanım İşlemleri</em> ekranında paketi seçip düzenledikten sonra
+                                <strong>Farklı Kaydet</strong> ile kendi özel kullanım modu olarak veritabanına kaydedebilir.
+                                Orijinal hazır paket dosyası bozulmaz.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Yedekleme profilleri dosyasını (<code>ib_profiller.json</code>) yanlışlıkla bu klasöre koyarsam?</strong></td>
+                            <td>
+                                Program profil dosyasının kimlik imzasını tanır, güvenli şekilde atlar ve
+                                <code>ib_app.log</code> dosyasına uyarı yazar; uygulama asla çökmez.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout purple">
+                <strong>Hızlı Kontrol Listesi (Dağıtım Öncesi):</strong>
+                ☐ <code>ib_presets\ib_preset_sade.json</code> hazır ve test edildi &nbsp;|&nbsp;
+                ☐ Ek paketler (varsa) <code>ib_presets\</code> içinde ve <code>_</code> öneki yok &nbsp;|&nbsp;
+                ☐ <code>--first-run</code> ile üç seçenek ve açıklamaları doğrulandı &nbsp;|&nbsp;
+                ☐ Inno Setup derlemesi sonrası kurulu klasörde <code>{app}\ib_presets\</code> oluştuğu görüldü.
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById("themeToggle");
+            const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            html.setAttribute("data-theme", next);
+            btn.textContent = next === "dark" ? "☀️ Açık Temaya Geç" : "🌙 Koyu Temaya Geç";
+        }
+
+        function copyCode(button) {
+            const pre = button.closest(".code-wrap").querySelector("pre");
+            const text = pre.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = button.textContent;
+                button.textContent = "✓ Kopyalandı";
+                setTimeout(() => { button.textContent = orig; }, 1600);
+            }).catch(() => {
+                button.textContent = "Seçip Ctrl+C";
+                setTimeout(() => { button.textContent = "Kopyala"; }, 1800);
+            });
+        }
+
+        window.addEventListener("scroll", () => {
+            const doc = document.documentElement;
+            const scrolled = doc.scrollTop;
+            const total = doc.scrollHeight - doc.clientHeight;
+            const pct = total > 0 ? (scrolled / total) * 100 : 0;
+            document.getElementById("reading-progress").style.width = pct + "%";
+
+            const links = document.querySelectorAll(".nav-link");
+            let currentId = "";
+            document.querySelectorAll("section.card").forEach(sec => {
+                const top = sec.getBoundingClientRect().top;
+                if (top <= 140) currentId = sec.id;
+            });
+            links.forEach(link => {
+                link.classList.toggle("active", link.getAttribute("href") === "#" + currentId);
+            });
+        });
+    </script>
+</body>
+
+</html>

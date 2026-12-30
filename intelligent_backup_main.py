@@ -1,5 +1,11 @@
 import os
+import sys
 import time
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "convert":
+    from ib_core.ib_converter_cli import run_convert_cli
+
+    raise SystemExit(run_convert_cli(sys.argv[2:]))
 from threading import Thread
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
@@ -14,11 +20,15 @@ from ib_ui.reports.ib_properties_dialog import FolderPropertiesDialog
 from ib_ui.explorer.ib_ui_builder import MobileExplorerUIMixin
 from ib_ui.explorer.ib_explorer_browser import MobileExplorerBrowserMixin
 from ib_ui.explorer.ib_file_operations import MobileExplorerFileOpsMixin
+from ib_ui.explorer.ib_media_host_mixin import MobileExplorerMediaHostMixin
 from ib_core.ib_cli_runner import launch_application
 from ib_editor.ib_py_menu_mixin import open_python_item_in_editor
 from ib_ui.viewers.ib_md_menu_mixin import open_markdown_item_in_editor
 from ib_ui.viewers.ib_json_viewer_dialog import open_json_item_in_editor
 from ib_ui.viewers.ib_docx_viewer_dialog import open_docx_item_in_viewer
+from ib_ui.viewers.ib_pdf_viewer_dialog import open_pdf_item_in_viewer
+from ib_ui.viewers.ib_udf_viewer_dialog import open_udf_item_in_viewer
+from ib_ui.viewers.ib_udf_viewer_helpers import convert_docx_item_to_udf_ui, convert_udf_item_to_pdf_ui
 from ib_core.ib_safety_utils import (
     check_disk_space_for_tasks,
     cleanup_session_preview_dir,
@@ -27,12 +37,13 @@ from ib_core.ib_safety_utils import (
 from ib_ui.explorer.ib_theme import APP_TITLE
 
 
-class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMixin, MobileExplorerFileOpsMixin):
+class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMixin, MobileExplorerFileOpsMixin, MobileExplorerMediaHostMixin):
     """Mobil cihazları (MTP) ve yerel diskleri görüntüleyen, analiz eden ve yedekleyen ana uygulama sınıfı."""
 
-    def __init__(self):
+    def __init__(self, force_first_run: bool = False):
         """Uygulama penceresini, veritabanı bağlantısını ve tüm arayüz bileşenlerini başlatır."""
         super().__init__()
+        self._force_first_run = bool(force_first_run)
 
         self.title(APP_TITLE)
         self.geometry("1300x860+200+50")
@@ -59,7 +70,9 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
         self.cancel_analysis_requested = False
         self.last_ui_progress_time = 0.0
 
+        self.init_media_subsystem()
         self.build_main_ui()
+        self.setup_media_indicator()
         self.create_context_menu()
         self.protocol("WM_DELETE_WINDOW", self.on_app_close)
         self.refresh_drives()
@@ -78,76 +91,34 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
             ):
                 return
         self.cancel_analysis_requested = True
+        self.shutdown_media_engine()
         cleanup_session_preview_dir()
         self.destroy()
 
     def show_context_menu(self, event):
-        """Sağ tıklama menüsünü aktif moda göre dinamik olarak günceller veya sütun başlığında maskeli seçim açar."""
+        """Sağ tıklama menüsünü aktif kullanım modu ve dosya bağlamına göre dinamik olarak açar."""
         if self.file_list.identify_region(event.x, event.y) == "heading":
             self.open_column_mask_dialog(self.file_list.identify_column(event.x))
             return
         item = self.file_list.identify_row(event.y)
-        if item:
-            if self.current_items_data.get(item, {}).get("is_parent_nav"):
-                return
-            if item not in self.file_list.selection():
-                self.file_list.selection_set(item)
-            self.context_menu.delete(0, "end")
-            selected_items = self.get_selected_right_panel_items()
-            sel_count = len(selected_items)
-            if sel_count == 1 and not selected_items[0].get("is_folder"):
-                low_name = str(selected_items[0].get("name") or "").lower()
-                if low_name.endswith((".py", ".pyw")):
-                    self.context_menu.add_command(
-                        label="Düzenle",
-                        command=lambda it=selected_items[0]: open_python_item_in_editor(self, it),
-                    )
-                    self.context_menu.add_separator()
-                elif low_name.endswith((".md", ".markdown")):
-                    self.context_menu.add_command(
-                        label="MD Düzenle",
-                        command=lambda it=selected_items[0]: open_markdown_item_in_editor(self, it, read_only=False),
-                    )
-                    preview_open = bool(getattr(self, "show_preview_var", None) and self.show_preview_var.get())
-                    if not preview_open:
-                        self.context_menu.add_command(
-                            label="MD Göster",
-                            command=lambda it=selected_items[0]: open_markdown_item_in_editor(self, it, read_only=True),
-                        )
-                    self.context_menu.add_separator()
-                elif low_name.endswith((".json", ".jsonl", ".ndjson")):
-                    self.context_menu.add_command(
-                        label="JSON Düzenle",
-                        command=lambda it=selected_items[0]: open_json_item_in_editor(self, it),
-                    )
-                    self.context_menu.add_separator()
-                elif low_name.endswith(".docx"):
-                    self.context_menu.add_command(
-                        label="Göster (Word Okuyucu)",
-                        command=lambda it=selected_items[0]: open_docx_item_in_viewer(self, it),
-                    )
-                    self.context_menu.add_separator()
-            if self.get_active_profile_object() is None:
-                self.context_menu.add_command(label="Seçilenleri Analiz Et", command=self.start_analysis)
-            self.context_menu.add_command(label="Klasörü Profile Ekle", command=self.add_selected_folder_to_profile)
-            if sel_count >= 1:
-                sel_prof_lbl = f"Seçilen Dosyaları Profile Ekle ({sel_count})..." if sel_count > 1 else "Seçili Öğeyi Profile Ekle..."
-                add_items_cmd = getattr(self, "add_selected_items_to_profile", self.add_selected_folder_to_profile)
-                self.context_menu.add_command(label=sel_prof_lbl, command=add_items_cmd)
-            self.context_menu.add_command(label="Yedek Versiyonları / Geri Dön", command=self.open_selected_file_versions)
-
-            if sel_count >= 1:
-                self._populate_file_ops_menu(selected_items)
-                if self.file_ops_menu.index("end") is not None:
-                    self.context_menu.add_cascade(label="Dosya İşlemleri", menu=self.file_ops_menu)
-
-            self.context_menu.add_separator()
-            prop_label = f"Seçili Öğelerin Özellikleri ({sel_count})" if sel_count > 1 else "Özellikler"
-            self.context_menu.add_command(label=prop_label, command=self.show_file_properties)
-            try:
-                self.context_menu.tk_popup(event.x_root, event.y_root)
-            finally:
-                self.context_menu.grab_release()
+        if not item:
+            return
+        if self.current_items_data.get(item, {}).get("is_parent_nav"):
+            return
+        if item not in self.file_list.selection():
+            self.file_list.selection_set(item)
+        selected_items = self.get_selected_right_panel_items()
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_main import register_main_screen_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+        mgr = getattr(self, "menu_manager", None) or get_menu_manager(db=getattr(self, "db", None))
+        register_main_screen_catalog(mgr.catalog)
+        ctx = MenuContext.from_selection(selected_items)
+        MenuBuilder(manager=mgr, catalog=mgr.catalog).popup_context_menu(
+            self, "main", "file_list", event, ctx=ctx, theme_dict=get_theme()
+        )
 
     def _populate_file_ops_menu(self, selected_items):
         """Sağ tablo seçimine göre 'Dosya İşlemleri' alt menüsünü dinamik olarak doldurur."""
@@ -167,10 +138,10 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
                 self.file_ops_menu.add_command(label="Kopyala", command=self.copy_selected_files)
                 self.file_ops_menu.add_command(label="Taşı", command=self.move_selected_files)
                 self.file_ops_menu.add_separator()
-            self.file_ops_menu.add_command(label="🗜️ Sıkıştır", command=self.compress_selected_items)
+            self.file_ops_menu.add_command(label="Sıkıştır", command=self.compress_selected_items)
 
     def show_tree_context_menu(self, event):
-        """Soldaki klasör ağacında sağ tıklanan klasör için Özellikler ve Profile Ekle menüsünü açar."""
+        """Soldaki klasör ağacında sağ tıklanan klasör için süzülmüş bağlam menüsünü açar."""
         item = self.folder_tree.identify_row(event.y)
         if not item or self.folder_tree.item(item).get("text") == "...":
             return
@@ -178,21 +149,17 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
         tree_parts = self.get_folder_path_from_tree(item)
         if not tree_parts:
             return
-
-        self.context_menu.delete(0, "end")
-        self.context_menu.add_command(
-            label="Klasörü Profile Ekle",
-            command=lambda p=tree_parts: self.add_selected_folder_to_profile(override_parts=p)
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_main import register_main_screen_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+        mgr = getattr(self, "menu_manager", None) or get_menu_manager(db=getattr(self, "db", None))
+        register_main_screen_catalog(mgr.catalog)
+        ctx = MenuContext(extra={"tree_parts": tree_parts})
+        MenuBuilder(manager=mgr, catalog=mgr.catalog).popup_context_menu(
+            self, "main", "folder_tree", event, ctx=ctx, theme_dict=get_theme()
         )
-        self.context_menu.add_separator()
-        self.context_menu.add_command(
-            label="ℹ️ Özellikler",
-            command=lambda p=tree_parts: self.show_tree_folder_properties(p)
-        )
-        try:
-            self.context_menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            self.context_menu.grab_release()
 
     def show_tree_folder_properties(self, folder_parts):
         """Soldaki klasör ağacından seçilen klasör için canlı özellikler penceresini açar."""
@@ -226,6 +193,17 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
 
     def on_file_selection_changed(self, event):
         """Sağ listedeki dosya/klasör seçimi değiştiğinde seçili sayısını günceller ve manuel moddaysa analizi sıfırlar."""
+        sel = [
+            rid for rid in self.file_list.selection()
+            if not self.current_items_data.get(rid, {}).get("is_parent_nav")
+        ]
+        if len(sel) == 1:
+            self._file_list_sel_anchor = sel[0]
+        elif not sel:
+            self._file_list_sel_anchor = None
+        elif getattr(self, "_file_list_sel_anchor", None) not in sel:
+            foc = self.file_list.focus()
+            self._file_list_sel_anchor = foc if foc in sel else sel[0]
         self.update_selected_count_label()
         if self.get_active_profile_object() is None:
             self.invalidate_analysis()
@@ -237,6 +215,8 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
         self.last_analysis_summary = None
         if hasattr(self, "copy_btn"):
             self.copy_btn.configure(state="disabled", text="🚀 Yedekle")
+        if hasattr(self, "set_analysis_results_visibility"):
+            self.set_analysis_results_visibility(False)
         # Yedek sonrası rozetler sıfırlanır
         if not self.is_analyzing:
             if hasattr(self, "analysis_progress_bar"):
@@ -382,6 +362,8 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
                 hover_color="#7f0000"
             )
             self.copy_btn.configure(state="disabled")
+            if hasattr(self, "set_analysis_results_visibility"):
+                self.set_analysis_results_visibility(False)
             self.analysis_progress_bar.set(0.0)
             self.analysis_progress_label.configure(text="%0")
             self.set_status_text("🔍 Analiz yapılıyor...")
@@ -487,6 +469,8 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
             )
             self.set_status_text(f"⚠️ Analiz durduruldu ({tot_c} dosya)")
             self.copy_btn.configure(state="normal" if tot_c > 0 else "disabled")
+            if hasattr(self, "set_analysis_results_visibility"):
+                self.set_analysis_results_visibility(tot_c > 0)
             self._apply_batch_analysis_ui_state(summary)
             return
 
@@ -535,11 +519,15 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
         else:
             self.copy_btn.configure(state="disabled")
             self.set_status_text("Tamamlandı (Yeni dosya yok)")
+        if hasattr(self, "set_analysis_results_visibility"):
+            self.set_analysis_results_visibility(True)
         self._apply_batch_analysis_ui_state(summary)
 
     def on_analysis_failed(self, error_msg):
         """Analiz sırasında hata oluştuğunda kullanıcıyı bilgilendirir."""
         self.set_analyzing_ui_state(False)
+        if hasattr(self, "set_analysis_results_visibility"):
+            self.set_analysis_results_visibility(False)
         self.set_status_text("❌ Analiz hatası")
         messagebox.showerror("Analiz Hatası", f"Analiz sırasında hata oluştu:\n{error_msg}")
 

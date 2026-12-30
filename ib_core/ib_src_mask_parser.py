@@ -30,7 +30,7 @@ FILE_TYPE_GROUPS = {
     ),
     "document": (
         "Belge",
-        frozenset({".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".txt", ".rtf", ".csv", ".md", ".markdown"}),
+        frozenset({".pdf", ".doc", ".docx", ".udf", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".txt", ".rtf", ".csv", ".md", ".markdown"}),
     ),
     "code": (
         "Kod",

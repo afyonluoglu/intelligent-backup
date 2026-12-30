@@ -211,6 +211,25 @@ class DatabaseSearchMixin:
             )
         return [r["mask_text"] for r in rows]
 
+    def _delete_mask_history_row(self, table_name, mask_text):
+        """Belirtilen maske geçmişi tablosundan verilen maske kaydını siler; kayıt silindiyse True döndürür."""
+        if table_name not in _MASK_HISTORY_TABLES:
+            raise ValueError(f"Geçersiz maske geçmişi tablosu: {table_name}")
+        clean = str(mask_text or "").strip()
+        if not clean:
+            return False
+        with self.get_connection() as conn:
+            def _do_delete():
+                """Maske kaydını tablodan kaldırıp işlemi onaylar."""
+                cur = conn.execute(
+                    f"DELETE FROM {table_name} WHERE mask_text = ?",
+                    (clean,),
+                )
+                conn.commit()
+                return cur.rowcount > 0
+
+            return self._run_with_search_schema_retry(conn, _do_delete)
+
     def record_search_mask_usage(self, mask_text, max_items=MAX_RECENT_MASKS):
         """Kullanılan maskeyi geçmişe ekler veya günceller; en fazla max_items (15) kayıt tutar."""
         return self._record_mask_history_row("search_mask_history", mask_text, max_items=max_items)
@@ -219,6 +238,10 @@ class DatabaseSearchMixin:
         """Son kullanılan arama maskelerini en yeniden eskiye doğru liste olarak döndürür."""
         return self._get_recent_mask_history_rows("search_mask_history", limit=limit)
 
+    def delete_search_mask(self, mask_text):
+        """Verilen arama maskesini geçmiş tablosundan siler."""
+        return self._delete_mask_history_row("search_mask_history", mask_text)
+
     def record_search_exclude_mask_usage(self, mask_text, max_items=MAX_RECENT_MASKS):
         """Kullanılan hariç tutma maskesini geçmişe ekler veya günceller; en fazla max_items (15) kayıt tutar."""
         return self._record_mask_history_row("search_exclude_mask_history", mask_text, max_items=max_items)
@@ -226,6 +249,10 @@ class DatabaseSearchMixin:
     def get_recent_search_exclude_masks(self, limit=MAX_RECENT_MASKS):
         """Son kullanılan hariç tutma maskelerini en yeniden eskiye doğru liste olarak döndürür."""
         return self._get_recent_mask_history_rows("search_exclude_mask_history", limit=limit)
+
+    def delete_search_exclude_mask(self, mask_text):
+        """Verilen hariç tutma maskesini geçmiş tablosundan siler."""
+        return self._delete_mask_history_row("search_exclude_mask_history", mask_text)
 
     def get_search_presets(self):
         """Kayıtlı Gelişmiş Arama şablonlarını listeler."""

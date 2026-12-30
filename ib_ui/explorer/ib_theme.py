@@ -14,7 +14,7 @@ THEME_ORDER = ("dark", "light", "solarized_light", "gruvbox", "forest", "rose_pi
 THEMES: Dict[str, Dict[str, str]] = {
     "dark": {
         "key": "dark",
-        "label": "🌙 Koyu (Klasik)",
+        "label": "Koyu (Klasik)",
         "appearance_mode": "dark",
         "bg_primary": "#181b20",
         "bg_surface": "#232730",
@@ -55,7 +55,7 @@ THEMES: Dict[str, Dict[str, str]] = {
     },
     "light": {
         "key": "light",
-        "label": "☀️ Açık (Modern)",
+        "label": "Açık (Modern)",
         "appearance_mode": "light",
         "bg_primary": "#f3f6fa",
         "bg_surface": "#e7edf5",
@@ -96,7 +96,7 @@ THEMES: Dict[str, Dict[str, str]] = {
     },
     "solarized_light": {
         "key": "solarized_light",
-        "label": "🏜️ Solarized Light (Sıcak Krem)",
+        "label": "Solarized Light (Sıcak Krem)",
         "appearance_mode": "light",
         "bg_primary": "#eee8d5",
         "bg_surface": "#f5efdc",
@@ -137,7 +137,7 @@ THEMES: Dict[str, Dict[str, str]] = {
     },
     "gruvbox": {
         "key": "gruvbox",
-        "label": "🍂 Gruvbox (Toprak & Kehribar)",
+        "label": "Gruvbox (Toprak & Kehribar)",
         "appearance_mode": "dark",
         "bg_primary": "#1d2021",
         "bg_surface": "#282828",
@@ -178,7 +178,7 @@ THEMES: Dict[str, Dict[str, str]] = {
     },
     "forest": {
         "key": "forest",
-        "label": "🌲 Everforest (Zümrüt Yeşil)",
+        "label": "Everforest (Zümrüt Yeşil)",
         "appearance_mode": "dark",
         "bg_primary": "#19241f",
         "bg_surface": "#22312a",
@@ -219,7 +219,7 @@ THEMES: Dict[str, Dict[str, str]] = {
     },
     "rose_pine": {
         "key": "rose_pine",
-        "label": "🍷 Rosé Pine (Bordo & Gül)",
+        "label": "Rosé Pine (Bordo & Gül)",
         "appearance_mode": "dark",
         "bg_primary": "#1f151d",
         "bg_surface": "#2b1d28",
@@ -371,25 +371,29 @@ def apply_theme_to_app(app: Any, theme_key: str) -> Dict[str, str]:
 
     if hasattr(app, "file_list") and app.file_list is not None:
         try:
-            app.file_list.tag_configure("row_python", foreground=theme["row_python_fg"])
-            app.file_list.tag_configure("row_markdown", foreground=theme["row_markdown_fg"])
-            app.file_list.tag_configure("row_json", foreground=theme["row_json_fg"])
-            app.file_list.tag_configure("row_word", foreground=theme["row_word_fg"])
+            from ib_ui.explorer.ib_file_type_colors import configure_tree_file_type_tags
+            configure_tree_file_type_tags(app.file_list)
         except Exception:
             pass
 
-    for menu_attr in ("genel_menu", "view_menu", "theme_menu", "tools_menu", "help_menu", "context_menu", "file_ops_menu"):
-        menu_obj = getattr(app, menu_attr, None)
-        if menu_obj is not None:
-            try:
-                menu_obj.configure(
-                    background=theme["menu_bg"],
-                    foreground=theme["menu_fg"],
-                    activebackground=theme["menu_active_bg"],
-                    activeforeground=theme["menu_active_fg"],
-                )
-            except Exception:
-                pass
+    if hasattr(app, "refresh_dynamic_menus"):
+        try:
+            app.refresh_dynamic_menus()
+        except Exception:
+            pass
+    else:
+        for menu_attr in ("genel_menu", "view_menu", "theme_menu", "tools_menu", "editor_menu", "help_menu", "context_menu", "file_ops_menu"):
+            menu_obj = getattr(app, menu_attr, None)
+            if menu_obj is not None:
+                try:
+                    menu_obj.configure(
+                        background=theme["menu_bg"],
+                        foreground=theme["menu_fg"],
+                        activebackground=theme["menu_active_bg"],
+                        activeforeground=theme["menu_active_fg"],
+                    )
+                except Exception:
+                    pass
 
     if hasattr(app, "selected_count_label") and app.selected_count_label is not None:
         try:
@@ -400,6 +404,13 @@ def apply_theme_to_app(app: Any, theme_key: str) -> Dict[str, str]:
         try:
             app._last_breadcrumb_sig = None
             app.refresh_content_path_label()
+        except Exception:
+            pass
+
+    bookmarks_bar = getattr(app, "bookmarks_bar", None)
+    if bookmarks_bar is not None and hasattr(bookmarks_bar, "apply_theme"):
+        try:
+            bookmarks_bar.apply_theme(theme["key"])
         except Exception:
             pass
 

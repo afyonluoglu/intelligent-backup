@@ -1,7 +1,9 @@
+import html
 import os
 import re
 import tkinter as tk
 import webbrowser
+from ib_core.ib_md_constants import ALERT_STYLES, EMOJI_MAP, _slugify
 from ib_editor.ib_syntax_highlighter import highlight_python_syntax_range, setup_python_syntax_tags, insert_python_color_swatches
 from ib_ui.viewers.ib_md_emoji_renderer import (
     build_emoji_table_cell,
@@ -23,22 +25,6 @@ from ib_ui.viewers.ib_md_render_utils import (
     _setup_markdown_tags,
 )
 
-EMOJI_MAP = {
-    ":rocket:": "🚀", ":smile:": "😄", ":tada:": "🎉", ":fire:": "🔥",
-    ":check:": "✅", ":white_check_mark:": "✅", ":x:": "❌", ":warning:": "⚠️",
-    ":bulb:": "💡", ":book:": "📘", ":star:": "⭐", ":heart:": "❤️",
-    ":thumbsup:": "👍", ":eyes:": "👀", ":gear:": "⚙️", ":folder:": "📁",
-    ":file_folder:": "📁", ":memo:": "📝", ":sparkles:": "✨", ":bug:": "🐛",
-}
-
-ALERT_STYLES = {
-    "NOTE": ("ℹ️ Not", "#1f3a5f", "#58a6ff"),
-    "TIP": ("💡 İpucu", "#1b3a24", "#66bb6a"),
-    "IMPORTANT": ("❗ Önemli", "#3b2354", "#c084fc"),
-    "WARNING": ("⚠️ Uyarı", "#4a3b10", "#ffb74d"),
-    "CAUTION": ("🚨 Dikkat", "#4a1c1c", "#ef9a9a"),
-}
-
 INLINE_PATTERN = re.compile(
     r"(\\[\\`*_{}\[\]()#+\-.!~])"
     r"|(`[^`]+`)"
@@ -50,18 +36,17 @@ INLINE_PATTERN = re.compile(
     r"|((?<!\*)\*\*(?!\s)(?:(?!\*\*|<|>)[^\n])+(?<!\s)\*\*(?!\*)|(?<!\w)__(?!\s)[^_\n<>]+(?<!\s)__(?!\w))"
     r"|((?<!\*)(?<!\w)\*(?!\s)(?!\.[a-zA-Z0-9])(?=[^*\n<>]*\w)[^*\n<>]+(?<!\s)\*(?!\*)|(?<!\w)_(?!\s)(?=[^_\n<>]*\w)[^_\n<>]+(?<!\s)_(?!\w))"
     r"|(~~[^~\n<>]+~~)"
-    r"|(<sub>.*?</sub>|<sup>.*?</sup>|<u>.*?</u>)"
+    r"|((?i:<sub>.*?</sub>|<sup>.*?</sup>|<u>.*?</u>))"
     r"|(<span\s+style=[\"'][^\"']*[\"']\s*>.*?</span>)"
     r"|(:[a-zA-Z0-9_+-]+:)"
     r"|((?i:<a\s+[^>]*href=[\"'][^\"']*[\"'][^>]*>.*?</a>))"
     r"|((?i:<img\s+[^>]+/?>))"
+    r"|((?i:<b>.*?</b>|<strong>.*?</strong>))"
+    r"|((?i:<i>.*?</i>|<em>.*?</em>))"
+    r"|((?i:<del>.*?</del>|<s>.*?</s>))"
+    r"|((?i:<code>.*?</code>|<kbd>.*?</kbd>))"
+    r"|((?i:<br\s*/?>))"
 )
-
-
-def _slugify(text):
-    """Başlık metnini Markdown iç bağlantı (#anchor) kimliğine dönüştürür."""
-    cleaned = re.sub(r"[^\w\s-]", "", text.strip().lower())
-    return re.sub(r"\s+", "-", cleaned).strip("-")
 
 
 def _bind_link(tb, tag_name, target, anchors):
@@ -91,7 +76,7 @@ def _insert_inline(tb, text, base_tags, refs, anchors, dyn_counter, base_dir=Non
     pos = 0
     for m in INLINE_PATTERN.finditer(text):
         if m.start() > pos:
-            insert_text_with_color_emojis(tb, text[pos:m.start()], base_tags, base_size=bs)
+            insert_text_with_color_emojis(tb, html.unescape(text[pos:m.start()]), base_tags, base_size=bs)
         tok = m.group(0)
         if m.group(1):  # Kaçış karakteri \* vb.
             tb.insert("end", tok[1:], tuple(base_tags))
@@ -151,9 +136,16 @@ def _insert_inline(tb, text, base_tags, refs, anchors, dyn_counter, base_dir=Non
         elif m.group(10):  # ~~strike~~
             tb.insert("end", tok[2:-2], tuple(base_tags) + ("md_strike",))
         elif m.group(11):  # <sub> / <sup> / <u>
-            inner_txt = re.sub(r"</?(?:sub|sup|u)>", "", tok)
-            sub_tag = "md_sub" if tok.startswith("<sub>") else ("md_sup" if tok.startswith("<sup>") else "md_underline")
-            tb.insert("end", inner_txt, tuple(base_tags) + (sub_tag,))
+            tok_low = tok.lower()
+            inner_txt = re.sub(r"(?i)^<(?:sub|sup|u)>|</(?:sub|sup|u)>$", "", tok)
+            sub_tag = "md_sub" if tok_low.startswith("<sub>") else ("md_sup" if tok_low.startswith("<sup>") else "md_underline")
+            if _depth < 4 and INLINE_PATTERN.search(inner_txt):
+                _insert_inline(
+                    tb, inner_txt, list(base_tags) + [sub_tag], refs, anchors, dyn_counter,
+                    base_dir=base_dir, img_max_w=img_max_w, _depth=_depth + 1,
+                )
+            else:
+                insert_text_with_color_emojis(tb, html.unescape(inner_txt), tuple(base_tags) + (sub_tag,), base_size=bs)
         elif m.group(12):  # <span style="...">...</span>
             sm = re.match(r"<span\s+style=[\"']([^\"']*)[\"']\s*>(.*?)</span>", tok, re.I | re.S)
             if sm:
@@ -179,14 +171,50 @@ def _insert_inline(tb, text, base_tags, refs, anchors, dyn_counter, base_dir=Non
                 tb, tok, base_tags, anchors, dyn_counter, base_dir, img_max_w,
                 _load_md_photo, _bind_link, standalone=False,
             )
+        elif m.group(16):  # HTML <b> / <strong>
+            inner_b = re.sub(r"(?i)^<(?:b|strong)>|</(?:b|strong)>$", "", tok)
+            next_tag = "md_bold_italic" if "md_italic" in base_tags else "md_bold"
+            if _depth < 4 and INLINE_PATTERN.search(inner_b):
+                _insert_inline(
+                    tb, inner_b, list(base_tags) + [next_tag], refs, anchors, dyn_counter,
+                    base_dir=base_dir, img_max_w=img_max_w, _depth=_depth + 1,
+                )
+            else:
+                insert_text_with_color_emojis(tb, html.unescape(inner_b), tuple(base_tags) + (next_tag,), base_size=bs)
+        elif m.group(17):  # HTML <i> / <em>
+            inner_i = re.sub(r"(?i)^<(?:i|em)>|</(?:i|em)>$", "", tok)
+            next_tag = "md_bold_italic" if "md_bold" in base_tags else "md_italic"
+            if _depth < 4 and INLINE_PATTERN.search(inner_i):
+                _insert_inline(
+                    tb, inner_i, list(base_tags) + [next_tag], refs, anchors, dyn_counter,
+                    base_dir=base_dir, img_max_w=img_max_w, _depth=_depth + 1,
+                )
+            else:
+                insert_text_with_color_emojis(tb, html.unescape(inner_i), tuple(base_tags) + (next_tag,), base_size=bs)
+        elif m.group(18):  # HTML <del> / <s>
+            inner_s = re.sub(r"(?i)^<(?:del|s)>|</(?:del|s)>$", "", tok)
+            if _depth < 4 and INLINE_PATTERN.search(inner_s):
+                _insert_inline(
+                    tb, inner_s, list(base_tags) + ["md_strike"], refs, anchors, dyn_counter,
+                    base_dir=base_dir, img_max_w=img_max_w, _depth=_depth + 1,
+                )
+            else:
+                insert_text_with_color_emojis(tb, html.unescape(inner_s), tuple(base_tags) + ("md_strike",), base_size=bs)
+        elif m.group(19):  # HTML <code> / <kbd>
+            inner_c = re.sub(r"(?i)^<(?:code|kbd)>|</(?:code|kbd)>$", "", tok)
+            tb.insert("end", f" {html.unescape(inner_c)} ", tuple(base_tags) + ("md_code_inline",))
+        elif m.group(20):  # HTML <br> / <br/>
+            if text[m.end():].strip() or _depth > 0:
+                tb.insert("end", "\n", tuple(base_tags))
         pos = m.end()
 
     if pos < len(text):
-        insert_text_with_color_emojis(tb, text[pos:], base_tags, base_size=bs)
+        insert_text_with_color_emojis(tb, html.unescape(text[pos:]), base_tags, base_size=bs)
 
 
 def _render_image_gallery_row(tb, cells, base_dir, max_cell_w=380):
     """Görsel içeren HTML veya Markdown tablo satırını yan yana görsel kartları olarak çizer."""
+    bs = max(9, min(22, int(getattr(tb, "_md_base_size", 11))))
     row_frame = tk.Frame(tb, bg="#1d222b", bd=0, padx=6, pady=6)
     placed = False
     export_cells = []
@@ -200,11 +228,11 @@ def _render_image_gallery_row(tb, cells, base_dir, max_cell_w=380):
             tk.Label(cell_fr, image=photo, bg="#232933", bd=0).pack()
             placed = True
         else:
-            tk.Label(cell_fr, text=f"🖼️ [{caption or src}]", bg="#232933", fg="#58a6ff", font=("Segoe UI", 10)).pack()
+            tk.Label(cell_fr, text=f"🖼️ [{caption or src}]", bg="#232933", fg="#58a6ff", font=("Segoe UI", bs)).pack()
         if caption:
             tk.Label(
                 cell_fr, text=caption, bg="#232933", fg="#e6edf3",
-                font=("Segoe UI", 10, "bold"), wraplength=max(160, w_lim), justify="center"
+                font=("Segoe UI", bs, "bold"), wraplength=max(160, w_lim), justify="center"
             ).pack(pady=(4, 0))
     if placed or cells:
         setattr(row_frame, "_md_export_meta", {"kind": "image_gallery", "cells": export_cells})
@@ -286,12 +314,13 @@ def _render_table(tb, table_lines, base_dir=None, img_max_w=400):
     def _clean_cell(txt):
         return re.sub(r"[`*]", "", txt).strip()
 
-    tbl_em_px = max(14, int(round(getattr(tb, "_md_base_size", 11) * 1.35)))
+    bs = max(9, min(22, int(getattr(tb, "_md_base_size", 11))))
+    tbl_em_px = max(14, int(round(bs * 1.35)))
     for c_idx in range(col_count):
         h_txt = _clean_cell(header[c_idx] if c_idx < len(header) else "")
         lbl = build_emoji_table_cell(
             tbl, tb, h_txt, bg="#1f3a5f", fg="#ffffff",
-            font=("Segoe UI", 10, "bold"), wraplength=col_wrap, padx=8, pady=5, emoji_px=tbl_em_px,
+            font=("Segoe UI", bs, "bold"), wraplength=col_wrap, padx=8, pady=5, emoji_px=tbl_em_px,
         )
         lbl.grid(row=0, column=c_idx, sticky="nsew", padx=1, pady=1)
 
@@ -301,7 +330,7 @@ def _render_table(tb, table_lines, base_dir=None, img_max_w=400):
             c_txt = _clean_cell(r[c_idx] if c_idx < len(r) else "")
             lbl = build_emoji_table_cell(
                 tbl, tb, c_txt, bg=row_bg, fg="#e6edf3",
-                font=("Segoe UI", 10), wraplength=col_wrap, padx=8, pady=4, emoji_px=tbl_em_px,
+                font=("Segoe UI", bs), wraplength=col_wrap, padx=8, pady=4, emoji_px=tbl_em_px,
             )
             lbl.grid(row=r_idx + 1, column=c_idx, sticky="nsew", padx=1, pady=1)
 
@@ -402,10 +431,10 @@ def render_markdown_to_text(textbox, md_text, base_size=11, toc_out=None, base_d
                 tb.insert("end", "\n")
             i = next_i
             continue
-        m_html_img = re.match(r"^<img\s+([^>]+)/?>\s*$", stripped, re.I)
+        m_html_img = re.match(r"^(<img\s+[^>]+/?>)\s*(?:<br\s*/?>\s*)*$", stripped, re.I)
         if m_html_img:
             render_html_img_inline(
-                tb, stripped, _align_tags(["md_body"]), anchors, dyn_counter,
+                tb, m_html_img.group(1), _align_tags(["md_body"]), anchors, dyn_counter,
                 base_dir, int(img_max_w * 1.7), _load_md_photo, _bind_link, standalone=True,
             )
             i += 1

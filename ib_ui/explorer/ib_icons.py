@@ -18,14 +18,21 @@ def apply_treeview_heading_style(
     hover_bg=None,
     pressed_bg=None,
 ):
-    """Treeview sütun başlıkları için aktif tema ve okunabilir fare üzeri (hover) rengini uygular."""
+    """Treeview sütun başlıkları ve satırları için merkezi font boyutunu, aktif temayı ve hover rengini uygular."""
+    from ib_ui.explorer.ib_table_style import (
+        compute_table_rowheight,
+        get_table_body_font,
+        get_table_heading_font,
+        register_treeview_style,
+    )
+
+    body_style = register_treeview_style(heading_style)
     bg = background or TREEVIEW_HEADING_BG
     fg = foreground or TREEVIEW_HEADING_FG
     h_bg = hover_bg or TREEVIEW_HEADING_HOVER_BG
     p_bg = pressed_bg or TREEVIEW_HEADING_PRESSED_BG
-    cfg = {"background": bg, "foreground": fg}
-    if font is not None:
-        cfg["font"] = font
+    style.configure(body_style, font=get_table_body_font(), rowheight=compute_table_rowheight())
+    cfg = {"background": bg, "foreground": fg, "font": get_table_heading_font()}
     style.configure(heading_style, **cfg)
     style.map(
         heading_style,

@@ -72,6 +72,8 @@ class SearchConfig:
     content_max_mb: float = 20.0
     search_in_zip: bool = False
     search_in_docx: bool = True
+    search_in_udf: bool = True
+    search_in_pdf: bool = True
 
 
 @dataclass
@@ -315,6 +317,8 @@ class AdvancedSearchEngine:
                 invert_match=bool(config.content_invert_match),
                 max_file_mb=float(config.content_max_mb or 20.0),
                 search_in_docx=bool(config.search_in_docx),
+                search_in_udf=bool(config.search_in_udf),
+                search_in_pdf=bool(getattr(config, "search_in_pdf", True)),
             )
             content_pattern = compile_content_pattern(content_opts)
 
@@ -463,7 +467,9 @@ class AdvancedSearchEngine:
                                     item.match_summary = "İçermiyor"
                                 elif not cres.lines:
                                     item.match_summary = "Eşleşti"
-                                elif cres.encoding == "docx-xml":
+                                elif cres.encoding == "pdf-text":
+                                    item.match_summary = f"{len({ml.line_no for ml in cres.lines})} sayfa"
+                                elif cres.encoding in ("docx-xml", "udf-xml"):
                                     item.match_summary = f"{len(cres.lines)} paragraf"
                                 else:
                                     item.match_summary = f"{len(cres.lines)} satır"

@@ -148,8 +148,11 @@ class JsonViewerDialog(
         self.grab_set()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
 
+        self._get_menu_manager()
         self.build_ui()
+        self._bind_json_toolbar_widgets()
         self._build_json_menubar()
+        self.menu_manager.register_window(self, refresh_callback=self.refresh_dynamic_menus)
         self._bind_window_shortcuts()
         self.enable_window_maximize()
         self.apply_editor_font_size()
@@ -226,48 +229,38 @@ class JsonViewerDialog(
         return "break"
 
     def _bind_window_shortcuts(self):
-        """JSON editörü pencere düzeyindeki tüm klavye kısayollarını bağlar."""
+        """JSON editörü pencere düzeyindeki tüm klavye kısayollarını ShortcutGuard korumasıyla bağlar."""
+        mgr = self._get_menu_manager()
+
+        def _gbind(seqs, item_id, cb):
+            mgr.bind_guarded(self, seqs, item_id, cb)
+
         self.bind("<Escape>", self._on_escape_key)
-        self.bind("<Control-n>", lambda _e=None: (self.new_json_document() if not self.read_only else None, "break")[1])
-        self.bind("<Control-N>", lambda _e=None: (self.new_json_document() if not self.read_only else None, "break")[1])
-        self.bind("<Control-o>", lambda _e=None: (self.open_json_file_dialog() if not self.read_only else None, "break")[1])
-        self.bind("<Control-O>", lambda _e=None: (self.open_json_file_dialog() if not self.read_only else None, "break")[1])
-        self.bind("<Control-s>", lambda _e=None: (self.save_file(), "break")[1])
-        self.bind("<Control-S>", lambda _e=None: (self.save_file(), "break")[1])
-        self.bind("<Control-Shift-s>", lambda _e=None: (self.save_file_as() if not self.read_only else None, "break")[1])
-        self.bind("<Control-Shift-S>", lambda _e=None: (self.save_file_as() if not self.read_only else None, "break")[1])
-        self.bind("<Control-r>", lambda _e=None: (self.reload_from_disk(), "break")[1])
-        self.bind("<Control-R>", lambda _e=None: (self.reload_from_disk(), "break")[1])
-        self.bind("<Control-e>", lambda _e=None: (self.on_mode_button_click(), "break")[1])
-        self.bind("<Control-E>", lambda _e=None: (self.on_mode_button_click(), "break")[1])
-        self.bind("<Control-f>", lambda _e=None: self._focus_search())
-        self.bind("<Control-F>", lambda _e=None: self._focus_search())
-        self.bind("<Control-h>", lambda _e=None: self.toggle_replace_bar())
-        self.bind("<Control-H>", lambda _e=None: self.toggle_replace_bar())
         self.bind("<F3>", lambda _e=None: (self.find_next(), "break")[1])
         self.bind("<Shift-F3>", lambda _e=None: (self.find_prev(), "break")[1])
-        self.bind("<F7>", lambda _e=None: (self.run_json_validation(interactive=True), "break")[1])
-        self.bind("<F1>", lambda _e=None: (self.open_json_help(), "break")[1])
-        self.bind("<Control-g>", lambda _e=None: (self.goto_line_dialog(), "break")[1])
-        self.bind("<Control-G>", lambda _e=None: (self.goto_line_dialog(), "break")[1])
-        self.bind("<Control-Shift-f>", lambda _e=None: (self.format_pretty_json(), "break")[1])
-        self.bind("<Control-Shift-F>", lambda _e=None: (self.format_pretty_json(), "break")[1])
-        self.bind("<Control-Shift-m>", lambda _e=None: (self.minify_current_json(), "break")[1])
-        self.bind("<Control-Shift-M>", lambda _e=None: (self.minify_current_json(), "break")[1])
-        self.bind("<Control-Shift-d>", lambda _e=None: (self.toggle_json_live_diff() if not self.read_only else None, "break")[1])
-        self.bind("<Control-Shift-D>", lambda _e=None: (self.toggle_json_live_diff() if not self.read_only else None, "break")[1])
-        self.bind("<Control-Shift-v>", lambda _e=None: (self.open_json_version_compare(), "break")[1])
-        self.bind("<Control-Shift-V>", lambda _e=None: (self.open_json_version_compare(), "break")[1])
-        self.bind("<Alt-z>", lambda _e=None: (self.toggle_wrap(), "break")[1])
-        self.bind("<Alt-Z>", lambda _e=None: (self.toggle_wrap(), "break")[1])
-        self.bind("<Control-plus>", lambda _e=None: (self.change_font_size(1), "break")[1])
-        self.bind("<Control-equal>", lambda _e=None: (self.change_font_size(1), "break")[1])
-        self.bind("<Control-minus>", lambda _e=None: (self.change_font_size(-1), "break")[1])
-        self.bind("<Control-0>", lambda _e=None: (self.change_font_size(13 - self.font_size), "break")[1])
         self.bind("<Control-MouseWheel>", lambda e: (self.change_font_size(1 if getattr(e, "delta", 0) > 0 else -1), "break")[1])
-        self.bind("<Control-w>", lambda _e=None: (self._on_close(), "break")[1])
-        self.bind("<Control-W>", lambda _e=None: (self._on_close(), "break")[1])
         self.bind("<FocusIn>", self._on_window_focus_in)
+
+        _gbind(("<Control-n>", "<Control-N>"), "json.file.new", lambda _e=None: (self.new_json_document() if not self.read_only else None, "break")[1])
+        _gbind(("<Control-o>", "<Control-O>"), "json.file.open", lambda _e=None: (self.open_json_file_dialog() if not self.read_only else None, "break")[1])
+        _gbind(("<Control-s>", "<Control-S>"), "json.file.save", lambda _e=None: (self.save_file(), "break")[1])
+        _gbind(("<Control-Shift-s>", "<Control-Shift-S>"), "json.file.save_as", lambda _e=None: (self.save_file_as() if not self.read_only else None, "break")[1])
+        _gbind(("<Control-r>", "<Control-R>"), "json.file.reload", lambda _e=None: (self.reload_from_disk(), "break")[1])
+        _gbind(("<Control-e>", "<Control-E>"), "json.file.toggle_mode", lambda _e=None: (self.on_mode_button_click(), "break")[1])
+        _gbind(("<Control-f>", "<Control-F>"), "json.edit.find", lambda _e=None: self._focus_search())
+        _gbind(("<Control-h>", "<Control-H>"), "json.edit.replace", lambda _e=None: self.toggle_replace_bar())
+        _gbind("<F7>", "json.format.validate", lambda _e=None: (self.run_json_validation(interactive=True), "break")[1])
+        _gbind("<F1>", "json.help.guide", lambda _e=None: (self.open_json_help(), "break")[1])
+        _gbind(("<Control-g>", "<Control-G>"), "json.edit.goto_line", lambda _e=None: (self.goto_line_dialog(), "break")[1])
+        _gbind(("<Control-Shift-f>", "<Control-Shift-F>"), "json.format.pretty", lambda _e=None: (self.format_pretty_json(), "break")[1])
+        _gbind(("<Control-Shift-m>", "<Control-Shift-M>"), "json.format.minify", lambda _e=None: (self.minify_current_json(), "break")[1])
+        _gbind(("<Control-Shift-d>", "<Control-Shift-D>"), "json.backup.live_diff", lambda _e=None: (self.toggle_json_live_diff() if not self.read_only else None, "break")[1])
+        _gbind(("<Control-Shift-v>", "<Control-Shift-V>"), "json.backup.versions", lambda _e=None: (self.open_json_version_compare(), "break")[1])
+        _gbind(("<Alt-z>", "<Alt-Z>"), "json.view.wrap", lambda _e=None: (self.toggle_wrap(), "break")[1])
+        _gbind(("<Control-plus>", "<Control-equal>"), "json.view.font_inc", lambda _e=None: (self.change_font_size(1), "break")[1])
+        _gbind("<Control-minus>", "json.view.font_dec", lambda _e=None: (self.change_font_size(-1), "break")[1])
+        _gbind("<Control-0>", "json.view.font_reset", lambda _e=None: (self.change_font_size(13 - self.font_size), "break")[1])
+        _gbind(("<Control-w>", "<Control-W>"), "json.file.close", lambda _e=None: (self._on_close(), "break")[1])
 
     def _populate_code(self):
         """Başlangıç JSON metnini kod alanına yükler, renklendirir ve doğrular."""
@@ -481,21 +474,21 @@ class JsonViewerDialog(
         self._copy_full_text_to_clipboard("JSON içeriğinin tamamı panoya kopyalandı.")
 
     def show_context_menu(self, event):
-        """Kod alanında sağ tık bağlam menüsünü aktif moda göre gösterir."""
-        self.context_menu.delete(0, "end")
-        if not self.read_only:
-            self.context_menu.add_command(label="↩️ Geri Al (Ctrl+Z)", command=self.undo_edit)
-            self.context_menu.add_command(label="↪️ Yinele (Ctrl+Y)", command=self.redo_edit)
-            self.context_menu.add_separator()
-            self.context_menu.add_command(label="✨ Güzel Biçimlendir (Ctrl+Shift+F)", command=lambda: self.format_pretty_json())
-            self.context_menu.add_command(label="🗜️ Sıkıştır (Ctrl+Shift+M)", command=self.minify_current_json)
-            self.context_menu.add_command(label="🔤 Anahtarları Sırala (A→Z)", command=lambda: self.format_pretty_json(sort_keys=True))
-            self.context_menu.add_separator()
-        self.context_menu.add_command(label="📋 Kopyala (Ctrl+C)", command=self.copy_selected_text)
-        self.context_menu.add_command(label="📑 Tüm JSON'ı Kopyala", command=self.copy_all_json)
-        self.context_menu.add_command(label="📍 Satıra Git... (Ctrl+G)", command=self.goto_line_dialog)
-        self.context_menu.add_command(label="⏎ Satır Kaydırma (Alt+Z)", command=self.toggle_wrap)
-        self._popup_context_menu(event)
+        """Kod alanında sağ tık bağlam menüsünü aktif moda ve kullanım moduna göre MenuBuilder ile gösterir."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_editors import register_json_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager()
+        register_json_editor_catalog(mgr.catalog)
+        ctx = MenuContext(read_only=bool(self.read_only))
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "json_editor", "code_ctx", ctx=ctx, theme_dict=get_theme()
+        )
+        if menu is not None:
+            self.context_menu = menu
+            self._popup_context_menu(event)
 
     def _cancel_pending_timers(self):
         """Pencere kapanırken debouncer ve ağaç atlama vurgusu zamanlayıcılarını iptal eder."""

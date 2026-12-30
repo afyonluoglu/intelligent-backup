@@ -1,11 +1,8 @@
 """Komut satırı (--run-profile) zamanlanmış yedekleme ve tek örnekli GUI başlatıcı modülü."""
 
 import argparse
-from tkinter import messagebox
+import sys
 from typing import Any, List, Optional
-import customtkinter as ctk
-import pythoncom
-import win32com.client
 
 from ib_core.ib_backup_engine import BackupAnalyzer
 from ib_core.ib_copy_engine import BackupCopyEngine
@@ -27,13 +24,23 @@ _logger = get_logger("ib_cli_runner")
 
 
 def parse_cli_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    """Komut satırı argümanlarını (--run-profile, --dry-run, --db, --version) ayrıştırır."""
+    """Komut satırı argümanlarını (--run-profile, --dry-run, --db, --version, --reset-menu-mode, --first-run) ayrıştırır."""
     parser = argparse.ArgumentParser(prog="intelligent_backup_main.py")
     parser.add_argument("--run-profile", dest="run_profile", default="", help="Belirtilen yedekleme profilini arayüzsüz çalıştırır.")
     parser.add_argument("--dry-run", dest="dry_run", action="store_true", help="Yalnızca analiz yapar, dosya kopyalamaz.")
     parser.add_argument("--db", dest="db_path", default=None, help="Opsiyonel SQLite veritabanı yolu.")
     parser.add_argument("--version", action="store_true", help="Uygulama sürüm numarasını gösterir.")
+    parser.add_argument("--reset-menu-mode", dest="reset_menu_mode", action="store_true", help="Aktif kullanım modunu Gelişmiş Kullanım'a sıfırlar.")
+    parser.add_argument("--first-run", dest="force_first_run", action="store_true", help="İlk açılış Kullanım Modu Seçimi penceresini test amacıyla zorla açar.")
     return parser.parse_args(argv)
+
+
+def reset_menu_mode_in_db(db_path: Optional[str] = None) -> None:
+    """Acil kurtarma için veritabanındaki aktif kullanım modunu Gelişmiş Kullanım olarak sıfırlar."""
+    from ib_core.ib_menu_manager import MODE_ADVANCED, SETTING_ACTIVE_MENU_MODE
+    db = BackupDatabase(db_path=db_path)
+    db.set_setting(SETTING_ACTIVE_MENU_MODE, MODE_ADVANCED)
+    _logger.info("CLI: Aktif kullanım modu --reset-menu-mode ile Gelişmiş Kullanım'a sıfırlandı.")
 
 
 def _resolve_rule_source_path_for_check(rule):
@@ -180,16 +187,27 @@ def _run_profile_headless_locked(profile_name: str, db_path: Optional[str] = Non
 
 
 def launch_application(app_cls: Any, argv: Optional[List[str]] = None) -> int:
-    """Argümanlara göre CLI zamanlanmış yedekleme modunu veya tek örnekli GUI uygulamasını başlatır."""
-    args = parse_cli_args(argv)
+    """Argümanlara göre UI'sız 'convert' modunu, zamanlanmış yedekleme modunu veya GUI uygulamasını başlatır."""
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if raw_argv and raw_argv[0] == "convert":
+        from ib_core.ib_converter_cli import run_convert_cli
+
+        return run_convert_cli(raw_argv[1:])
+
+    args = parse_cli_args(raw_argv)
     if args.version:
         print(f"Intelligent Backup v{__version__}")
         return 0
     if args.run_profile:
         return run_profile_headless(args.run_profile, db_path=args.db_path, dry_run=args.dry_run)
+    if args.reset_menu_mode:
+        reset_menu_mode_in_db(db_path=args.db_path)
 
     instance_lock = SingleInstanceLock()
     if not instance_lock.acquire():
+        from tkinter import messagebox
+        import customtkinter as ctk
+
         warn_root = ctk.CTk()
         warn_root.withdraw()
         messagebox.showwarning(
@@ -200,7 +218,7 @@ def launch_application(app_cls: Any, argv: Optional[List[str]] = None) -> int:
         return 0
 
     try:
-        app = app_cls()
+        app = app_cls(force_first_run=True) if args.force_first_run else app_cls()
         app.mainloop()
     finally:
         cleanup_session_preview_dir()

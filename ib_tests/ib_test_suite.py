@@ -295,7 +295,7 @@ class TestFileOperationsAndUI(unittest.TestCase):
 
                 app.selected = [{"name": "a.txt", "is_folder": False}, {"name": "sub_folder", "is_folder": True}]
                 MobileFileExplorer._populate_file_ops_menu(app, app.selected)
-                self.assertEqual(_labels(), ["🗜️ Sıkıştır"])
+                self.assertEqual(_labels(), ["Sıkıştır"])
 
                 app.selected = [{"name": "a.txt", "is_folder": False}]
                 with patch.object(app, "_ask_text_input", return_value="a_renamed.txt"):

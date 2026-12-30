@@ -21,6 +21,70 @@ def _find_matching_local_device(app, target_dir):
     return None
 
 
+def _resolve_shell_child_step(shell, cur_ns, seg, child_path):
+    """Üst Shell COM klasöründen alt klasörün ağaçta görünen adını ve alt COM klasör nesnesini çözer."""
+    if shell is None:
+        return seg, None
+    norm_child = os.path.normcase(os.path.normpath(child_path))
+
+    def _find_in_items(ns_obj):
+        items_fn = getattr(ns_obj, "Items", None)
+        if not callable(items_fn):
+            return None, None
+        try:
+            items_iter = items_fn()
+        except Exception:
+            return None, None
+        for idx, it in enumerate(items_iter):
+            if idx >= 500:
+                break
+            try:
+                it_path = str(getattr(it, "Path", "") or "")
+                if not it_path or os.path.normcase(os.path.normpath(it_path)) != norm_child:
+                    continue
+                it_name = str(getattr(it, "Name", "") or "").strip()
+                try:
+                    next_f = getattr(it, "GetFolder", None)
+                except Exception:
+                    next_f = None
+                if it_name:
+                    return it_name, next_f
+            except Exception:
+                continue
+        return None, None
+
+    if cur_ns is not None:
+        parse_fn = getattr(cur_ns, "ParseName", None)
+        if callable(parse_fn):
+            try:
+                parsed = parse_fn(seg)
+            except Exception:
+                parsed = None
+            if parsed is not None:
+                disp = str(getattr(parsed, "Name", "") or "").strip()
+                try:
+                    next_ns = getattr(parsed, "GetFolder", None)
+                except Exception:
+                    next_ns = None
+                if disp:
+                    if disp.lower() == seg.lower():
+                        return disp, next_ns
+                    item_disp, item_ns = _find_in_items(cur_ns)
+                    if item_disp:
+                        return item_disp, item_ns or next_ns
+                    return disp, next_ns
+        else:
+            item_disp, item_ns = _find_in_items(cur_ns)
+            if item_disp:
+                return item_disp, item_ns
+
+    try:
+        fallback_ns = shell.Namespace(child_path)
+    except Exception:
+        fallback_ns = None
+    return seg, fallback_ns
+
+
 def _build_device_path_parts(app, dev, norm_dir):
     """Yerel klasör yolunu ana pencere klasör ağacının beklediği parça dizisine dönüştürür."""
     parts = [dev["name"]]
@@ -28,12 +92,22 @@ def _build_device_path_parts(app, dev, norm_dir):
     rel = os.path.relpath(norm_dir, dev_root)
     if rel == ".":
         return parts
+    shell = getattr(app, "shell", None)
+    try:
+        cur_ns = shell.Namespace(dev_root) if shell is not None else None
+    except Exception:
+        cur_ns = None
     acc = dev_root
     for seg in rel.split(os.sep):
         acc = os.path.join(acc, seg)
-        ns = app.shell.Namespace(acc) if getattr(app, "shell", None) else None
-        disp = ns.Self.Name if (ns and getattr(ns, "Self", None)) else seg
+        disp, next_ns = _resolve_shell_child_step(shell, cur_ns, seg, acc)
         parts.append(disp)
+        if next_ns is None and shell is not None:
+            try:
+                next_ns = shell.Namespace(acc)
+            except Exception:
+                next_ns = None
+        cur_ns = next_ns
     return parts
 
 
@@ -42,6 +116,8 @@ def navigate_main_to_local_path(app, target_path, open_new_tab=False, select_fil
     if app is None or not target_path:
         return False
     raw = os.path.normpath(str(target_path))
+    if len(raw) == 2 and raw.endswith(":"):
+        raw += "\\"
     if not os.path.exists(raw):
         return False
 
@@ -71,7 +147,16 @@ def navigate_main_to_local_path(app, target_path, open_new_tab=False, select_fil
         app.drive_var.set(dev_label)
         app.on_device_selected(dev_label, skip_root_contents=(len(parts) > 1))
 
-    app.navigate_to_path_parts(parts)
+    shell_obj = getattr(app, "shell", None)
+    direct_folder_obj = shell_obj.Namespace(target_dir) if shell_obj is not None else None
+    app._pending_direct_folder_obj = direct_folder_obj
+    try:
+        nav_res = app.navigate_to_path_parts(parts)
+    finally:
+        app._pending_direct_folder_obj = None
+    if nav_res is False:
+        return False
+
     if focus_name and hasattr(app, "_select_right_item_by_name"):
         app._select_right_item_by_name(focus_name)
 
@@ -276,10 +361,17 @@ def refresh_search_feed_tab(app, removed_paths=None, renamed_map=None):
 
 
 def _jump_editor_to_line(editor_dlg, line_no):
-    """Açılan editör penceresinde belirtilen satır numarasına kaydırıp kısa süreli vurgu yapar."""
+    """Açılan editör penceresinde belirtilen satır (veya PDF için sayfa) numarasına kaydırıp vurgu yapar."""
     try:
         ln = max(1, int(line_no))
     except (TypeError, ValueError):
+        return
+    if hasattr(editor_dlg, "go_to_page") and not hasattr(editor_dlg, "doc_text"):
+        try:
+            if editor_dlg.winfo_exists():
+                editor_dlg.go_to_page(ln)
+        except Exception:
+            pass
         return
     txt = (
         getattr(editor_dlg, "text", None)
@@ -376,6 +468,28 @@ def apply_search_highlight_to_editor(editor_dlg, search_opts=None, line_no=None)
         editor_dlg.perform_search()
 
     matches = getattr(editor_dlg, "_search_matches", None) or []
+    is_pdf_matches = bool(matches and isinstance(matches[0], dict) and "page_index" in matches[0])
+    if is_pdf_matches:
+        best_idx = 0
+        if line_no is not None:
+            try:
+                target_page_0 = max(0, int(line_no) - 1)
+            except (TypeError, ValueError):
+                target_page_0 = 0
+            exact_idx = None
+            after_idx = None
+            for idx, m in enumerate(matches):
+                mp = int(m.get("page_index", -1))
+                if mp == target_page_0 and exact_idx is None:
+                    exact_idx = idx
+                    break
+                if mp > target_page_0 and after_idx is None:
+                    after_idx = idx
+            best_idx = exact_idx if exact_idx is not None else (after_idx if after_idx is not None else 0)
+        if hasattr(editor_dlg, "_jump_to_search_match"):
+            editor_dlg._jump_to_search_match(best_idx, sync_drawer=True)
+        return True
+
     txt = (
         getattr(editor_dlg, "text", None)
         or getattr(editor_dlg, "code_text", None)
@@ -458,6 +572,12 @@ def open_local_item_in_builtin_editor(parent_win, full_path, item_data=None, rea
     elif low.endswith(".docx"):
         from ib_ui.viewers.ib_docx_viewer_dialog import DocxViewerDialog
         dlg = DocxViewerDialog(parent_win, full_path, info)
+    elif low.endswith(".udf"):
+        from ib_ui.viewers.ib_udf_viewer_dialog import UdfViewerDialog
+        dlg = UdfViewerDialog(parent_win, full_path, info)
+    elif low.endswith(".pdf"):
+        from ib_ui.viewers.ib_pdf_viewer_dialog import PdfViewerDialog
+        dlg = PdfViewerDialog(parent_win, full_path, info)
     if dlg is None:
         return False
 

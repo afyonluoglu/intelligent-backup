@@ -121,8 +121,11 @@ class PyEditorDialog(
         self.enable_window_maximize()
 
         self._load_file_content()
+        self._get_menu_manager()
         self.build_ui()
+        self._bind_py_toolbar_widgets()
         self._build_editor_menubar()
+        self.menu_manager.register_window(self, refresh_callback=self.refresh_dynamic_menus)
         self.apply_editor_font_size()
         self._populate_code()
         self._register_initial_tab()
@@ -201,8 +204,10 @@ class PyEditorDialog(
 
         self.code_text = self._create_code_text_widget(self.text_stack_frame)
         self.code_text.pack(fill="both", expand=True)
-        self.code_text.bind("<Control-Shift-c>", self.copy_rich_code_for_word)
-        self.code_text.bind("<Control-Shift-C>", self.copy_rich_code_for_word)
+        self._get_menu_manager().bind_guarded(
+            self, ("<Control-Shift-c>", "<Control-Shift-C>"), "py.edit.copy_rich",
+            self.copy_rich_code_for_word, widget=self.code_text,
+        )
         self.h_scroll.config(command=self.code_text.xview)
         self.gutter.bind("<MouseWheel>", lambda e: self.code_text.yview_scroll(int(-1 * (e.delta / 120)), "units"))
 
@@ -554,58 +559,30 @@ class PyEditorDialog(
         return "break"
 
     def show_context_menu(self, event):
-        """Kod alanında sağ tıklandığında aktif moda göre düzenleme veya salt-okunur bağlam menüsünü açar."""
-        if not self.read_only:
-            has_sel = False
-            try:
-                has_sel = bool(self.code_text.get("sel.first", "sel.last"))
-            except tk.TclError:
-                pass
-            sel_state = "normal" if has_sel else "disabled"
-            self.context_menu.delete(0, "end")
-            self.context_menu.add_command(label="↩️ Geri Al (Ctrl+Z)", command=self.undo_edit)
-            self.context_menu.add_command(label="↪️ Yinele (Ctrl+Y)", command=self.redo_edit)
-            self.context_menu.add_separator()
-            self.context_menu.add_command(label="✂️ Kes (Ctrl+X)", state=sel_state, command=self.cut_selected_text)
-            self.context_menu.add_command(label="📋 Kopyala (Ctrl+C)", state=sel_state, command=self.copy_selected_text)
-            self.context_menu.add_command(
-                label="🎨 Biçimli Kopyala (Word) (Ctrl+Shift+C)",
-                command=self.copy_rich_code_for_word,
-            )
-            self.context_menu.add_command(label="📥 Yapıştır (Ctrl+V)", command=self.paste_from_clipboard)
-            self.context_menu.add_command(label="☑️ Tümünü Seç (Ctrl+A)", command=self.select_all_text)
-            self.context_menu.add_separator()
-            self.context_menu.add_command(label="📑 Tüm Kodu Kopyala", command=self.copy_all_code)
-            self.context_menu.add_command(label="🔍 Seçili Metni Ara", state=sel_state, command=self.search_selected_text)
-            self.context_menu.add_separator()
-            self.context_menu.add_command(label="🔎 Tanıma Git (F12)", command=self.goto_definition_at_index)
-            self.context_menu.add_command(label="📍 Satıra Git... (Ctrl+G)", command=self.goto_line_dialog)
-            self.context_menu.add_command(label="↩️ Satır Kaydırmayı Aç/Kapat", command=self.toggle_wrap)
-            self.context_menu.add_command(label="🔒 Salt-Okunur Moda Geç", command=lambda: self.set_read_only(True))
-            self.context_menu.add_separator()
-            self.context_menu.add_command(label="📂 Dosya Klasörünü Aç", command=self.open_containing_folder)
-            self._popup_context_menu(event)
-            return
+        """Kod alanında sağ tıklandığında aktif moda ve kullanım moduna göre MenuBuilder bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_editors import register_py_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
 
-        extra = [
-            ("🎨 Biçimli Kopyala (Word) (Ctrl+Shift+C)", self.copy_rich_code_for_word),
-            ("🔎 Tanıma Git (F12)", self.goto_definition_at_index),
-            ("📍 Satıra Git... (Ctrl+G)", self.goto_line_dialog),
-            ("↩️ Satır Kaydırmayı Aç/Kapat", self.toggle_wrap),
-        ]
-        if self.is_protected_context:
-            extra.append(("💾 Farklı Kaydet ve Düzenle...", self.save_copy_and_edit))
-        else:
-            extra.append(("✏️ Düzenleme Moduna Geç", lambda: self.set_read_only(False)))
-        sw_lbl = "🎨 Renk Kutucuklarını Gizle" if self.swatches_in_readonly else "🎨 Renk Kutucuklarını Göster"
-        extra.append((sw_lbl, self.toggle_readonly_swatches))
-
-        self._show_standard_context_menu(
-            event,
-            copy_all_label="📑 Tüm Kodu Kopyala",
-            copy_all_cmd=self.copy_all_code,
-            extra_commands=tuple(extra),
+        has_sel = False
+        try:
+            has_sel = bool(self.code_text.get("sel.first", "sel.last"))
+        except tk.TclError:
+            pass
+        mgr = self._get_menu_manager()
+        register_py_editor_catalog(mgr.catalog)
+        ctx = MenuContext(
+            read_only=bool(self.read_only),
+            is_protected=bool(self.is_protected_context),
+            extra={"has_sel": has_sel},
         )
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "py_editor", "code_ctx", ctx=ctx, theme_dict=get_theme()
+        )
+        if menu is not None:
+            self.context_menu = menu
+            self._popup_context_menu(event)
 
     def destroy(self):
         """Pencere doğrudan yok edilirken bekleyen renklendirme, sözdizimi ve konsol zamanlayıcılarını iptal eder."""

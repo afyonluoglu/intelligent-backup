@@ -240,7 +240,7 @@ class TestDocxViewerPaket5A(unittest.TestCase):
                 self.assertNotIn("başka word dosyası aç", joined)
                 self.assertNotIn("düz metin", joined)
                 self.assertNotIn(".txt", joined)
-                self.assertNotIn("pdf", joined)
+                self.assertIn("pdf olarak dışa aktar (.pdf)...", joined)
 
                 dlg.destroy()
                 root.update()

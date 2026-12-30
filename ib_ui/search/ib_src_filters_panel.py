@@ -19,7 +19,8 @@ from ib_core.ib_src_mask_parser import (
 )
 from ib_db.ib_src_db import MAX_FREQUENT_FOLDERS
 from ib_ui.explorer.ib_window_utils import attach_tooltip
-from ib_ui.search.ib_src_extra_tabs import SearchExtraTabsMixin
+from ib_ui.search.ib_src_extra_tabs import SEKME_PASIF_RENK, SearchExtraTabsMixin
+
 
 _DATE_PRESETS = [
     ("Tümü", "all"),
@@ -47,30 +48,37 @@ _TARGET_LABEL_TO_KEY = {lbl: key for lbl, key in _TARGET_KINDS}
 _PREFIX_PIN = "📌 "
 _SUFFIX_OFFLINE = " [Çevrimdışı]"
 
-
 class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
     """Klasör seçimi, maske geçmişi, hızlı tür çipleri ve gelişmiş filtre sekmelerini yöneten bileşen."""
 
-    def __init__(self, master, app, on_start, on_pause, on_stop, on_clear, on_filter_notice=None, **kwargs):
+    def __init__(self, master, app, on_start, on_stop, on_clear, on_filter_notice=None, **kwargs):
         """Arama filtre panelini ve tüm giriş değişkenlerini başlatır."""
         super().__init__(master, fg_color="transparent", **kwargs)
         self.app = app
         self._on_start = on_start
-        self._on_pause = on_pause
         self._on_stop = on_stop
         self._on_clear = on_clear
         self._on_filter_notice = on_filter_notice
-        self._advanced_visible = False
+        self._is_running = False
+        self._advanced_visible = True
         self._type_buttons = {}
         self.active_type_group = "all"
         self._folder_display_to_raw = {}
         self._adv_tab_buttons = {}
         self._adv_tab_frames = {}
-        self._active_adv_tab = "İsim & Dışlama"
+        self._size_preset_buttons = {}
+        self._active_adv_tab = "Dosya İçi Metin & ZIP"
 
         self._init_vars()
         self._build_top_card()
         self._build_advanced_card()
+        self._bind_mask_history_context_menu(
+            self.mask_combo, "delete_search_mask", self.refresh_mask_dropdown, self.mask_var, default_value="*.*", protected_values=("*.*",)
+        )
+        self._bind_mask_history_context_menu(
+            self.exclude_mask_combo, "delete_search_exclude_mask", self.refresh_exclude_mask_dropdown, self.exclude_mask_var, default_value=""
+        )
+        self._attach_filter_panel_tooltips()
         self.load_initial_values()
         self._attach_preset_dirty_traces()
 
@@ -78,17 +86,14 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         """Tüm Tkinter kontrol değişkenlerini varsayılan değerleriyle oluşturur."""
         self.folder_var = ctk.StringVar(value="")
         self.include_subfolders_var = ctk.BooleanVar(value=True)
-        self.max_depth_var = ctk.StringVar(value="0")
         self.mask_var = ctk.StringVar(value="*.*")
         self.exclude_mask_var = ctk.StringVar(value="")
         self.exclude_folders_var = ctk.StringVar(value="")
         self.skip_noise_var = ctk.BooleanVar(value=True)
         self.turkish_ins_var = ctk.BooleanVar(value=True)
         self.auto_contains_var = ctk.BooleanVar(value=True)
-        self.use_regex_var = ctk.BooleanVar(value=False)
         self.case_sensitive_var = ctk.BooleanVar(value=False)
         self.match_full_path_var = ctk.BooleanVar(value=False)
-        self.follow_symlinks_var = ctk.BooleanVar(value=False)
         self.target_kind_var = ctk.StringVar(value="Yalnızca Dosyalar")
 
         self.min_size_var = ctk.StringVar(value="")
@@ -121,27 +126,24 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         self.clear_btn.pack(side="right", padx=(2, 0))
         attach_tooltip(self.clear_btn, "Sonuçları Temizle", "Sonuç tablosunu ve sayacı temizler.")
 
-        self.stop_btn = ctk.CTkButton(
-            row1, text="⏹ Durdur", width=78, height=30, fg_color="#b71c1c", hover_color="#7f0000", state="disabled", command=self._on_stop
-        )
-        self.stop_btn.pack(side="right", padx=2)
-
-        self.pause_btn = ctk.CTkButton(
-            row1, text="⏸ Duraklat", width=88, height=30, fg_color="#e65100", hover_color="#bf360c", state="disabled", command=self._on_pause
-        )
-        self.pause_btn.pack(side="right", padx=2)
-
         self.search_btn = ctk.CTkButton(
-            row1, text="🔍 Ara", width=84, height=30, fg_color="#1f538d", hover_color="#14375e", font=ctk.CTkFont(size=13, weight="bold"), command=self._on_start
+            row1,
+            text="🔍 Ara",
+            width=96,
+            height=30,
+            fg_color="#1f538d",
+            hover_color="#14375e",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            command=self._on_search_btn_click,
         )
         self.search_btn.pack(side="right", padx=(6, 2))
 
-        ctk.CTkLabel(row1, text="Klasör:", font=ctk.CTkFont(size=13, weight="bold")).pack(side="left", padx=(0, 6))
+        ctk.CTkLabel(row1, text="Klasör:", width=60, anchor="w", font=ctk.CTkFont(size=13, weight="bold")).pack(side="left", padx=(0, 6))
 
         self.folder_combo = ctk.CTkComboBox(
-            row1, variable=self.folder_var, values=[], width=200, height=30, command=self._on_folder_combo_pick
+            row1, variable=self.folder_var, values=[], width=450, height=30, command=self._on_folder_combo_pick
         )
-        self.folder_combo.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        self.folder_combo.pack(side="left", padx=(0, 4))
 
         self.pin_folder_btn = ctk.CTkButton(
             row1, text="📌", width=30, height=30, fg_color="#37474f", hover_color="#455a64", command=self._toggle_pin_current_folder
@@ -158,33 +160,12 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         self.browse_btn = ctk.CTkButton(
             row1, text="📂 Gözat...", width=82, height=30, fg_color="#37474f", hover_color="#455a64", command=self._browse_folder
         )
-        self.browse_btn.pack(side="left", padx=(0, 4))
-
-        self.all_disks_btn = ctk.CTkButton(
-            row1, text="💾", width=30, height=30, fg_color="#2b303b", hover_color="#37474f", command=lambda: self._fill_scope_drives("DISK")
-        )
-        self.all_disks_btn.pack(side="left", padx=2)
-        attach_tooltip(self.all_disks_btn, "Tüm Yerel Diskler", "Takılı tüm yerel sabit disk sürücülerini (C:\\, D:\\ vb.) ';' ile klasör alanına doldurur (MTP hariç).")
-
-        self.all_usb_btn = ctk.CTkButton(
-            row1, text="🔌", width=30, height=30, fg_color="#2b303b", hover_color="#37474f", command=lambda: self._fill_scope_drives("USB")
-        )
-        self.all_usb_btn.pack(side="left", padx=(0, 6))
-        attach_tooltip(self.all_usb_btn, "Takılı USB Sürücüler", "Takılı tüm USB bellek/HDD sürücülerini ';' ile klasör alanına doldurur (MTP hariç).")
+        self.browse_btn.pack(side="left", padx=(0, 6))
 
         self.subfolders_chk = ctk.CTkCheckBox(
-            row1, text="Alt klasörler", variable=self.include_subfolders_var, width=96, command=self._on_subfolders_toggle
+            row1, text="Alt klasörler", variable=self.include_subfolders_var, width=96
         )
         self.subfolders_chk.pack(side="left", padx=(0, 6))
-
-        ctk.CTkLabel(row1, text="Derinlik:", font=ctk.CTkFont(size=12)).pack(side="left", padx=(0, 4))
-        self.depth_entry = ctk.CTkEntry(row1, textvariable=self.max_depth_var, width=44, height=28, justify="center")
-        self.depth_entry.pack(side="left", padx=(0, 4))
-        attach_tooltip(
-            self.depth_entry,
-            "Alt Klasör Derinliği",
-            "0 girildiğinde sınırsız alt klasör derinliği taranır (üst sınır yoktur). Örn: 2 = en fazla 2 seviye alt klasör.",
-        )
 
         # MTP Bilgilendirme Bandı (Yalnızca aktif cihaz MTP olduğunda gösterilir)
         self.mtp_banner = ctk.CTkLabel(
@@ -203,10 +184,10 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         row2 = ctk.CTkFrame(self.top_card, fg_color="transparent")
         row2.pack(fill="x", padx=10, pady=(2, 8))
 
-        ctk.CTkLabel(row2, text="Maske:", font=ctk.CTkFont(size=13, weight="bold")).pack(side="left", padx=(0, 8))
+        ctk.CTkLabel(row2, text="Maske:", width=60, anchor="w", font=ctk.CTkFont(size=13, weight="bold")).pack(side="left", padx=(0, 8))
 
-        self.mask_combo = ctk.CTkComboBox(row2, variable=self.mask_var, values=["*.*"], width=270, height=30)
-        self.mask_combo.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        self.mask_combo = ctk.CTkComboBox(row2, variable=self.mask_var, values=["*.*"], width=450, height=30)
+        self.mask_combo.pack(side="left", padx=(0, 8))
         attach_tooltip(
             self.mask_combo,
             "Dosya Maskesi ve Mantıksal İfadeler",
@@ -216,24 +197,24 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
 
         chips_frame = ctk.CTkFrame(row2, fg_color="transparent")
         chips_frame.pack(side="left", padx=(0, 8))
-        for g_key, (g_label, _) in FILE_TYPE_GROUPS.items():
-            btn = ctk.CTkButton(
-                chips_frame,
-                text=g_label,
-                width=54,
-                height=26,
-                corner_radius=12,
-                fg_color="#1f538d" if g_key == "all" else "#2b303b",
-                hover_color="#2a67ad",
-                font=ctk.CTkFont(size=11, weight="bold" if g_key == "all" else "normal"),
-                command=lambda k=g_key: self.select_type_group(k),
-            )
-            btn.pack(side="left", padx=2)
-            self._type_buttons[g_key] = btn
+        folder_label = FILE_TYPE_GROUPS["folder"][0]
+        folder_btn = ctk.CTkButton(
+            chips_frame,
+            text=folder_label,
+            width=60,
+            height=26,
+            corner_radius=12,
+            fg_color="#2b303b",
+            hover_color="#2a67ad",
+            font=ctk.CTkFont(size=11, weight="normal"),
+            command=self.toggle_folder_type_filter,
+        )
+        folder_btn.pack(side="left", padx=2)
+        self._type_buttons["folder"] = folder_btn
 
         self.adv_toggle_btn = ctk.CTkButton(
             row2,
-            text="⚙️ Gelişmiş Filtreler ▸",
+            text="⚙️ Gelişmiş Filtreler ▾",
             width=155,
             height=28,
             fg_color="#37474f",
@@ -243,7 +224,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         self.adv_toggle_btn.pack(side="right")
 
     def _build_advanced_card(self):
-        """Katlanabilir kompakt sekmeli Gelişmiş Filtreler kartını oluşturur (başlangıçta gizlidir)."""
+        """Katlanabilir kompakt sekmeli Gelişmiş Filtreler kartını oluşturur (başlangıçta açıktır)."""
         self.adv_card = ctk.CTkFrame(self, height=28, corner_radius=8)
         self.adv_tab_bar = ctk.CTkFrame(self.adv_card, height=28, fg_color="transparent")
         self.adv_tab_bar.pack(fill="x", padx=8, pady=(5, 2))
@@ -251,9 +232,9 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         self.adv_tab_body.pack(fill="x", padx=8, pady=(2, 5))
 
         tab_names = (
+            "Dosya İçi Metin & ZIP",
             "İsim & Dışlama",
             "Boyut, Tarih & Öznitelik",
-            "Dosya İçi Metin & ZIP",
             "Şablonlar",
         )
         for idx, name in enumerate(tab_names):
@@ -262,7 +243,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
                 text=name,
                 height=26,
                 corner_radius=6,
-                fg_color="#1f538d" if idx == 0 else "#2b303b",
+                fg_color="#376498" if idx == 0 else SEKME_PASIF_RENK,
                 hover_color="#2a67ad",
                 font=ctk.CTkFont(size=12, weight="bold" if idx == 0 else "normal"),
                 command=lambda n=name: self.select_advanced_tab(n),
@@ -296,10 +277,8 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         r2.pack(fill="x", padx=4, pady=(2, 2))
         ctk.CTkCheckBox(r2, text="Türkçe Duyarsız (ş=s, ğ=g...)", variable=self.turkish_ins_var).pack(side="left", padx=(0, 10))
         ctk.CTkCheckBox(r2, text="Joker yoksa içerenleri bul", variable=self.auto_contains_var).pack(side="left", padx=(0, 10))
-        ctk.CTkCheckBox(r2, text="Regex", variable=self.use_regex_var, width=68).pack(side="left", padx=(0, 8))
         ctk.CTkCheckBox(r2, text="Aa (Büyük/Küçük)", variable=self.case_sensitive_var, width=130).pack(side="left", padx=(0, 8))
-        ctk.CTkCheckBox(r2, text="Tam Yolda Ara", variable=self.match_full_path_var, width=110).pack(side="left", padx=(0, 8))
-        ctk.CTkCheckBox(r2, text="Symlink", variable=self.follow_symlinks_var, width=78).pack(side="left", padx=(0, 10))
+        ctk.CTkCheckBox(r2, text="Tam Yolda Ara", variable=self.match_full_path_var, width=110).pack(side="left", padx=(0, 10))
         ctk.CTkLabel(r2, text="Hedef:").pack(side="left", padx=(4, 4))
         ctk.CTkOptionMenu(r2, variable=self.target_kind_var, values=[lbl for lbl, _ in _TARGET_KINDS], width=165, height=26).pack(side="left")
 
@@ -321,7 +300,9 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
             ("> 1 GB", lambda: self._set_size_preset("1", "GB", "", "GB")),
             ("Sıfırla", lambda: self._set_size_preset("", "KB", "", "MB")),
         ):
-            ctk.CTkButton(m1, text=lbl, width=58, height=24, fg_color="#2b303b", hover_color="#37474f", font=ctk.CTkFont(size=11), command=fn).pack(side="left", padx=2)
+            sbtn = ctk.CTkButton(m1, text=lbl, width=58, height=24, fg_color="#2b303b", hover_color="#37474f", font=ctk.CTkFont(size=11), command=fn)
+            sbtn.pack(side="left", padx=2)
+            self._size_preset_buttons[lbl] = sbtn
 
         ctk.CTkLabel(m1, text="Tarih:").pack(side="left", padx=(10, 4))
         ctk.CTkOptionMenu(m1, variable=self.date_field_var, values=["Değiştirme", "Oluşturma", "Son Erişim"], width=105, height=26).pack(side="left", padx=(0, 4))
@@ -343,7 +324,8 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
 
         self._build_content_zip_tab(t_content)
         self._build_presets_tab(t_presets)
-        self.select_advanced_tab("İsim & Dışlama")
+        self.select_advanced_tab("Dosya İçi Metin & ZIP")
+        self.adv_card.pack(fill="x", padx=4, pady=(0, 4))
 
     def select_advanced_tab(self, tab_name):
         """Gelişmiş Filtreler içindeki aktif sekmeyi seçip diğer sekmelerin alanını gizler."""
@@ -359,7 +341,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
                 frame.pack_forget()
             if btn is not None:
                 btn.configure(
-                    fg_color="#1f538d" if is_sel else "#2b303b",
+                    fg_color="#1f538d" if is_sel else SEKME_PASIF_RENK,
                     font=ctk.CTkFont(size=12, weight="bold" if is_sel else "normal"),
                 )
         self._update_preset_tab_highlight()
@@ -388,9 +370,12 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         self.max_size_var.set(max_v)
         self.max_unit_var.set(max_u)
 
-    def _on_subfolders_toggle(self):
-        """Alt klasörler onay kutusuna göre derinlik giriş kutusunu etkinleştirir/devre dışı bırakır."""
-        self.depth_entry.configure(state="normal" if self.include_subfolders_var.get() else "disabled")
+    def _on_search_btn_click(self):
+        """Arama durumuna göre birleşik Ara / Durdur düğmesi tıklamasını yönlendirir."""
+        if getattr(self, "_is_running", False):
+            self._on_stop()
+        else:
+            self._on_start()
 
     def toggle_advanced_panel(self):
         """Katlanabilir Gelişmiş Filtreler panelini açar veya kapatır."""
@@ -401,6 +386,11 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         else:
             self.adv_card.pack_forget()
             self.adv_toggle_btn.configure(text="⚙️ Gelişmiş Filtreler ▸")
+
+    def toggle_folder_type_filter(self):
+        """'Klasör' tür filtresi düğmesini açıp kapatır (açıkken tekrar tıklanırsa 'all' durumuna döner)."""
+        next_key = "all" if self.active_type_group == "folder" else "folder"
+        self.select_type_group(next_key)
 
     def select_type_group(self, group_key):
         """Tek tıkla dosya türü hızlı filtre çipini seçer."""
@@ -574,7 +564,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
             return None, "Seçili klasör(ler) erişilebilir bir Disk veya USB klasörü değil (MTP cihazlar kapsam dışıdır)."
 
         inc_mask = str(self.mask_var.get() or "*.*").strip() or "*.*"
-        use_regex = bool(self.use_regex_var.get())
+        use_regex = False
         ok_inc, err_inc = validate_mask_expression(inc_mask, use_regex=use_regex)
         if not ok_inc:
             return None, f"Geçersiz dosya maskesi: {err_inc}"
@@ -585,7 +575,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
             return None, f"Geçersiz hariç tutma maskesi: {err_exc}"
 
         content_q = str(self.content_query_var.get() or "")
-        content_rx = bool(self.content_regex_var.get())
+        content_rx = False
         ok_cq, err_cq = validate_content_query(content_q, use_regex=content_rx)
         if not ok_cq:
             return None, err_cq
@@ -597,12 +587,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
         except ValueError:
             return None, "İçerik araması için Maks MB değeri 0'dan büyük bir sayı olmalıdır."
 
-        try:
-            depth_val = int(str(self.max_depth_var.get() or "0").strip())
-            if depth_val < 0:
-                raise ValueError
-        except ValueError:
-            return None, "Alt klasör derinliği 0 (sınırsız) veya pozitif bir tam sayı olmalıdır."
+        depth_val = 0
 
         try:
             min_bytes = parse_size_to_bytes(self.min_size_var.get(), self.min_unit_var.get())
@@ -632,7 +617,7 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
             skip_noise_folders=bool(self.skip_noise_var.get()),
             include_subfolders=bool(self.include_subfolders_var.get()),
             max_depth=depth_val,
-            follow_symlinks=bool(self.follow_symlinks_var.get()),
+            follow_symlinks=False,
             file_type_group=self.active_type_group,
             target_kind=_TARGET_LABEL_TO_KEY.get(self.target_kind_var.get(), "files"),
             use_regex=use_regex,
@@ -657,16 +642,25 @@ class SearchFiltersPanel(ctk.CTkFrame, SearchExtraTabsMixin):
             content_max_mb=max_mb,
             search_in_zip=bool(self.search_in_zip_var.get()),
             search_in_docx=bool(self.search_in_docx_var.get()),
+            search_in_udf=bool(self.search_in_udf_var.get()),
+            search_in_pdf=bool(self.search_in_pdf_var.get()),
         )
         return cfg, ""
 
-    def set_running_state(self, running, paused=False):
-        """Arama durumuna göre Ara / Duraklat / Durdur düğmelerinin etkinliğini günceller."""
-        if running:
-            self.search_btn.configure(state="disabled")
-            self.pause_btn.configure(state="normal", text="▶ Devam Et" if paused else "⏸ Duraklat")
-            self.stop_btn.configure(state="normal")
+    def set_running_state(self, running):
+        """Arama durumuna göre birleşik Ara / Durdur düğmesinin görünümünü ve işlevini günceller."""
+        self._is_running = bool(running)
+        if self._is_running:
+            self.search_btn.configure(
+                state="normal",
+                text="⏹ Durdur",
+                fg_color="#b71c1c",
+                hover_color="#7f0000",
+            )
         else:
-            self.search_btn.configure(state="normal")
-            self.pause_btn.configure(state="disabled", text="⏸ Duraklat")
-            self.stop_btn.configure(state="disabled")
+            self.search_btn.configure(
+                state="normal",
+                text="🔍 Ara",
+                fg_color="#1f538d",
+                hover_color="#14375e",
+            )

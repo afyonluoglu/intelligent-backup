@@ -5,11 +5,9 @@ from html.parser import HTMLParser
 import os
 from pathlib import Path
 import re
-import tkinter as tk
 from urllib.parse import parse_qs, unquote, urlparse
 
 from ib_core.ib_safety_utils import get_session_preview_dir
-from ib_ui.viewers.ib_md_emoji_renderer import insert_text_with_color_emojis
 
 _HTML_ATTR_RE = re.compile(r'([a-zA-Z_][\w:-]*)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))')
 _UNCLOSED_TAG_START_RE = re.compile(r"^<(?:img|a|div|p|span|br|hr|figure)\b", re.I)
@@ -247,6 +245,8 @@ def parse_shields_badge(url, alt_text=""):
 
 def create_shields_badge_widget(tb, url, alt_text=""):
     """Shields.io rozet URL'sini Tkinter Frame/Label rozet widget'ına dönüştürür."""
+    import tkinter as tk
+
     parsed = parse_shields_badge(url, alt_text=alt_text)
     if not parsed:
         return None
@@ -278,6 +278,8 @@ def render_html_img_inline(
     standalone=False,
 ):
     """HTML <img> etiketini rozet widget'ına, yerel görsele veya okunaklı yer tutucuya dönüştürüp ekler."""
+    from ib_ui.viewers.ib_md_emoji_renderer import insert_text_with_color_emojis
+
     m_attrs = re.match(r"^<img\s+([^>]+?)/?>\s*$", (raw_img_tag or "").strip(), re.I)
     attrs = parse_html_attrs(m_attrs.group(1) if m_attrs else raw_img_tag)
     src = (attrs.get("src") or "").strip()

@@ -68,13 +68,7 @@ class TestSharedTypeSorting(unittest.TestCase):
         root = ctk.CTk()
         root.withdraw()
         try:
-            panel = SearchResultsPanel(
-                root,
-                app=None,
-                on_feed_listbox=lambda: None,
-                on_go_location=lambda: None,
-                on_copy_paths=lambda: None,
-            )
+            panel = SearchResultsPanel(root, app=None)
             raw_specs = [
                 ("arial.ttf", "Dosya", False),
                 ("hava.py", "Dosya", False),

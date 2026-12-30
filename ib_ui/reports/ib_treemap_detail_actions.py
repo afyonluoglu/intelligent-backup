@@ -211,7 +211,13 @@ class TreeMapDetailActionsMixin:
             self._context_menu = None
 
     def _on_tree_right_click(self, event) -> None:
-        """Aktif görünüme ve seçime göre tema uyumlu sağ tık bağlam menüsünü açar."""
+        """Aktif görünüme ve seçime göre MenuBuilder üzerinden tema ve mod uyumlu sağ tık menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_subscreens import register_subscreens_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         row_id = self.tree.identify_row(event.y)
         if row_id and row_id not in self.tree.selection():
             self.tree.selection_set(row_id)
@@ -220,113 +226,43 @@ class TreeMapDetailActionsMixin:
             return
 
         self._destroy_context_menu()
-        menu = tk.Menu(
-            self,
-            tearoff=0,
-            background=get_color("menu_bg", "#333333"),
-            foreground=get_color("menu_fg", "#ffffff"),
-            activebackground=get_color("menu_active_bg", "#1f538d"),
-            activeforeground=get_color("menu_active_fg", "#ffffff"),
-            font=("Segoe UI", 11),
-        )
-        self._context_menu = menu
         first = selected[0]
+        is_local_single = (
+            self.view_mode == VIEW_FILES
+            and len(selected) == 1
+            and os.path.isfile(str(first.get("full_path") or ""))
+        )
+        local_dir = (
+            resolve_folder_local_path(self.all_records, str(first.get("folder") or ""))
+            if self.view_mode == VIEW_FOLDERS
+            else ""
+        )
+        paths_text = "\n".join(str(r.get("full_path") or r.get("rel_path") or "") for r in selected)
+        mask = build_exclude_mask_for_row(self.view_mode, first)
+        folder_copy_val = local_dir or str(first.get("folder") or "")
 
-        if self.view_mode == VIEW_FILES:
-            is_local_single = len(selected) == 1 and os.path.isfile(str(first.get("full_path") or ""))
-            if is_local_single:
-                menu.add_command(
-                    label="📄 Aç (Yerleşik / Varsayılan)",
-                    command=lambda r=first: self._open_file_record(r, force_os=False),
-                )
-                menu.add_command(
-                    label="🚀 Varsayılan Uygulamayla Aç",
-                    command=lambda r=first: self._open_file_record(r, force_os=True),
-                )
-                menu.add_separator()
-                menu.add_command(
-                    label="📂 Ana Pencerede Konuma Git",
-                    command=lambda r=first: self._navigate_to_record(r, open_new_tab=False),
-                )
-                menu.add_command(
-                    label="🗂️ Yeni Sekmede Konuma Git",
-                    command=lambda r=first: self._navigate_to_record(r, open_new_tab=True),
-                )
-                menu.add_command(
-                    label="🔍 Windows Gezgini'nde Göster",
-                    command=lambda r=first: self._reveal_record_in_explorer(r),
-                )
-                menu.add_separator()
-
-            paths_text = "\n".join(str(r.get("full_path") or r.get("rel_path") or "") for r in selected)
-            menu.add_command(
-                label="📋 Tam Yolu Kopyala",
-                command=lambda txt=paths_text: self._copy_text_to_clipboard(txt, "📋 Dosya yolu panoya kopyalandı."),
-            )
-            mask = build_exclude_mask_for_row(VIEW_FILES, first)
-            if mask:
-                menu.add_command(
-                    label=f"🚫 Hariç Tutma Maskesi Kopyala ({mask})",
-                    command=lambda m=mask: self._copy_text_to_clipboard(m, f"📋 Maske kopyalandı: {m}"),
-                )
-            menu.add_separator()
-            menu.add_command(
-                label="📊 Seçilenleri CSV Olarak Aktar",
-                command=lambda: self._export_current_view_csv(only_selected=True),
-            )
-            menu.add_command(
-                label="📊 Tüm Görünümü CSV Olarak Aktar",
-                command=lambda: self._export_current_view_csv(only_selected=False),
-            )
-        elif self.view_mode == VIEW_FOLDERS:
-            menu.add_command(
-                label="📂 Bu Klasörün Dosyalarına İn",
-                command=self._on_tree_double_click,
-            )
-            local_dir = resolve_folder_local_path(self.all_records, str(first.get("folder") or ""))
-            if local_dir:
-                menu.add_command(
-                    label="🏠 Ana Pencerede Klasöre Git",
-                    command=lambda r=first: self._navigate_to_record(r, open_new_tab=False),
-                )
-                menu.add_command(
-                    label="🔍 Windows Gezgini'nde Göster",
-                    command=lambda r=first: self._reveal_record_in_explorer(r),
-                )
-            menu.add_separator()
-            copy_val = local_dir or str(first.get("folder") or "")
-            menu.add_command(
-                label="📋 Klasör Yolunu Kopyala",
-                command=lambda txt=copy_val: self._copy_text_to_clipboard(txt, "📋 Klasör yolu panoya kopyalandı."),
-            )
-            mask = build_exclude_mask_for_row(VIEW_FOLDERS, first)
-            if mask:
-                menu.add_command(
-                    label=f"🚫 Hariç Tutma Maskesi Kopyala ({mask})",
-                    command=lambda m=mask: self._copy_text_to_clipboard(m, f"📋 Maske kopyalandı: {m}"),
-                )
-            menu.add_separator()
-            menu.add_command(
-                label="📊 Tüm Görünümü CSV Olarak Aktar",
-                command=lambda: self._export_current_view_csv(only_selected=False),
-            )
-        else:
-            menu.add_command(
-                label="🔍 Bu Uzantıdaki Dosyaları Listele",
-                command=self._on_tree_double_click,
-            )
-            mask = build_exclude_mask_for_row(VIEW_EXTENSIONS, first)
-            if mask:
-                menu.add_command(
-                    label=f"🚫 Hariç Tutma Maskesi Kopyala ({mask})",
-                    command=lambda m=mask: self._copy_text_to_clipboard(m, f"📋 Maske kopyalandı: {m}"),
-                )
-            menu.add_separator()
-            menu.add_command(
-                label="📊 Tüm Görünümü CSV Olarak Aktar",
-                command=lambda: self._export_current_view_csv(only_selected=False),
-            )
-
+        app_ref = getattr(self, "app_ref", None)
+        mgr = getattr(self, "menu_manager", None) or getattr(app_ref, "menu_manager", None) or get_menu_manager(
+            db=getattr(app_ref, "db", None) if app_ref is not None else None
+        )
+        register_subscreens_catalog(mgr.catalog)
+        ctx = MenuContext(
+            extra={
+                "view_mode": self.view_mode,
+                "first": first,
+                "is_local_single": is_local_single,
+                "local_dir": local_dir,
+                "paths_text": paths_text,
+                "mask": mask,
+                "folder_copy_val": folder_copy_val,
+            }
+        )
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "treemap_detail", "tree_ctx", ctx=ctx, theme_dict=get_theme()
+        )
+        if menu is None:
+            return
+        self._context_menu = menu
         try:
             menu.tk_popup(event.x_root, event.y_root)
         finally:

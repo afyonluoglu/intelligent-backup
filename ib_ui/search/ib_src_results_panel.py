@@ -29,9 +29,6 @@ class SearchResultsPanel(ctk.CTkFrame):
         self,
         master,
         app,
-        on_feed_listbox,
-        on_go_location,
-        on_copy_paths,
         on_toggle_preview=None,
         on_find_duplicates=None,
         on_selection_changed=None,
@@ -47,10 +44,10 @@ class SearchResultsPanel(ctk.CTkFrame):
         self._debouncer = Debouncer(self)
         self._on_selection_changed_cb = on_selection_changed
 
-        self._build_toolbar(on_feed_listbox, on_go_location, on_copy_paths, on_toggle_preview, on_find_duplicates)
+        self._build_toolbar(on_toggle_preview, on_find_duplicates)
         self._build_table()
 
-    def _build_toolbar(self, on_feed_listbox, on_go_location, on_copy_paths, on_toggle_preview, on_find_duplicates):
+    def _build_toolbar(self, on_toggle_preview, on_find_duplicates):
         """Tablo üstündeki sonuç içi süzgeç kutusunu ve hızlı aksiyon düğmelerini oluşturur."""
         bar = ctk.CTkFrame(self, fg_color="transparent")
         bar.pack(fill="x", padx=8, pady=(6, 4))
@@ -96,33 +93,6 @@ class SearchResultsPanel(ctk.CTkFrame):
         self.dup_btn.pack(side="right", padx=4)
         attach_tooltip(self.dup_btn, "Sonuç İçi Kopya (Duplicate) Analizi", "Listedeki dosyalar arasında birebir aynı içeriğe sahip kopyaları SHA-256 ile gruplar.")
 
-        self.feed_btn = ctk.CTkButton(
-            bar,
-            text="📋 Listeye Aktar",
-            width=120,
-            height=28,
-            fg_color="#1f538d",
-            hover_color="#14375e",
-            font=ctk.CTkFont(size=12, weight="bold"),
-            command=on_feed_listbox,
-        )
-        self.feed_btn.pack(side="right", padx=4)
-        attach_tooltip(
-            self.feed_btn,
-            "Listeye Aktar (Feed to Listbox)",
-            "Bulunan sonuçları (veya seçili satırları) ana penceredeki gezgin listesine yeni bir sanal sekme olarak aktarır.",
-        )
-
-        self.copy_path_btn = ctk.CTkButton(
-            bar, text="📋 Yol Kopyala", width=98, height=28, fg_color="#37474f", hover_color="#455a64", command=on_copy_paths
-        )
-        self.copy_path_btn.pack(side="right", padx=4)
-
-        self.goto_btn = ctk.CTkButton(
-            bar, text="📂 Konuma Git", width=106, height=28, fg_color="#37474f", hover_color="#455a64", command=on_go_location
-        )
-        self.goto_btn.pack(side="right", padx=4)
-
         self.sel_info_label = ctk.CTkLabel(bar, text="Seçilen: 0", font=ctk.CTkFont(size=12), text_color="#90caf9")
         self.sel_info_label.pack(side="right", padx=6)
 
@@ -164,10 +134,11 @@ class SearchResultsPanel(ctk.CTkFrame):
         self.tree.column("date", width=140, minwidth=120, stretch=False, anchor="center")
         self.tree.column("match", width=85, minwidth=65, stretch=False, anchor="center")
 
-        self.tree.tag_configure("row_python", foreground="#6BFD47")
-        self.tree.tag_configure("row_markdown", foreground="#67e8f9")
-        self.tree.tag_configure("row_json", foreground="#fbbf24")
-        self.tree.tag_configure("row_word", foreground="#c084fc")
+        from ib_ui.explorer.ib_file_type_colors import reapply_tree_tags_from_map, register_file_type_tree
+        register_file_type_tree(
+            self.tree,
+            reapply_cb=lambda: reapply_tree_tags_from_map(self.tree, self._row_item_map),
+        )
         bind_treeview_column_widths(self.tree, getattr(self.app, "db", None), self._COL_WIDTHS_SETTING_KEY)
         self.tree.bind("<<TreeviewSelect>>", lambda _e: self._update_selection_label())
 
@@ -181,10 +152,8 @@ class SearchResultsPanel(ctk.CTkFrame):
             style, "AdvSearch.Treeview.Heading", background=t["tree_heading_bg"], foreground=t["tree_heading_fg"], font=("Segoe UI", 11, "bold")
         )
         style.map("AdvSearch.Treeview", background=[("selected", t["tree_selected_bg"])], foreground=[("selected", t["tree_selected_fg"])])
-        self.tree.tag_configure("row_python", foreground=t["row_python_fg"])
-        self.tree.tag_configure("row_markdown", foreground=t["row_markdown_fg"])
-        self.tree.tag_configure("row_json", foreground=t["row_json_fg"])
-        self.tree.tag_configure("row_word", foreground=t["row_word_fg"])
+        from ib_ui.explorer.ib_file_type_colors import configure_tree_file_type_tags
+        configure_tree_file_type_tags(self.tree)
         self.sel_info_label.configure(text_color=t["text_accent"])
 
     def clear(self):
@@ -221,7 +190,8 @@ class SearchResultsPanel(ctk.CTkFrame):
     def _insert_row(self, item):
         """Tek bir SearchResultItem nesnesini ikonu ve renk etiketiyle Treeview'a ekler."""
         ik = "folder" if item.is_folder else IconProvider.get_icon_key_for_filename(item.name)
-        tags = {"python": ("row_python",), "markdown": ("row_markdown",), "json": ("row_json",), "word": ("row_word",)}.get(ik, ())
+        from ib_ui.explorer.ib_file_type_colors import get_tags_for_filename
+        tags = get_tags_for_filename(item.name, is_folder=bool(item.is_folder))
         loc_text = item.rel_dir if item.rel_dir and item.rel_dir != ".\\" else item.parent_dir
         icon_img = IconProvider.get_icon(self.app, ik) if self.app is not None else ""
         iid = self.tree.insert(
@@ -344,6 +314,21 @@ class SearchResultsPanel(ctk.CTkFrame):
     def get_all_items(self):
         """Şu an tabloda görünür (süzülmüş) SearchResultItem listesini döndürür."""
         return [self._row_item_map[iid] for iid in self.tree.get_children("") if iid in self._row_item_map]
+
+    def focus_first_row(self):
+        """Sonuç tablosunda en az bir satır varsa ilk satırı seçip klavye odağını tabloya taşır."""
+        if not self.winfo_exists() or not self.tree.winfo_exists():
+            return False
+        rows = self.tree.get_children("")
+        if not rows:
+            return False
+        first_iid = rows[0]
+        self.tree.selection_set(first_iid)
+        self.tree.focus(first_iid)
+        self.tree.see(first_iid)
+        self.tree.focus_set()
+        self._update_selection_label()
+        return True
 
     def remove_paths(self, full_paths):
         """Silinen veya taşınan dosya yollarını sonuç önbelleğinden ve tablodan çıkarır."""

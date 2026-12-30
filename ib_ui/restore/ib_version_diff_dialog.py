@@ -1,9 +1,6 @@
-import ctypes
 import difflib
-import hashlib
 import os
 import re
-import subprocess
 import tkinter as tk
 from tkinter import messagebox
 import customtkinter as ctk
@@ -18,6 +15,8 @@ from ib_ui.restore.ib_version_diff_helpers import (
 )
 from ib_ui.restore.ib_version_diff_docx import VersionDiffDocxMixin
 from ib_ui.restore.ib_version_diff_media import VersionDiffMediaMixin
+from ib_ui.restore.ib_version_diff_pdf import VersionDiffPdfMixin
+from ib_ui.restore.ib_version_diff_udf import VersionDiffUdfMixin
 from ib_ui.explorer.ib_window_utils import enable_maximize_button, sync_window_to_parent
 
 PY_SYNTAX_TAGS = (
@@ -27,7 +26,7 @@ PY_SYNTAX_TAGS = (
 MAX_TEXT_DIFF_BYTES = 262144
 
 
-class VersionDiffPreviewDialog(ctk.CTkToplevel, VersionDiffMediaMixin, VersionDiffDocxMixin):
+class VersionDiffPreviewDialog(ctk.CTkToplevel, VersionDiffPdfMixin, VersionDiffMediaMixin, VersionDiffDocxMixin, VersionDiffUdfMixin):
     """Seçili eski sürüm ile ana hedefteki güncel sürümü yan yana karşılaştıran ve içeriğini önizleyen pencere."""
 
     def __init__(self, parent, version_entry):
@@ -225,6 +224,8 @@ class VersionDiffPreviewDialog(ctk.CTkToplevel, VersionDiffMediaMixin, VersionDi
             MarkdownViewerDialog(self, path_str, diff_line_tags=self._get_diff_tags_for_path(path_str))
         elif lower_p.endswith(".docx"):
             DocxViewerDialog(self, path_str)
+        elif lower_p.endswith(".udf"):
+            self._open_udf_version_file(path_str)
         else:
             self._open_external_file(path_str)
 
@@ -244,6 +245,10 @@ class VersionDiffPreviewDialog(ctk.CTkToplevel, VersionDiffMediaMixin, VersionDi
             self._build_text_diff_view()
         elif ext in IMAGE_EXTS:
             self._build_image_diff_view()
+        elif self._is_udf_comparison(fname):
+            self._build_udf_diff_view()
+        elif self._is_pdf_comparison(fname):
+            self._build_pdf_diff_view()
         elif ext == ".docx":
             self._build_docx_diff_view()
         elif ext == ".doc":

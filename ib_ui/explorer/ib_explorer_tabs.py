@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from ib_ui.explorer.ib_window_utils import WidgetTooltip, attach_tooltip
 
 
 class ExplorerTabsBar(ctk.CTkFrame):
@@ -67,9 +68,12 @@ class ExplorerTabsBar(ctk.CTkFrame):
             return
         self._last_tab_sig = sig
 
+        WidgetTooltip.hide_all()
         for child in self.tabs_container.winfo_children():
             child.destroy()
 
+        self._tab_buttons = []
+        self._close_buttons = []
         can_close = len(self.tabs) > 1
         for idx, tab in enumerate(self.tabs):
             is_active = idx == self.active_tab_idx
@@ -98,6 +102,19 @@ class ExplorerTabsBar(ctk.CTkFrame):
                 command=lambda i=idx: self.switch_tab(i)
             )
             btn.pack(side="left", padx=(3, 1 if can_close else 4), pady=2)
+            self._tab_buttons.append(btn)
+            if tab.get("is_search_feed"):
+                tab_desc = "Gelişmiş Arama sonuçlarının aktarıldığı sanal sonuç sekmesi."
+            else:
+                dev = str(tab.get("device_label") or "").strip()
+                parts = [str(p) for p in (tab.get("folder_parts") or []) if p]
+                full_loc = " / ".join([p for p in [dev, *parts] if p])
+                tab_desc = (
+                    f"{full_loc}\nBu klasör sekmesine geçmek için tıklayın."
+                    if full_loc
+                    else "Bu klasör sekmesine geçmek için tıklayın."
+                )
+            attach_tooltip(btn, raw_label, tab_desc)
 
             if can_close:
                 close_btn = ctk.CTkButton(
@@ -112,6 +129,8 @@ class ExplorerTabsBar(ctk.CTkFrame):
                     command=lambda i=idx: self.close_tab(i)
                 )
                 close_btn.pack(side="left", padx=(0, 3), pady=2)
+                self._close_buttons.append(close_btn)
+                attach_tooltip(close_btn, "Sekmeyi Kapat", "Bu klasör sekmesini kapatır.", shortcut="Ctrl + W")
 
         add_btn = ctk.CTkButton(
             self.tabs_container,
@@ -125,6 +144,8 @@ class ExplorerTabsBar(ctk.CTkFrame):
             command=self.add_tab
         )
         add_btn.pack(side="left", padx=(2, 0))
+        self._add_tab_btn = add_btn
+        attach_tooltip(add_btn, "Yeni Sekme Aç", "Mevcut klasörü yeni bir gezgin sekmesinde açar.", shortcut="Ctrl + T")
 
     def add_tab(self):
         """Mevcut klasörü yeni bir sekmede açar (Ctrl+T)."""

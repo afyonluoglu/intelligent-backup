@@ -69,158 +69,119 @@ class PyEditorMenuMixin:
     if TYPE_CHECKING:
         def __getattr__(self, name: str) -> Any: ...
 
-    def _build_editor_menubar(self):
-        """Aktif moda göre (Salt-Okunur modda düzenleme öğeleri gizli) üst menü çubuğunu oluşturur."""
-        menu_cfg: dict[str, Any] = {
-            "tearoff": 0,
-            "background": "#232730",
-            "foreground": "#e6edf3",
-            "activebackground": "#1f538d",
-            "activeforeground": "#ffffff",
-            "font": ("Segoe UI", 13),
-        }
+    def _get_menu_manager(self):
+        """Editör penceresi için bağlı MenuManager örneğini döndürür."""
+        from ib_core.ib_menu_manager import MenuManager, get_menu_manager
+
+        mgr = getattr(self, "menu_manager", None)
+        if isinstance(mgr, MenuManager):
+            return mgr
+        parent = getattr(self, "parent_app", None)
+        mgr = getattr(parent, "menu_manager", None)
+        if not isinstance(mgr, MenuManager):
+            mgr = getattr(getattr(parent, "app_ref", None), "menu_manager", None)
+        if not isinstance(mgr, MenuManager):
+            mgr = get_menu_manager(db=getattr(self, "db", None))
+        self.menu_manager = mgr
+        return mgr
+
+    def _is_py_toolbar_item_visible(self, item_id: str) -> bool:
+        """Kapı 1 (salt-okunur güvenliği) AND Kapı 2 (kullanım modu yetkisi) ile toolbar görünürlüğünü belirler."""
         is_ro = bool(getattr(self, "read_only", False))
-        self.menubar = Menu(cast(Any, self), tearoff=0)
+        edit_only_ids = {
+            "py.file.new", "py.file.open", "py.file.save",
+            "py.run.script", "py.run.stop", "py.run.selection",
+            "py.backup.live_diff", "py.view.console",
+        }
+        if is_ro and item_id in edit_only_ids:
+            return False
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None and not mgr.is_enabled(item_id):
+            return False
+        return True
 
-        # 1. Dosya
-        self.file_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.file_menu.add_command(label="📄 Yeni", accelerator="Ctrl+N", command=self.new_untitled_tab)
-            self.file_menu.add_command(label="📂 Dosyadan Aç...", accelerator="Ctrl+O", command=self.open_file_in_new_tab)
-            self.file_menu.add_separator()
-            self.file_menu.add_command(label="💾 Kaydet", accelerator="Ctrl+S", command=self.save_file)
-            self.file_menu.add_command(label="📄 Farklı Kaydet...", accelerator="Ctrl+Shift+S", command=self.save_file_as)
-        self.file_menu.add_command(label="🔄 Diskten Yeniden Yükle", accelerator="Ctrl+R", command=self.reload_from_disk)
-        self.file_menu.add_separator()
-        mode_menu_lbl = (
-            "🔒 Farklı Kaydet & Düzenle"
-            if getattr(self, "is_protected_context", False)
-            else ("✏️ Düzenleme Moduna Geç" if is_ro else "🔒 Salt-Okunur Moda Geç")
+    def _bind_py_toolbar_widgets(self):
+        """Python Editörü üst komut çubuğu düğmelerini ToolbarBinder ile ilişkilendirir."""
+        mgr = self._get_menu_manager()
+        file_grp = getattr(self, "_file_toolbar_group", None)
+        run_grp = getattr(self, "_run_toolbar_group", None)
+        bindings = (
+            ("py.file.toggle_mode", "mode_btn", None),
+            ("py.file.new", "tb_new_btn", file_grp),
+            ("py.file.open", "tb_open_btn", file_grp),
+            ("py.file.save", "save_btn", file_grp),
+            ("py.run.script", "toolbar_run_btn", run_grp),
+            ("py.run.stop", "toolbar_stop_btn", run_grp),
+            ("py.run.selection", "toolbar_run_sel_btn", run_grp),
+            ("py.run.script", "toolbar_run_mode_combo", run_grp),
+            ("py.help.guide", "tb_help_btn", None),
+            ("py.backup.live_diff", "tb_diff_btn", None),
+            ("py.view.console", "tb_console_btn", None),
+            ("py.view.outline", "tb_outline_btn", None),
+            ("py.edit.find", "tb_find_btn", None),
+            ("py.file.new", "_new_tab_btn", None),
         )
-        self.file_menu.add_command(label=mode_menu_lbl, accelerator="Ctrl+E", command=self.on_mode_button_click)
-        self.file_menu.add_command(label="📂 Dosya Klasörünü Aç", command=self.open_containing_folder)
-        self.file_menu.add_separator()
-        if len(getattr(self, "_tabs", [])) > 1:
-            self.file_menu.add_command(label="✖️ Sekmeyi Kapat", accelerator="Ctrl+W", command=self.close_tab)
-            self.file_menu.add_command(label="❌ Pencereyi Kapat", command=self._on_close)
+        for item_id, attr_name, grp in bindings:
+            widget = getattr(self, attr_name, None)
+            if widget is not None:
+                mgr.register_toolbar_widget(self, item_id, widget, group_widget=grp)
+
+    def _build_editor_menubar(self):
+        """Aktif moda ve kullanım moduna göre MenuBuilder üzerinden üst menü çubuğunu oluşturur."""
+        from ib_core.ib_menu_catalog_editors import register_py_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        if not hasattr(self, "pre_save_backup_menu_var"):
+            self.pre_save_backup_menu_var = tk.BooleanVar(value=bool(getattr(self, "pre_save_backup_enabled", False)))
         else:
-            self.file_menu.add_command(label="❌ Kapat", accelerator="Ctrl+W", command=self._on_close)
-        self.menubar.add_cascade(label="Dosya", menu=self.file_menu)
+            self.pre_save_backup_menu_var.set(bool(getattr(self, "pre_save_backup_enabled", False)))
 
-        # 2. Düzen (Salt-okunur modda yalnızca okuma/arama öğeleri gösterilir)
-        self.edit_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.edit_menu.add_command(label="↩️ Geri Al", accelerator="Ctrl+Z", command=self.undo_edit)
-            self.edit_menu.add_command(label="↪️ Yinele", accelerator="Ctrl+Y", command=self.redo_edit)
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="✂️ Kes", accelerator="Ctrl+X", command=self.cut_selected_text)
-        self.edit_menu.add_command(label="📋 Kopyala", accelerator="Ctrl+C", command=self.copy_selected_text)
-        self.edit_menu.add_command(
-            label="🎨 Biçimli Kopyala (Word / Yazdırma)",
-            accelerator="Ctrl+Shift+C",
-            command=self.copy_rich_code_for_word,
+        mgr = self._get_menu_manager()
+        register_py_editor_catalog(mgr.catalog)
+        builder = MenuBuilder(manager=mgr, catalog=mgr.catalog)
+        menubar, groups = builder.build_menubar(
+            self, "py_editor", theme_dict=get_theme(), attach_to_window=True
         )
-        if not is_ro:
-            self.edit_menu.add_command(label="📥 Yapıştır", accelerator="Ctrl+V", command=self.paste_from_clipboard)
-        self.edit_menu.add_command(label="☑️ Tümünü Seç", accelerator="Ctrl+A", command=self.select_all_text)
-        self.edit_menu.add_command(label="📑 Tüm Kodu Kopyala", command=self.copy_all_code)
-        self.edit_menu.add_separator()
-        self.edit_menu.add_command(label="🔎 Bul", accelerator="Ctrl+F", command=self._focus_search)
-        if not is_ro:
-            self.edit_menu.add_command(label="🔁 Bul ve Değiştir", accelerator="Ctrl+H", command=self.toggle_replace_bar)
-        self.edit_menu.add_command(label="📍 Satıra Git...", accelerator="Ctrl+G", command=self.goto_line_dialog)
-        self.edit_menu.add_command(label="🔎 Tanıma Git", accelerator="F12", command=self.goto_definition_at_index)
-        self.edit_menu.add_command(label="⬅️ Önceki Konuma Dön", accelerator="Alt+Left", command=self.jump_nav_back)
-        self.edit_menu.add_command(label="➡️ Sonraki Konuma İleri", accelerator="Alt+Right", command=self.jump_nav_forward)
-        if not is_ro:
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="💬 Yorum Satırı Aç/Kapat", accelerator="Ctrl+/", command=self.toggle_comment_lines)
-            self.edit_menu.add_command(label="🧬 Satırı / Seçimi Çoğalt", accelerator="Ctrl+D", command=self.duplicate_selection_or_line)
-            self.edit_menu.add_command(label="⬆️ Satırı Yukarı Taşı", accelerator="Alt+Up", command=lambda: self.move_lines_vertical(-1))
-            self.edit_menu.add_command(label="⬇️ Satırı Aşağı Taşı", accelerator="Alt+Down", command=lambda: self.move_lines_vertical(1))
-            self.edit_menu.add_command(label="🗑️ Aktif Satırı Sil", accelerator="Ctrl+Shift+K", command=self.delete_current_line)
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="💡 Otomatik Tamamlama", accelerator="Ctrl+Space", command=self.show_autocomplete_popup)
-            self.edit_menu.add_command(label="✨ Kodu Temizle / Biçimlendir", accelerator="Ctrl+Shift+F", command=self.format_or_clean_code)
-        self.menubar.add_cascade(label="Düzen", menu=self.edit_menu)
+        self.menubar = menubar
+        self.file_menu = groups.get("Dosya")
+        self.edit_menu = groups.get("Düzen")
+        self.view_menu = groups.get("Görünüm")
+        self.run_menu = groups.get("Çalıştır")
+        self.backup_menu = groups.get("Yedekleme")
+        self.help_menu = groups.get("Yardım")
+        self._sync_backup_menu_state()
 
-        # 3. Görünüm
-        self.view_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.view_menu.add_command(label="💻 Çıktı Konsolu", accelerator="Ctrl+J", command=self.toggle_console_panel)
-        self.view_menu.add_command(label="🧭 Kod Yapısı (Outline)", accelerator="Ctrl+Shift+O", command=self.toggle_outline_panel)
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="↩️ Satır Kaydırma (Word Wrap)", accelerator="Alt+Z", command=self.toggle_wrap)
-        self.view_menu.add_command(label="📏 Satır Uzunluğu Kılavuzu (80/100/120)", accelerator="Alt+G", command=self.cycle_line_length_guide)
-        self.view_menu.add_command(label="✏️ Özel Satır Uzunluğu Kılavuzu...", accelerator="Ctrl+Alt+G", command=self.prompt_custom_line_length_guide)
-        if is_ro:
-            self.view_menu.add_command(label="🎨 Renk Kutucuklarını Göster/Gizle", command=self.toggle_readonly_swatches)
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="🔎 Yazı Tipini Büyüt", accelerator="Ctrl++", command=lambda: self.change_font_size(1))
-        self.view_menu.add_command(label="🔎 Yazı Tipini Küçült", accelerator="Ctrl+-", command=lambda: self.change_font_size(-1))
-        self.view_menu.add_command(label="🔁 Yazı Tipini Sıfırla (13)", accelerator="Ctrl+0", command=self._on_font_reset_shortcut)
-        self.menubar.add_cascade(label="Görünüm", menu=self.view_menu)
-
-        # 4. Çalıştır (Yalnızca düzenleme modunda görünür)
-        if not is_ro:
-            from ib_editor.ib_py_run_config import VALID_RUN_MODES
-            self.run_menu = Menu(self.menubar, **menu_cfg)
-            self.run_menu.add_command(label="▶️ Betiği Çalıştır", accelerator="F5", command=self.run_current_script)
-            self.run_menu.add_command(label="▶️ Seçili Kodu Çalıştır", accelerator="F9", command=self.run_selected_code)
-            self.run_menu.add_command(label="⏹️ Çalışmayı Durdur", accelerator="Shift+F5", command=self.stop_current_script)
-            if hasattr(self, "console_panel") and hasattr(self.console_panel, "config_bar"):
-                cfg_bar = self.console_panel.config_bar
-                self.run_mode_submenu = Menu(self.run_menu, **menu_cfg)
-                for mode_name in VALID_RUN_MODES:
-                    self.run_mode_submenu.add_radiobutton(
-                        label=mode_name,
-                        value=mode_name,
-                        variable=cfg_bar.run_mode_var,
-                        command=lambda m=mode_name, bar=cfg_bar: bar.set_run_mode(m),
-                    )
-                self.run_menu.add_separator()
-                self.run_menu.add_cascade(label="⚙️ Çalıştırma Modu", menu=self.run_mode_submenu)
-            self.run_menu.add_separator()
-            self.run_menu.add_command(label="✅ Sözdizimini Şimdi Denetle", accelerator="F7", command=lambda: self.run_syntax_check(interactive=True))
-            self.run_menu.add_command(label="🧹 Konsol Çıktısını Temizle", accelerator="Ctrl+L", command=lambda: self.console_panel.clear_output())
-            self.menubar.add_cascade(label="Çalıştır", menu=self.run_menu)
-
-        # 5. Yedekleme
-        self.backup_menu = Menu(self.menubar, **menu_cfg)
-        self.pre_save_backup_menu_var = tk.BooleanVar(value=bool(getattr(self, "pre_save_backup_enabled", False)))
-        if not is_ro:
-            self.backup_menu.add_command(label="🔍 Disk Farkını Göster / Gizle", accelerator="Ctrl+Shift+D", command=self.toggle_live_diff_preview)
-            self.backup_menu.add_checkbutton(
-                label="🛡️ Kayıt Öncesi Yedek Al (.bak)",
-                variable=self.pre_save_backup_menu_var,
-                command=self.toggle_pre_save_backup,
-            )
-            self._versions_menu_index = 2
-        else:
-            self._versions_menu_index = 0
-        self.backup_menu.add_command(
-            label="⏪ Yedek Sürümleriyle Karşılaştır",
-            accelerator="Ctrl+Shift+V",
-            state="normal" if getattr(self, "_backup_version_entry", None) else "disabled",
-            command=self.open_backup_version_compare,
-        )
-        self.menubar.add_cascade(label="Yedekleme", menu=self.backup_menu)
-
-        # 6. Yardım
-        self.help_menu = Menu(self.menubar, **menu_cfg)
-        self.help_menu.add_command(label="📖 Python Editör Yardımı", accelerator="F1", command=self.open_editor_help)
-        self.menubar.add_cascade(label="Yardım", menu=self.help_menu)
-
-        self.config(menu=self.menubar)
+    def refresh_dynamic_menus(self):
+        """Kullanım modu veya görünüm ayarı değiştiğinde açık Python Editörü penceresini canlı yeniler."""
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        self._build_editor_menubar()
+        if hasattr(self, "_refresh_toolbars_for_mode"):
+            self._refresh_toolbars_for_mode()
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            mgr.toolbar_binder.apply_to_window(self, self._is_py_toolbar_item_visible)
 
     def _sync_backup_menu_state(self):
         """Yedekleme menüsündeki onay kutusu ve geçmiş sürüm karşılaştırma durumunu günceller."""
         if hasattr(self, "pre_save_backup_menu_var"):
             self.pre_save_backup_menu_var.set(bool(getattr(self, "pre_save_backup_enabled", False)))
-        if hasattr(self, "backup_menu") and hasattr(self, "_versions_menu_index"):
+        bmenu = getattr(self, "backup_menu", None)
+        self._versions_menu_index = None
+        if bmenu is not None:
             has_ver = getattr(self, "_backup_version_entry", None) is not None
             try:
-                self.backup_menu.entryconfigure(self._versions_menu_index, state="normal" if has_ver else "disabled")
+                end_idx = bmenu.index("end")
+                if end_idx is not None:
+                    for idx in range(end_idx + 1):
+                        if bmenu.type(idx) == "command" and "Yedek Sürümleriyle Karşılaştır" in str(bmenu.entrycget(idx, "label")):
+                            self._versions_menu_index = idx
+                            bmenu.entryconfigure(idx, state="normal" if has_ver else "disabled")
+                            break
             except tk.TclError:
                 pass
         if hasattr(self, "_sync_toolbar_toggle_states"):
@@ -352,73 +313,53 @@ class PyEditorMenuMixin:
         return "break"
 
     def _bind_window_shortcuts(self):
-        """Editör penceresi düzeyindeki tüm klavye ve fare kısayollarını bağlar."""
+        """Editör penceresi düzeyindeki tüm klavye ve fare kısayollarını ShortcutGuard korumasıyla bağlar."""
+        mgr = self._get_menu_manager()
+
+        def _gbind(seqs, item_id, cb):
+            mgr.bind_guarded(self, seqs, item_id, cb)
+
         self.bind("<Escape>", self._on_escape_key)
-        self.bind("<Control-n>", lambda _e=None: self._on_new_tab_shortcut())
-        self.bind("<Control-N>", lambda _e=None: self._on_new_tab_shortcut())
-        self.bind("<Control-o>", lambda _e=None: self._on_open_tab_shortcut())
-        self.bind("<Control-O>", lambda _e=None: self._on_open_tab_shortcut())
-        self.bind("<Control-w>", lambda _e=None: (self.close_tab(), "break")[1])
-        self.bind("<Control-W>", lambda _e=None: (self.close_tab(), "break")[1])
         self.bind("<Control-Tab>", lambda _e=None: self.cycle_tab(1))
         self.bind("<Control-Shift-Tab>", lambda _e=None: self.cycle_tab(-1))
-        self.bind("<F12>", lambda _e=None: (self.goto_definition_at_index(), "break")[1])
-        self.bind("<Alt-Left>", self.jump_nav_back)
-        self.bind("<Alt-Right>", self.jump_nav_forward)
         self.bind("<KeyRelease-Control_L>", self._clear_goto_hover)
         self.bind("<KeyRelease-Control_R>", self._clear_goto_hover)
-        self.bind("<Control-s>", self._on_save_shortcut)
-        self.bind("<Control-S>", self._on_save_shortcut)
-        self.bind("<Control-Shift-s>", self._on_save_as_shortcut)
-        self.bind("<Control-Shift-S>", self._on_save_as_shortcut)
-        self.bind("<Control-r>", self._on_reload_shortcut)
-        self.bind("<Control-R>", self._on_reload_shortcut)
-        self.bind("<Control-e>", lambda _e=None: self._on_mode_shortcut())
-        self.bind("<Control-E>", lambda _e=None: self._on_mode_shortcut())
         self.bind("<FocusIn>", self._on_window_focus_in)
-        self.bind("<Control-f>", lambda _e=None: self._focus_search())
-        self.bind("<Control-F>", lambda _e=None: self._focus_search())
-        self.bind("<Control-h>", lambda _e=None: self.toggle_replace_bar())
-        self.bind("<Control-H>", lambda _e=None: self.toggle_replace_bar())
-        self.bind("<Control-Shift-o>", lambda _e=None: self.toggle_outline_panel())
-        self.bind("<Control-Shift-O>", lambda _e=None: self.toggle_outline_panel())
-        self.bind("<Control-Shift-f>", self.format_or_clean_code)
-        self.bind("<Control-Shift-F>", self.format_or_clean_code)
-        self.bind("<Control-Shift-c>", lambda _e=None: self.copy_rich_code_for_word())
-        self.bind("<Control-Shift-C>", lambda _e=None: self.copy_rich_code_for_word())
-        self.bind("<Control-Shift-d>", lambda _e=None: self._on_live_diff_shortcut())
-        self.bind("<Control-Shift-D>", lambda _e=None: self._on_live_diff_shortcut())
-        self.bind("<Control-Shift-v>", lambda _e=None: self._on_versions_shortcut())
-        self.bind("<Control-Shift-V>", lambda _e=None: self._on_versions_shortcut())
-        self.bind("<Control-g>", lambda _e=None: self.goto_line_dialog())
-        self.bind("<Control-G>", lambda _e=None: self.goto_line_dialog())
-        self.bind("<Control-j>", lambda _e=None: self._on_console_shortcut())
-        self.bind("<Control-J>", lambda _e=None: self._on_console_shortcut())
-        self.bind("<Control-l>", lambda _e=None: self._on_clear_console_shortcut())
-        self.bind("<Control-L>", lambda _e=None: self._on_clear_console_shortcut())
-        self.bind("<Alt-z>", lambda _e=None: self._on_wrap_shortcut())
-        self.bind("<Alt-Z>", lambda _e=None: self._on_wrap_shortcut())
-        self.bind("<Alt-g>", lambda _e=None: self._on_line_guide_shortcut())
-        self.bind("<Alt-G>", lambda _e=None: self._on_line_guide_shortcut())
-        self.bind("<Control-Alt-g>", lambda _e=None: self._on_custom_line_guide_shortcut())
-        self.bind("<Control-Alt-G>", lambda _e=None: self._on_custom_line_guide_shortcut())
-        self.bind("<Control-plus>", lambda _e=None: self._on_font_shortcut(1))
-        self.bind("<Control-equal>", lambda _e=None: self._on_font_shortcut(1))
-        self.bind("<Control-KP_Add>", lambda _e=None: self._on_font_shortcut(1))
-        self.bind("<Control-minus>", lambda _e=None: self._on_font_shortcut(-1))
-        self.bind("<Control-KP_Subtract>", lambda _e=None: self._on_font_shortcut(-1))
-        self.bind("<Control-0>", lambda _e=None: self._on_font_reset_shortcut())
-        self.bind("<Control-KP_0>", lambda _e=None: self._on_font_reset_shortcut())
-        self.bind("<Control-MouseWheel>", self._on_ctrl_mousewheel) # Font resize
-        self.bind("<F1>", self.open_editor_help)
+        self.bind("<Control-MouseWheel>", self._on_ctrl_mousewheel)
         self.bind("<F3>", lambda _e=None: (self.find_next(), "break")[1])
         self.bind("<Shift-F3>", lambda _e=None: (self.find_prev(), "break")[1])
-        self.bind("<F5>", lambda _e=None: (self.run_current_script(), "break")[1])
-        self.bind("<Shift-F5>", lambda _e=None: (self.stop_current_script(), "break")[1])
-        self.bind("<F7>", lambda _e=None: self._on_syntax_check_shortcut())
-        self.bind("<F9>", lambda _e=None: (self.run_selected_code(), "break")[1])
-        self.bind("<Control-grave>", lambda _e=None: self._on_console_shortcut())
-        self.bind("<Control-asciitilde>", lambda _e=None: self._on_console_shortcut())
+
+        _gbind(("<Control-n>", "<Control-N>"), "py.file.new", lambda _e=None: self._on_new_tab_shortcut())
+        _gbind(("<Control-o>", "<Control-O>"), "py.file.open", lambda _e=None: self._on_open_tab_shortcut())
+        _gbind(("<Control-w>", "<Control-W>"), "py.file.close_tab", lambda _e=None: (self.close_tab(), "break")[1])
+        _gbind("<F12>", "py.edit.goto_def", lambda _e=None: (self.goto_definition_at_index(), "break")[1])
+        _gbind("<Alt-Left>", "py.edit.nav_back", self.jump_nav_back)
+        _gbind("<Alt-Right>", "py.edit.nav_forward", self.jump_nav_forward)
+        _gbind(("<Control-s>", "<Control-S>"), "py.file.save", self._on_save_shortcut)
+        _gbind(("<Control-Shift-s>", "<Control-Shift-S>"), "py.file.save_as", self._on_save_as_shortcut)
+        _gbind(("<Control-r>", "<Control-R>"), "py.file.reload", self._on_reload_shortcut)
+        _gbind(("<Control-e>", "<Control-E>"), "py.file.toggle_mode", lambda _e=None: self._on_mode_shortcut())
+        _gbind(("<Control-f>", "<Control-F>"), "py.edit.find", lambda _e=None: self._focus_search())
+        _gbind(("<Control-h>", "<Control-H>"), "py.edit.replace", lambda _e=None: self.toggle_replace_bar())
+        _gbind(("<Control-Shift-o>", "<Control-Shift-O>"), "py.view.outline", lambda _e=None: self.toggle_outline_panel())
+        _gbind(("<Control-Shift-f>", "<Control-Shift-F>"), "py.edit.format", self.format_or_clean_code)
+        _gbind(("<Control-Shift-c>", "<Control-Shift-C>"), "py.edit.copy_rich", lambda _e=None: self.copy_rich_code_for_word())
+        _gbind(("<Control-Shift-d>", "<Control-Shift-D>"), "py.backup.live_diff", lambda _e=None: self._on_live_diff_shortcut())
+        _gbind(("<Control-Shift-v>", "<Control-Shift-V>"), "py.backup.versions", lambda _e=None: self._on_versions_shortcut())
+        _gbind(("<Control-g>", "<Control-G>"), "py.edit.goto_line", lambda _e=None: self.goto_line_dialog())
+        _gbind(("<Control-j>", "<Control-J>", "<Control-grave>", "<Control-asciitilde>"), "py.view.console", lambda _e=None: self._on_console_shortcut())
+        _gbind(("<Control-l>", "<Control-L>"), "py.run.clear_console", lambda _e=None: self._on_clear_console_shortcut())
+        _gbind(("<Alt-z>", "<Alt-Z>"), "py.view.wrap", lambda _e=None: self._on_wrap_shortcut())
+        _gbind(("<Alt-g>", "<Alt-G>"), "py.view.line_guide", lambda _e=None: self._on_line_guide_shortcut())
+        _gbind(("<Control-Alt-g>", "<Control-Alt-G>"), "py.view.custom_line_guide", lambda _e=None: self._on_custom_line_guide_shortcut())
+        _gbind(("<Control-plus>", "<Control-equal>", "<Control-KP_Add>"), "py.view.font_inc", lambda _e=None: self._on_font_shortcut(1))
+        _gbind(("<Control-minus>", "<Control-KP_Subtract>"), "py.view.font_dec", lambda _e=None: self._on_font_shortcut(-1))
+        _gbind(("<Control-0>", "<Control-KP_0>"), "py.view.font_reset", lambda _e=None: self._on_font_reset_shortcut())
+        _gbind("<F1>", "py.help.guide", self.open_editor_help)
+        _gbind("<F5>", "py.run.script", lambda _e=None: (self.run_current_script(), "break")[1])
+        _gbind("<Shift-F5>", "py.run.stop", lambda _e=None: (self.stop_current_script(), "break")[1])
+        _gbind("<F7>", "py.run.syntax_check", lambda _e=None: self._on_syntax_check_shortcut())
+        _gbind("<F9>", "py.run.selection", lambda _e=None: (self.run_selected_code(), "break")[1])
 
     def apply_editor_font_size(self):
         """Kod alanı, satır numaraları, konsol, Outline paneli ve durum çubuğunun yazı tipini tek boyutta eşitler."""

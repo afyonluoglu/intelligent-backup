@@ -437,40 +437,24 @@ class DocxTableOpsMixin:
         return True
 
     def _show_table_context_menu(self, event, table_index: int) -> None:
-        """Belge veya yan panelde sağ tıklanan tablo için seçim ve TSV/Markdown/CSV bağlam menüsünü açar."""
+        """Belge veya yan panelde sağ tıklanan tablo için MenuBuilder bağlam menüsünü açar."""
         if event is None or self._get_table_by_index(table_index) is None:
             return
-        menu = tk.Menu(
-            self,
-            tearoff=0,
-            bg="#1e293b",
-            fg="#e2e8f0",
-            activebackground="#2563eb",
-            activeforeground="#ffffff",
-            font=("Segoe UI", 13),
-        )
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_viewers import register_docx_viewer_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         sel_txt = self._get_table_cell_selection_text()
-        if sel_txt:
-            menu.add_command(label="📋 Seçili Hücreleri Kopyala", command=self.copy_selected_text)
-            menu.add_command(label="🔎 Seçili Metni Belgede Ara", command=self.search_selected_text)
-            menu.add_separator()
         pair = getattr(self, "_last_right_clicked_cell", None)
-        if pair and pair[1] and str(pair[1].get("text") or "").strip():
-            menu.add_command(label="🔲 Bu Hücrenin Tüm Metnini Seç", command=self._select_active_grid_cell)
-            menu.add_separator()
-        menu.add_command(
-            label="Tabloyu Excel'e Kopyala (TSV)",
-            command=lambda idx=table_index: self.copy_table_as_tsv(idx),
+        has_cell = bool(pair and pair[1] and str(pair[1].get("text") or "").strip())
+        mgr = self._get_menu_manager()
+        register_docx_viewer_catalog(mgr.catalog)
+        MenuBuilder(manager=mgr, catalog=mgr.catalog).popup_context_menu(
+            self,
+            "docx_viewer",
+            "table_ctx",
+            event,
+            ctx=MenuContext(extra={"table_index": table_index, "has_sel": bool(sel_txt), "has_cell": has_cell}),
+            theme_dict=get_theme(),
         )
-        menu.add_command(
-            label="Tabloyu Markdown Olarak Kopyala",
-            command=lambda idx=table_index: self.copy_table_as_markdown(idx),
-        )
-        menu.add_command(
-            label="Tabloyu CSV Olarak Dışa Aktar...",
-            command=lambda idx=table_index: self.export_table_as_csv(idx),
-        )
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()

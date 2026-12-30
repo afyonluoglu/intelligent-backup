@@ -333,20 +333,16 @@ def show_breadcrumb_overflow_menu(app, anchor_widget, parts: Sequence[str], hidd
     WidgetTooltip.hide_all()
     _destroy_overflow_menu(app)
 
-    menu = tk.Menu(
-        app.breadcrumb_frame,
-        tearoff=0,
-        background=get_color("menu_bg", "#333333"),
-        foreground=get_color("menu_fg", "#ffffff"),
-        activebackground=get_color("menu_active_bg", "#1f538d"),
-        activeforeground=get_color("menu_active_fg", "#ffffff"),
-        font=("Segoe UI", 11),
-    )
+    from ib_core.ib_menu_manager import get_menu_manager
+    from ib_ui.explorer.ib_theme import get_theme
+    mgr = getattr(app, "menu_manager", None) or get_menu_manager(db=getattr(app, "db", None))
+    menu_style = mgr.get_menu_style(theme_dict=get_theme())
+    menu = tk.Menu(app.breadcrumb_frame, **menu_style)
     app._breadcrumb_overflow_menu = menu
 
     for depth_idx in hidden_indices:
         if 0 <= depth_idx < len(parts):
-            label_text = f"📁  {parts[depth_idx]}"
+            label_text = f"{parts[depth_idx]}"
             menu.add_command(
                 label=label_text,
                 command=lambda d=depth_idx: app.navigate_to_breadcrumb_depth(d),
@@ -355,7 +351,7 @@ def show_breadcrumb_overflow_menu(app, anchor_widget, parts: Sequence[str], hidd
     if hasattr(app, "show_full_content_path_dialog"):
         menu.add_separator()
         menu.add_command(
-            label="ℹ️  Tam Klasör Yolunu Göster",
+            label="Tam Klasör Yolunu Göster",
             command=app.show_full_content_path_dialog,
         )
 

@@ -494,25 +494,22 @@ class DocxMediaMixin:
         return None
 
     def _show_media_context_menu(self, event, media_path: str) -> None:
-        """Sol panel Görseller sekmesi için görsel odaklı sağ tık bağlam menüsünü açar."""
-        menu = tk.Menu(self, 
-            tearoff=0, 
-            bg="#23272e",
-            fg="#e0e0e0",
-            activebackground="#1f538d",
-            activeforeground="#ffffff",
-            font=("Segoe UI", 12),
-        
+        """Sol panel Görseller sekmesi için MenuBuilder görsel bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_viewers import register_docx_viewer_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager()
+        register_docx_viewer_catalog(mgr.catalog)
+        MenuBuilder(manager=mgr, catalog=mgr.catalog).popup_context_menu(
+            self,
+            "docx_viewer",
+            "media_ctx",
+            event,
+            ctx=MenuContext(extra={"media_path": media_path}),
+            theme_dict=get_theme(),
         )
-        menu.add_command(label="Tam Boyutta Aç", command=lambda p=media_path: self.open_image_lightbox(p))
-        menu.add_command(label="Görseli Farklı Kaydet...", command=lambda p=media_path: self.save_media_item_as(p))
-        menu.add_command(label="Görseli Panoya Kopyala", command=lambda p=media_path: self.copy_media_item_to_clipboard(p))
-        menu.add_separator()
-        menu.add_command(label="Tüm Gömülü Görselleri Klasöre Çıkar...", command=self.extract_all_embedded_media)
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()
 
     def _destroy_media_windows(self) -> None:
         """Açık Lightbox görsel inceleme penceresini güvenli biçimde kapatır."""

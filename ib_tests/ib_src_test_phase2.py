@@ -343,16 +343,14 @@ class TestPresetsMultiRootPreviewAndDuplicates(unittest.TestCase):
                 fp = dlg.filters_panel
 
                 self.assertFalse(hasattr(fp, "scope_badge"))
+                self.assertFalse(hasattr(fp, "stop_btn"))
+                self.assertFalse(hasattr(fp, "pause_btn"))
                 row1 = fp.search_btn.master
                 slaves = row1.pack_slaves()
                 idx_clear = slaves.index(fp.clear_btn)
-                idx_stop = slaves.index(fp.stop_btn)
-                idx_pause = slaves.index(fp.pause_btn)
                 idx_search = slaves.index(fp.search_btn)
                 idx_folder = slaves.index(fp.folder_combo)
-                self.assertLess(idx_clear, idx_stop)
-                self.assertLess(idx_stop, idx_pause)
-                self.assertLess(idx_pause, idx_search)
+                self.assertLess(idx_clear, idx_search)
                 self.assertLess(idx_search, idx_folder)
                 self.assertEqual(fp.search_btn.pack_info().get("side"), "right")
                 self.assertGreaterEqual(fp.search_btn.winfo_width(), 70)
@@ -374,7 +372,7 @@ class TestPresetsMultiRootPreviewAndDuplicates(unittest.TestCase):
 
                 dlg = AdvancedSearchDialog(root)
                 fp = dlg.filters_panel
-                fp.toggle_advanced_panel()
+                self.assertTrue(fp._advanced_visible)
                 for tab_name in (
                     "İsim & Dışlama",
                     "Boyut, Tarih & Öznitelik",

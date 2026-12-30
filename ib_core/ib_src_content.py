@@ -14,6 +14,7 @@ from ib_core.ib_src_content_query import (
     compile_content_pattern,
     validate_content_query,
 )
+from ib_core.ib_udf_parser import extract_udf_text
 
 DEFAULT_MAX_CONTENT_MB = 20.0
 MAX_ZIP_MEMBER_BYTES = 10 * 1024 * 1024
@@ -53,6 +54,8 @@ class ContentSearchOptions:
     max_file_mb: float = DEFAULT_MAX_CONTENT_MB
     max_snippet_lines: int = 25
     search_in_docx: bool = True
+    search_in_udf: bool = True
+    search_in_pdf: bool = True
 
 
 def is_binary_bytes(sample):
@@ -187,23 +190,91 @@ def extract_docx_text(source, max_xml_bytes=_DOCX_XML_MAX_BYTES):
     return "\n".join(paragraphs)
 
 
+def search_pdf_content(source, pattern, invert_match=False, max_snippet_lines=25, cancel_event=None):
+    """PDF dosyası veya bellek baytlarında sayfa bazlı (Boolean/Regex) metin araması yapar; line_no 1-tabanlı sayfa no'dur."""
+    if pattern is None:
+        return ContentSearchResult(matched=True, match_count=0, lines=[], encoding="pdf-text")
+    from ib_core.ib_pdf_engine import PdfEngineDocument
+
+    page_texts = []
+    try:
+        with PdfEngineDocument(source, cache_max_items=1, cache_max_mb=8) as doc:
+            if doc.error or doc.needs_password or doc.page_count <= 0:
+                return ContentSearchResult(matched=False)
+            for p_idx in range(doc.page_count):
+                if cancel_event is not None and cancel_event.is_set():
+                    return ContentSearchResult(matched=False)
+                page_texts.append(doc.get_page_text(p_idx))
+    except Exception:
+        return ContentSearchResult(matched=False)
+
+    full_text = "\n".join(page_texts)
+    if isinstance(pattern, CompiledContentQuery):
+        doc_matched = pattern.evaluate_text(full_text)
+        if invert_match:
+            return ContentSearchResult(matched=(not doc_matched), match_count=0, lines=[], encoding="pdf-text")
+        if not doc_matched:
+            return ContentSearchResult(matched=False, encoding="pdf-text")
+
+    matched_lines = []
+    total_hits = 0
+    for page_no, p_text in enumerate(page_texts, start=1):
+        if cancel_event is not None and cancel_event.is_set():
+            return ContentSearchResult(matched=False)
+        for line in p_text.splitlines():
+            spans = [m.span() for m in pattern.finditer(line)]
+            if spans:
+                total_hits += len(spans)
+                if len(matched_lines) < max_snippet_lines:
+                    clean_line = line if len(line) <= 320 else line[:317] + "..."
+                    clipped_spans = [(s, min(e, len(clean_line))) for s, e in spans if s < len(clean_line)]
+                    matched_lines.append(ContentMatchLine(line_no=page_no, line_text=clean_line, spans=clipped_spans))
+
+    if isinstance(pattern, CompiledContentQuery):
+        return ContentSearchResult(matched=True, match_count=total_hits, lines=matched_lines, encoding="pdf-text")
+    if invert_match:
+        return ContentSearchResult(matched=(total_hits == 0), match_count=0, lines=[], encoding="pdf-text")
+    return ContentSearchResult(matched=(total_hits > 0), match_count=total_hits, lines=matched_lines, encoding="pdf-text")
+
+
 def search_file_content(file_path, options, pattern=None, cancel_event=None):
-    """Yerel dosyayı boyut ve ikili dosya korumalarıyla okuyup düz metin veya .docx içi metin araması yapar."""
+    """Yerel dosyayı boyut ve ikili dosya korumalarıyla okuyup düz metin, .docx, .udf veya .pdf içi metin araması yapar."""
     if cancel_event is not None and cancel_event.is_set():
         return ContentSearchResult(matched=False)
-    is_docx = str(file_path or "").lower().endswith(".docx")
+    low_path = str(file_path or "").lower()
+    is_docx = low_path.endswith(".docx")
+    is_udf = low_path.endswith(".udf")
+    is_pdf = low_path.endswith(".pdf")
     if is_docx and not getattr(options, "search_in_docx", True):
+        return ContentSearchResult(matched=False)
+    if is_udf and not getattr(options, "search_in_udf", True):
+        return ContentSearchResult(matched=False)
+    if is_pdf and not getattr(options, "search_in_pdf", True):
         return ContentSearchResult(matched=False)
     try:
         max_bytes = int(max(0.1, float(options.max_file_mb or DEFAULT_MAX_CONTENT_MB)) * 1024 * 1024)
         fsize = os.path.getsize(file_path)
         if fsize > max_bytes:
             return ContentSearchResult(matched=False, skipped_too_large=True)
+        if is_pdf:
+            compiled = pattern or compile_content_pattern(options)
+            return search_pdf_content(
+                file_path,
+                compiled,
+                invert_match=bool(options.invert_match),
+                max_snippet_lines=int(options.max_snippet_lines or 25),
+                cancel_event=cancel_event,
+            )
         if is_docx:
             text = extract_docx_text(file_path)
             if text is None:
                 return ContentSearchResult(matched=False)
             enc = "docx-xml"
+        elif is_udf:
+            text = extract_udf_text(file_path)
+            if text is None:
+                return ContentSearchResult(matched=False)
+            enc = "udf-xml"
         else:
             with open(file_path, "rb") as fh:
                 head = fh.read(_BINARY_PROBE_BYTES)
@@ -300,8 +371,15 @@ def search_zip_archive(
                 match_count = 0
                 summary = "ZIP Üyesi"
                 if pattern is not None and content_options is not None:
-                    is_docx_member = member_base.lower().endswith(".docx")
+                    low_member = member_base.lower()
+                    is_docx_member = low_member.endswith(".docx")
+                    is_udf_member = low_member.endswith(".udf")
+                    is_pdf_member = low_member.endswith(".pdf")
                     if is_docx_member and not getattr(content_options, "search_in_docx", True):
+                        continue
+                    if is_udf_member and not getattr(content_options, "search_in_udf", True):
+                        continue
+                    if is_pdf_member and not getattr(content_options, "search_in_pdf", True):
                         continue
                     member_size = int(zinfo.file_size or 0)
                     if member_size > max_content_bytes:
@@ -310,7 +388,7 @@ def search_zip_archive(
                         continue
                     try:
                         with zf.open(zinfo, "r") as mf:
-                            if is_docx_member:
+                            if is_docx_member or is_udf_member or is_pdf_member:
                                 raw = mf.read(max_content_bytes + 1)
                             else:
                                 head = mf.read(_BINARY_PROBE_BYTES)
@@ -324,18 +402,31 @@ def search_zip_archive(
                     except (RuntimeError, zipfile.BadZipFile, OSError):
                         continue
 
-                    if is_docx_member:
-                        text = extract_docx_text(io.BytesIO(raw))
-                        if text is None:
-                            continue
+                    if is_pdf_member:
+                        cres = search_pdf_content(
+                            raw,
+                            pattern,
+                            invert_match=bool(content_options.invert_match),
+                            max_snippet_lines=int(content_options.max_snippet_lines or 25),
+                            cancel_event=cancel_event,
+                        )
                     else:
-                        text, _enc = decode_text_bytes(raw)
-                    cres = search_text_content(
-                        text,
-                        pattern,
-                        invert_match=bool(content_options.invert_match),
-                        max_snippet_lines=int(content_options.max_snippet_lines or 25),
-                    )
+                        if is_docx_member:
+                            text = extract_docx_text(io.BytesIO(raw))
+                            if text is None:
+                                continue
+                        elif is_udf_member:
+                            text = extract_udf_text(io.BytesIO(raw))
+                            if text is None:
+                                continue
+                        else:
+                            text, _enc = decode_text_bytes(raw)
+                        cres = search_text_content(
+                            text,
+                            pattern,
+                            invert_match=bool(content_options.invert_match),
+                            max_snippet_lines=int(content_options.max_snippet_lines or 25),
+                        )
                     if not cres.matched:
                         continue
                     match_lines = cres.lines
@@ -344,7 +435,9 @@ def search_zip_archive(
                         summary = "İçermiyor"
                     elif not match_lines:
                         summary = "Eşleşti"
-                    elif is_docx_member:
+                    elif is_pdf_member:
+                        summary = f"{len({ml.line_no for ml in match_lines})} sayfa"
+                    elif is_docx_member or is_udf_member:
                         summary = f"{len(match_lines)} paragraf"
                     else:
                         summary = f"{len(match_lines)} satır"

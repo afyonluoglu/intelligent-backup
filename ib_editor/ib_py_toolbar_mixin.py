@@ -259,71 +259,71 @@ class PyEditorToolbarMixin:
         btn_font = ctk.CTkFont(family="Segoe UI", size=12, weight="bold")
         mono_font = ctk.CTkFont(family="Consolas", size=12, weight="bold")
 
-        # (icon, width, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example)
+        # (icon, width, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example, item_id)
         groups = [
             # Grup 1: Geri Al / Yinele & Kod Gezintisi
             [
                 ("↩", 30, False, True, None, self.undo_edit,
-                 "Geri Al", "Ctrl+Z", "Son yapılan metin değişikliğini geri alır.", "Adım adım Undo"),
+                 "Geri Al", "Ctrl+Z", "Son yapılan metin değişikliğini geri alır.", "Adım adım Undo", "py.edit.undo"),
                 ("↪", 30, False, True, None, self.redo_edit,
-                 "Yinele", "Ctrl+Y", "Geri alınan son değişikliği yeniden uygular.", "Adım adım Redo"),
+                 "Yinele", "Ctrl+Y", "Geri alınan son değişikliği yeniden uygular.", "Adım adım Redo", "py.edit.redo"),
                 ("⬅", 30, False, False, None, self.jump_nav_back,
-                 "Önceki Konum", "Alt+←", "Tanıma Git (F12 / Ctrl+Tık) ile atlamadan önceki konuma ve sekmeye döner.", "Sekmeler arası geri"),
+                 "Önceki Konum", "Alt+←", "Tanıma Git (F12 / Ctrl+Tık) ile atlamadan önceki konuma ve sekmeye döner.", "Sekmeler arası geri", "py.edit.nav_back"),
                 ("➡", 30, False, False, None, self.jump_nav_forward,
-                 "Sonraki Konum", "Alt+→", "Geri dönülen konumdan tekrar ileri konuma geçer.", "Sekmeler arası ileri"),
+                 "Sonraki Konum", "Alt+→", "Geri dönülen konumdan tekrar ileri konuma geçer.", "Sekmeler arası ileri", "py.edit.nav_forward"),
                 ("🎯", 30, False, False, None, self.goto_definition_at_index,
-                 "Tanıma Git", "F12", "İmleç altındaki sınıf, fonksiyon veya metodun tanımına (gerekirse yeni sekmede) zıplar.", "Ctrl + Tık veya F12"),
+                 "Tanıma Git", "F12", "İmleç altındaki sınıf, fonksiyon veya metodun tanımına (gerekirse yeni sekmede) zıplar.", "Ctrl + Tık veya F12", "py.edit.goto_def"),
                 ("📍", 30, False, False, None, self.goto_line_dialog,
-                 "Satıra Git", "Ctrl+G", "Girilen satır numarasına doğrudan atlar.", "Satır No → 245"),
+                 "Satıra Git", "Ctrl+G", "Girilen satır numarasına doğrudan atlar.", "Satır No → 245", "py.edit.goto_line"),
             ],
             # Grup 2: Satır & Blok Düzenleme
             [
                 ("#", 30, True, True, None, self.toggle_comment_lines,
-                 "Yorum Satırı Aç/Kapat", "Ctrl+/", "Aktif satırı veya seçili satırları # ile yorum satırına çevirir/kaldırır.", "x = 1  ↔  # x = 1"),
+                 "Yorum Satırı Aç/Kapat", "Ctrl+/", "Aktif satırı veya seçili satırları # ile yorum satırına çevirir/kaldırır.", "x = 1  ↔  # x = 1", "py.edit.comment"),
                 ("⇥", 30, False, True, None, self.indent_selected_or_current_lines,
-                 "Girinti Artır", "Tab", "Aktif satırı veya seçili bloğu 4 boşluk sağa kaydırır.", "satir  →      satir"),
+                 "Girinti Artır", "Tab", "Aktif satırı veya seçili bloğu 4 boşluk sağa kaydırır.", "satir  →      satir", ""),
                 ("⇤", 30, False, True, None, self._on_smart_shift_tab,
-                 "Girinti Azalt", "Shift+Tab", "Aktif satırın veya seçili bloğun başından 4 boşluk siler.", "    satir  →  satir"),
+                 "Girinti Azalt", "Shift+Tab", "Aktif satırın veya seçili bloğun başından 4 boşluk siler.", "    satir  →  satir", ""),
                 ("🧬", 30, False, True, None, self.duplicate_selection_or_line,
-                 "Satırı / Seçimi Çoğalt", "Ctrl+D", "Aktif satırın veya seçili metnin bir kopyasını hemen altına ekler.", "satir → satir\\nsatir"),
+                 "Satırı / Seçimi Çoğalt", "Ctrl+D", "Aktif satırın veya seçili metnin bir kopyasını hemen altına ekler.", "satir → satir\\nsatir", "py.edit.duplicate"),
                 ("⬆", 30, False, True, None, lambda: self.move_lines_vertical(-1),
-                 "Satırı Yukarı Taşı", "Alt+↑", "Aktif satırı veya seçili satır bloğunu bir satır yukarı taşır.", "Satır 5 → Satır 4"),
+                 "Satırı Yukarı Taşı", "Alt+↑", "Aktif satırı veya seçili satır bloğunu bir satır yukarı taşır.", "Satır 5 → Satır 4", "py.edit.move_up"),
                 ("⬇", 30, False, True, None, lambda: self.move_lines_vertical(1),
-                 "Satırı Aşağı Taşı", "Alt+↓", "Aktif satırı veya seçili satır bloğunu bir satır aşağı taşır.", "Satır 5 → Satır 6"),
+                 "Satırı Aşağı Taşı", "Alt+↓", "Aktif satırı veya seçili satır bloğunu bir satır aşağı taşır.", "Satır 5 → Satır 6", "py.edit.move_down"),
                 ("🗑", 30, False, True, None, self.delete_current_line,
-                 "Aktif Satırı Sil", "Ctrl+Shift+K", "İmlecin bulunduğu satırı (veya seçili satırları) tek hamlede siler.", "Tüm satırı kaldırır"),
+                 "Aktif Satırı Sil", "Ctrl+Shift+K", "İmlecin bulunduğu satırı (veya seçili satırları) tek hamlede siler.", "Tüm satırı kaldırır", "py.edit.delete_line"),
             ],
             # Grup 3: Kod Kalitesi & Zekâ
             [
                 ("✨", 30, False, True, None, self.format_or_clean_code,
-                 "Kodu Biçimlendir / Temizle", "Ctrl+Shift+F", "Kod girintilerini, satır sonu boşluklarını ve biçimi otomatik düzenler.", "PEP8 / Temiz biçim"),
+                 "Kodu Biçimlendir / Temizle", "Ctrl+Shift+F", "Kod girintilerini, satır sonu boşluklarını ve biçimi otomatik düzenler.", "PEP8 / Temiz biçim", "py.edit.format"),
                 ("✓", 30, True, True, None, lambda: self.run_syntax_check(interactive=True),
-                 "Sözdizimini Denetle", "F7", "AST ile Python sözdizimi hatalarını anında tarayıp hatalı satıra işaret koyar.", "SyntaxError kontrolü"),
+                 "Sözdizimini Denetle", "F7", "AST ile Python sözdizimi hatalarını anında tarayıp hatalı satıra işaret koyar.", "SyntaxError kontrolü", "py.run.syntax_check"),
                 ("💡", 30, False, True, None, self.show_autocomplete_popup,
-                 "Otomatik Tamamlama", "Ctrl+Space", "Dosyadaki sınıf, metot, değişken ve Python anahtar kelimelerini önerir.", "self. → metot listesi"),
+                 "Otomatik Tamamlama", "Ctrl+Space", "Dosyadaki sınıf, metot, değişken ve Python anahtar kelimelerini önerir.", "self. → metot listesi", "py.edit.autocomplete"),
             ],
             # Grup 4: Python Kod Şablonları
             [
                 ("{ }▾", 44, True, True, "tb_snippet_btn", self._show_snippet_menu,
-                 "Python Kod Şablonları", "", "def, class, try/except (seçimi sarar), with open, if __name__ ve debug print şablonları ekler.", "try: ... except Exception:"),
+                 "Python Kod Şablonları", "", "def, class, try/except (seçimi sarar), with open, if __name__ ve debug print şablonları ekler.", "try: ... except Exception:", "__snippet_ctx__"),
             ],
             # Grup 5: Görünüm
             [
                 ("⏎", 30, False, False, "tb_wrap_btn", self.toggle_wrap,
-                 "Satır Kaydırma (Word Wrap)", "Alt+Z", "Uzun satırları pencere genişliğine göre alt satıra sarar veya yatay kaydırmaya döner.", "Açık / Kapalı"),
+                 "Satır Kaydırma (Word Wrap)", "Alt+Z", "Uzun satırları pencere genişliğine göre alt satıra sarar veya yatay kaydırmaya döner.", "Açık / Kapalı", "py.view.wrap"),
                 ("📏", 30, False, False, "tb_guide_btn", self.cycle_line_length_guide,
-                 "Satır Uzunluğu Kılavuzu", "Alt+G", "Dikey sütun kılavuzunu Kapalı → 80 → 100 → 120 arasında değiştirir.", "PEP8 sütun çizgisi"),
+                 "Satır Uzunluğu Kılavuzu", "Alt+G", "Dikey sütun kılavuzunu Kapalı → 80 → 100 → 120 arasında değiştirir.", "PEP8 sütun çizgisi", "py.view.line_guide"),
                 ("A-", 32, False, False, None, lambda: self.change_font_size(-1),
-                 "Yazı Boyutunu Küçült", "Ctrl+-", "Kod alanı, satır numaraları ve yardımcı panellerin yazı boyutunu küçültür.", "13pt → 12pt"),
+                 "Yazı Boyutunu Küçült", "Ctrl+-", "Kod alanı, satır numaraları ve yardımcı panellerin yazı boyutunu küçültür.", "13pt → 12pt", "py.view.font_dec"),
                 ("A+", 32, False, False, None, lambda: self.change_font_size(1),
-                 "Yazı Boyutunu Büyüt", "Ctrl++", "Kod alanı, satır numaraları ve yardımcı panellerin yazı boyutunu büyütür.", "13pt → 14pt"),
+                 "Yazı Boyutunu Büyüt", "Ctrl++", "Kod alanı, satır numaraları ve yardımcı panellerin yazı boyutunu büyütür.", "13pt → 14pt", "py.view.font_inc"),
             ],
             # Grup 6: Yedekleme & Karşılaştırma
             [
                 ("🛡️", 30, False, True, "tb_bak_btn", self.toggle_pre_save_backup,
-                 "Kayıt Öncesi .bak Yedeği", "", "Açıkken her kaydetmeden önce mevcut disk kopyasını otomatik '.bak' olarak yedekler.", "dosya.py → dosya.py.bak"),
+                 "Kayıt Öncesi .bak Yedeği", "", "Açıkken her kaydetmeden önce mevcut disk kopyasını otomatik '.bak' olarak yedekler.", "dosya.py → dosya.py.bak", "py.backup.pre_save"),
                 ("⏪", 30, False, False, "tb_versions_btn", self.open_backup_version_compare,
-                 "Yedek Sürümleriyle Karşılaştır", "Ctrl+Shift+V", "Dosyanın Intelligent Backup veritabanındaki en son yedek sürümüyle farkını açar.", "Yan yana sürüm farkı"),
+                 "Yedek Sürümleriyle Karşılaştır", "Ctrl+Shift+V", "Dosyanın Intelligent Backup veritabanındaki en son yedek sürümüyle farkını açar.", "Yan yana sürüm farkı", "py.backup.versions"),
             ],
         ]
 
@@ -332,7 +332,7 @@ class PyEditorToolbarMixin:
                 sep = tk.Frame(self.coding_toolbar, width=1, height=18, bg="#3b4454")
                 sep.pack(side="left", padx=(4, 4), pady=4)
                 self._coding_bar_separators.append((sep, g_idx))
-            for lbl, w, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example in grp:
+            for lbl, w, is_mono, edit_only, attr_name, cmd, title, shortcut, desc, example, item_id in grp:
                 btn = ctk.CTkButton(
                     self.coding_toolbar, text=lbl, width=w, height=26,
                     fg_color="#2a313d", hover_color="#3b4659", corner_radius=5,
@@ -341,7 +341,7 @@ class PyEditorToolbarMixin:
                 btn.pack(side="left", padx=2, pady=4)
                 if attr_name:
                     setattr(self, attr_name, btn)
-                self._coding_bar_items.append((btn, edit_only, g_idx))
+                self._coding_bar_items.append((btn, edit_only, g_idx, item_id))
                 self._coding_bar_tooltips.append(
                     attach_tooltip(btn, title=title, description=desc, example=example, shortcut=shortcut)
                 )
@@ -367,15 +367,25 @@ class PyEditorToolbarMixin:
         return "break"
 
     def _show_snippet_menu(self):
-        """{ }▾ düğmesinin hemen altında Python kod şablonları açılır menüsünü gösterir."""
+        """{ }▾ düğmesinin hemen altında Python kod şablonları açılır menüsünü MenuBuilder ile gösterir."""
         if getattr(self, "read_only", False) or not hasattr(self, "tb_snippet_btn"):
             return
-        menu = Menu(
-            cast(Any, self), tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 11),
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_editors import register_py_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager()
+        register_py_editor_catalog(mgr.catalog)
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self,
+            "py_editor",
+            "snippet_ctx",
+            ctx=MenuContext(read_only=bool(getattr(self, "read_only", False))),
+            theme_dict=get_theme(),
         )
-        for key, label, _desc in PYTHON_SNIPPETS:
-            menu.add_command(label=label, command=lambda k=key: self.insert_python_snippet(k))
+        if menu is None:
+            return
         try:
             bx = self.tb_snippet_btn.winfo_rootx()
             by = self.tb_snippet_btn.winfo_rooty() + self.tb_snippet_btn.winfo_height() + 2
@@ -442,6 +452,7 @@ class PyEditorToolbarMixin:
     def _refresh_toolbars_for_mode(self):
         """Salt-okunur / düzenleme moduna göre üst bar ve 2. satır ikon çubuğundaki düğmelerin görünürlüğünü günceller."""
         is_ro = bool(getattr(self, "read_only", False))
+        mgr = getattr(self, "menu_manager", None)
         # Üst bar dosya ve çalıştırma grupları
         if hasattr(self, "_file_toolbar_group"):
             if is_ro:
@@ -455,27 +466,39 @@ class PyEditorToolbarMixin:
                 anchor = self._file_toolbar_group if self._file_toolbar_group.winfo_ismapped() else self.mode_btn
                 self._run_toolbar_group.pack(side="left", pady=5, after=anchor)
         if hasattr(self, "tb_diff_btn"):
-            if is_ro:
+            show_diff = not is_ro and (mgr is None or mgr.is_enabled("py.backup.live_diff"))
+            if not show_diff:
                 self.tb_diff_btn.pack_forget()
             elif not self.tb_diff_btn.winfo_ismapped():
                 self.tb_diff_btn.pack(side="right", padx=2, pady=5, after=self.tb_help_btn)
         if hasattr(self, "tb_console_btn"):
-            if is_ro:
+            show_console = not is_ro and (mgr is None or mgr.is_enabled("py.view.console"))
+            if not show_console:
                 self.tb_console_btn.pack_forget()
             elif not self.tb_console_btn.winfo_ismapped():
                 anchor_r = self.tb_diff_btn if self.tb_diff_btn.winfo_ismapped() else self.tb_help_btn
                 self.tb_console_btn.pack(side="right", padx=2, pady=5, after=anchor_r)
 
-        # 2. satır ikon çubuğu (salt-okunurda yalnızca okuma/gezinti/görünüm/sürüm ikonları görünür)
+        # 2. satır ikon çubuğu (salt-okunur ve aktif kullanım modu AND süzgeciyle)
+        mgr = getattr(self, "menu_manager", None)
         if hasattr(self, "coding_toolbar") and hasattr(self, "_coding_bar_items"):
             for child in list(self.coding_toolbar.winfo_children()):
                 child.pack_forget()
             sep_map = {g_idx: sep for sep, g_idx in getattr(self, "_coding_bar_separators", [])}
             shown_any_group = False
             last_group = None
-            for btn, edit_only, g_idx in self._coding_bar_items:
+            for entry in self._coding_bar_items:
+                btn, edit_only, g_idx = entry[0], entry[1], entry[2]
+                item_id = entry[3] if len(entry) > 3 else ""
                 if is_ro and edit_only:
                     continue
+                if mgr is not None and item_id:
+                    if item_id == "__snippet_ctx__":
+                        snippet_ids = [s[0] for s in PYTHON_SNIPPETS]
+                        if not any(mgr.is_enabled(f"py.ctx.snippet.{sk}") for sk in snippet_ids):
+                            continue
+                    elif not mgr.is_enabled(item_id):
+                        continue
                 if shown_any_group and g_idx != last_group and g_idx in sep_map:
                     sep_map[g_idx].pack(side="left", padx=(4, 4), pady=4)
                 btn.pack(side="left", padx=2, pady=4)
@@ -488,6 +511,8 @@ class PyEditorToolbarMixin:
                 self._replace_expand_btn.pack_forget()
             elif not self._replace_expand_btn.winfo_ismapped():
                 self._replace_expand_btn.pack(side="left", padx=(6, 2), pady=5, before=self._find_icon_lbl)
+        if mgr is not None and hasattr(self, "_is_py_toolbar_item_visible"):
+            mgr.toolbar_binder.apply_to_window(self, self._is_py_toolbar_item_visible)
         self._sync_toolbar_toggle_states()
 
     def _sync_toolbar_toggle_states(self):

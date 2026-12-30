@@ -8,10 +8,10 @@ _BIDI_CTRL_RE = re.compile(r"[\u200e\u200f\u202a-\u202e]")
 _SIZE_STR_RE = re.compile(r"([\d\.,]+)\s*(PB|TB|GB|MB|KB|B|bayt|bytes)", re.IGNORECASE)
 
 VIDEO_EXTS = frozenset({".mp4", ".avi", ".mkv", ".mov", ".wmv", ".flv", ".webm", ".m4v", ".3gp"})
-IMAGE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".heic", ".raw", ".svg"})
-PREVIEW_IMAGE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"})
+IMAGE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".ico", ".heic", ".raw", ".svg"})
+PREVIEW_IMAGE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".ico"})
 AUDIO_EXTS = frozenset({".mp3", ".wav", ".flac", ".aac", ".ogg", ".m4a", ".wma"})
-DOC_EXTS = frozenset({".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".md", ".csv", ".rtf"})
+DOC_EXTS = frozenset({".pdf", ".doc", ".docx", ".udf", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".md", ".csv", ".rtf"})
 ARCHIVE_EXTS = frozenset({".zip", ".rar", ".7z", ".tar", ".gz", ".iso"})
 TEXT_EXTS = frozenset({
     ".txt", ".py", ".pyw", ".md", ".json", ".log", ".csv", ".ini", ".xml",

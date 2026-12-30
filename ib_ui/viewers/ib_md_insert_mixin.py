@@ -124,25 +124,20 @@ class MarkdownInsertMixin:
     """Markdown Editör için zengin MD ekleme komutları, biçim çubuğu düğmeleri ve etkileşimli sihirbazları sağlar."""
 
     def _bind_md_insert_shortcuts(self):
-        """Faz 3 zengin biçimlendirme, görev listesi ve tarih/saat kısayollarını bağlar."""
+        """Faz 3 zengin biçimlendirme, görev listesi ve tarih/saat kısayollarını ShortcutGuard ile bağlar."""
+        mgr = self._get_menu_manager() if hasattr(self, "_get_menu_manager") else None
+        if mgr is not None:
+            mgr.bind_guarded(self, ("<Control-Shift-x>", "<Control-Shift-X>"), "md.insert.checklist", self.md_toggle_checklist, widget=self.doc_text)
+            mgr.bind_guarded(self, ("<Control-Shift-u>", "<Control-Shift-U>"), "md.format.strike", lambda _e: self.md_wrap_selection("~~", "~~", "üstü çizili") if not self.read_only else "break", widget=self.doc_text)
+            mgr.bind_guarded(self, ("<Control-u>", "<Control-U>"), "md.format.underline", lambda _e: self.md_wrap_selection("<u>", "</u>", "altı çizili") if not self.read_only else "break", widget=self.doc_text)
+            mgr.bind_guarded(self, "<F5>", "md.insert.timestamp", self.md_insert_timestamp)
+            return
         self.doc_text.bind("<Control-Shift-x>", self.md_toggle_checklist)
         self.doc_text.bind("<Control-Shift-X>", self.md_toggle_checklist)
-        self.doc_text.bind(
-            "<Control-Shift-u>",
-            lambda _e: self.md_wrap_selection("~~", "~~", "üstü çizili") if not self.read_only else "break",
-        )
-        self.doc_text.bind(
-            "<Control-Shift-U>",
-            lambda _e: self.md_wrap_selection("~~", "~~", "üstü çizili") if not self.read_only else "break",
-        )
-        self.doc_text.bind(
-            "<Control-u>",
-            lambda _e: self.md_wrap_selection("<u>", "</u>", "altı çizili") if not self.read_only else "break",
-        )
-        self.doc_text.bind(
-            "<Control-U>",
-            lambda _e: self.md_wrap_selection("<u>", "</u>", "altı çizili") if not self.read_only else "break",
-        )
+        self.doc_text.bind("<Control-Shift-u>", lambda _e: self.md_wrap_selection("~~", "~~", "üstü çizili") if not self.read_only else "break")
+        self.doc_text.bind("<Control-Shift-U>", lambda _e: self.md_wrap_selection("~~", "~~", "üstü çizili") if not self.read_only else "break")
+        self.doc_text.bind("<Control-u>", lambda _e: self.md_wrap_selection("<u>", "</u>", "altı çizili") if not self.read_only else "break")
+        self.doc_text.bind("<Control-U>", lambda _e: self.md_wrap_selection("<u>", "</u>", "altı çizili") if not self.read_only else "break")
         self.bind("<F5>", self.md_insert_timestamp)
 
     def _build_md_format_bar_buttons(self):
@@ -151,6 +146,17 @@ class MarkdownInsertMixin:
         self._code_bar_btn = None
         self._format_bar_tooltips = []
         self._format_bar_separators = []
+        self._md_format_bar_items = []
+        _fmt_id_map = {
+            "H1": "md.format.h1", "H2": "md.format.h2", "H3": "md.format.h3",
+            "B": "md.format.bold", "I": "md.format.italic", "S": "md.format.strike",
+            "U": "md.format.underline", "x₂": "md.format.sub", "x²": "md.format.sup",
+            "🎨": "md.format.colored_text", "`Kod`": "md.format.inline_code",
+            "•": "md.insert.ul", "1.": "md.insert.ol", "☑": "md.insert.checklist",
+            ">": "md.insert.quote", "🔗": "md.insert.link", "🖼": "md.insert.image",
+            "⊞": "md.insert.table", "¹": "md.insert.footnote", "😀": "md.insert.emoji_badge",
+            "―": "md.insert.hr", "🧹": "md.format.clear_fmt",
+        }
 
         # (etiket, genişlik, komut, başlık, kısayol, açıklama, MD örneği) — None öğeleri grup ayırıcı çizgisidir
         fmt_items = (
@@ -204,6 +210,8 @@ class MarkdownInsertMixin:
             btn.pack(side="left", padx=2, pady=4)
             tip = attach_tooltip(btn, tip_title, description=tip_desc, example=tip_ex, shortcut=tip_sc)
             self._format_bar_tooltips.append(tip)
+            if lbl in _fmt_id_map:
+                self._md_format_bar_items.append((btn, _fmt_id_map[lbl]))
             if lbl == "⚠▾":
                 self._callout_bar_btn = btn
             elif lbl == "```▾":
@@ -223,23 +231,38 @@ class MarkdownInsertMixin:
             menu.grab_release()
 
     def _show_callout_popup(self):
-        """GitHub uyarı kutusu türlerini (NOTE/TIP/IMPORTANT/WARNING/CAUTION) açılır menüde gösterir."""
-        menu = Menu(
-            self, tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 11),
-        )
-        for kind in MD_CALLOUT_TYPES:
-            lbl = ALERT_STYLES.get(kind, (kind,))[0]
+        """GitHub uyarı kutusu türlerini aktif kullanım modu ve ortak stille ikonsuz açılır menüde gösterir."""
+        from ib_core.ib_menu_catalog import strip_menu_icon
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager() if hasattr(self, "_get_menu_manager") else None
+        style = mgr.get_menu_style(theme_dict=get_theme()) if mgr is not None else {
+            "tearoff": 0, "background": "#232730", "foreground": "#e6edf3",
+            "activebackground": "#1f538d", "activeforeground": "#ffffff", "font": ("Segoe UI", 11),
+        }
+        visible_kinds = [k for k in MD_CALLOUT_TYPES if mgr is None or mgr.is_enabled(f"md.insert.callout.{k.lower()}")]
+        if not visible_kinds:
+            return
+        menu = Menu(self, **style)
+        for kind in visible_kinds:
+            lbl = strip_menu_icon(ALERT_STYLES.get(kind, (kind,))[0])
             menu.add_command(label=f"{lbl}  ([!{kind}])", command=lambda k=kind: self.md_insert_callout(k))
         self._popup_menu_under_widget(menu, getattr(self, "_callout_bar_btn", None))
 
     def _show_code_lang_popup(self):
-        """Kod bloğu dil seçeneklerini açılır menüde gösterir."""
-        menu = Menu(
-            self, tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 11),
-        )
-        for lang in MD_CODE_LANGUAGES:
+        """Kod bloğu dil seçeneklerini aktif kullanım modu ve ortak stille açılır menüde gösterir."""
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager() if hasattr(self, "_get_menu_manager") else None
+        style = mgr.get_menu_style(theme_dict=get_theme()) if mgr is not None else {
+            "tearoff": 0, "background": "#232730", "foreground": "#e6edf3",
+            "activebackground": "#1f538d", "activeforeground": "#ffffff", "font": ("Segoe UI", 11),
+        }
+        visible_langs = [lg for lg in MD_CODE_LANGUAGES if mgr is None or mgr.is_enabled(f"md.insert.code.{lg}")]
+        if not visible_langs:
+            return
+        menu = Menu(self, **style)
+        for lang in visible_langs:
             menu.add_command(label=f"```{lang}", command=lambda lg=lang: self.md_insert_code_block_lang(lg))
         self._popup_menu_under_widget(menu, getattr(self, "_code_bar_btn", None))
 

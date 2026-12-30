@@ -6,6 +6,7 @@ import customtkinter as ctk
 
 from ib_core.ib_src_content import read_zip_member_bytes
 from ib_ui.explorer.ib_theme import THEMES
+from ib_ui.explorer.ib_window_utils import attach_tooltip
 from ib_ui.viewers.ib_preview_renderer import PreviewContentRenderer
 
 
@@ -51,6 +52,11 @@ class SearchPreviewPanel(ctk.CTkFrame):
     def _docx_preview_text(self):
         """Zengin Word ön izlemesi için kullanılan tk.Text bileşenini döndürür."""
         return self._renderer.docx_preview_text
+
+    @property
+    def _udf_preview_text(self):
+        """UDF (.udf) ön izlemesi için kullanılan tk.Text bileşenini döndürür."""
+        return self._renderer.udf_preview_text
 
     @property
     def _docx_photo_refs(self):
@@ -110,9 +116,16 @@ class SearchPreviewPanel(ctk.CTkFrame):
         )
         self.title_lbl.pack(side="left", fill="x", expand=True, padx=8)
 
-        ctk.CTkButton(
+        self.close_btn = ctk.CTkButton(
             hdr, text="×", width=26, height=24, fg_color="transparent", hover_color="#b71c1c", command=self._on_close
-        ).pack(side="right", padx=4)
+        )
+        self.close_btn.pack(side="right", padx=4)
+        attach_tooltip(
+            self.close_btn,
+            "Ön İzlemeyi Kapat",
+            "Gelişmiş Arama ön izleme bölmesini gizler.",
+            shortcut="F3",
+        )
 
     def _build_body(self):
         """Eşleşen satırlar kutusunu ve ana içerik ön izleme alanını oluşturur."""
@@ -161,6 +174,11 @@ class SearchPreviewPanel(ctk.CTkFrame):
             command=lambda: self._open_selected_at_line(None),
         )
         self.open_editor_btn.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        attach_tooltip(
+            self.open_editor_btn,
+            "Yerleşik Görüntüleyici / Editörde Aç",
+            "Seçili dosyayı desteklenen yerleşik editör veya belge okuyucuda (varsa eşleşen satırda) açar.",
+        )
         self.open_tab_btn = ctk.CTkButton(
             ftr,
             text="🗂️ Yeni Sekmede Aç",
@@ -170,6 +188,11 @@ class SearchPreviewPanel(ctk.CTkFrame):
             command=lambda: self._on_open_new_tab(self._current_item),
         )
         self.open_tab_btn.pack(side="right", fill="x", expand=True, padx=(4, 0))
+        attach_tooltip(
+            self.open_tab_btn,
+            "Ana Gezginde Yeni Sekmede Aç",
+            "Seçili dosyanın bulunduğu klasörü ana pencerede yeni bir sekmede açar.",
+        )
 
     def apply_theme(self, theme_dict):
         """Panel renklerini aktif uygulama temasıyla ve ortak çizim motoruyla günceller."""
@@ -191,6 +214,7 @@ class SearchPreviewPanel(ctk.CTkFrame):
         self._snippet_line_map.clear()
         self.title_lbl.configure(text="👁️ Hızlı Ön İzleme")
         self.matches_wrap.pack_forget()
+        self.open_editor_btn.configure(text="📝 Editörde Aç")
         self._show_message("Ön izleme için listeden bir öğe seçin.")
 
     def schedule_update(self, item, pattern=None):
@@ -223,15 +247,29 @@ class SearchPreviewPanel(ctk.CTkFrame):
             self.matches_wrap.pack_forget()
             return
 
-        is_docx = (getattr(item, "ext", "") or os.path.splitext(getattr(item, "name", ""))[1]).lower() == ".docx"
-        unit_title = "Paragraflar" if is_docx else "Satırlar"
-        tip = "Belge metni ön izlemede" if is_docx else "Çift tıkla satıra git"
+        ext = (getattr(item, "ext", "") or os.path.splitext(getattr(item, "name", ""))[1]).lower()
+        is_pdf = ext == ".pdf"
+        is_doc_para = ext in (".docx", ".udf")
+        if is_pdf:
+            unit_title = "Sayfalar"
+            tip = "Çift tıkla sayfaya git"
+        elif is_doc_para:
+            unit_title = "Paragraflar"
+            tip = "Belge metni ön izlemede"
+        else:
+            unit_title = "Satırlar"
+            tip = "Çift tıkla satıra git"
         self.matches_wrap.pack(fill="x", pady=(0, 4), before=self.content_wrap)
         self.matches_hdr.configure(text=f"🎯 Eşleşen {unit_title} ({getattr(item, 'match_count', len(lines))}) — {tip}")
         self.matches_text.configure(state="normal")
         self.matches_text.delete("1.0", "end")
         for idx, ml in enumerate(lines, start=1):
-            prefix = f"P{ml.line_no:>4} | " if is_docx else f"{ml.line_no:>5} | "
+            if is_pdf:
+                prefix = f"S{ml.line_no:>4} | "
+            elif is_doc_para:
+                prefix = f"P{ml.line_no:>4} | "
+            else:
+                prefix = f"{ml.line_no:>5} | "
             self.matches_text.insert("end", prefix, ("ln",))
             line_start_col = len(prefix)
             self.matches_text.insert("end", f"{ml.line_text}\n")
@@ -252,9 +290,16 @@ class SearchPreviewPanel(ctk.CTkFrame):
             pass
 
     def _open_selected_at_line(self, line_no):
-        """Seçili öğeyi (varsa belirtilen satır numarasına odaklayarak) editörde açar."""
+        """Seçili öğeyi (varsa belirtilen satır veya PDF için eşleşen sayfa numarasına odaklayarak) editörde açar."""
         if self._current_item is not None and self._on_open_editor:
-            self._on_open_editor(self._current_item, line_no)
+            target = line_no
+            if target is None:
+                m_lines = getattr(self._current_item, "match_lines", None) or []
+                if m_lines:
+                    ext = (getattr(self._current_item, "ext", "") or os.path.splitext(getattr(self._current_item, "name", ""))[1]).lower()
+                    if ext == ".pdf":
+                        target = m_lines[0].line_no
+            self._on_open_editor(self._current_item, target)
 
     @staticmethod
     def _build_item_meta(item):
@@ -284,6 +329,14 @@ class SearchPreviewPanel(ctk.CTkFrame):
             return
 
         ext = (item.ext or os.path.splitext(item.name)[1]).lower()
+        if ext == ".udf":
+            self.open_editor_btn.configure(text="⚖️ UDF Okuyucuda Aç")
+        elif ext == ".docx":
+            self.open_editor_btn.configure(text="📖 Word Okuyucuda Aç")
+        elif ext == ".pdf":
+            self.open_editor_btn.configure(text="📕 PDF Okuyucuda Aç")
+        else:
+            self.open_editor_btn.configure(text="📝 Editörde Aç")
         item_data = self._build_item_meta(item)
 
         if item.is_archive_member:
@@ -291,6 +344,14 @@ class SearchPreviewPanel(ctk.CTkFrame):
             if raw is None:
                 self._renderer.cancel_active()
                 self._show_message(f"📦 ZIP Üyesi Ön İzlenemedi\n\n{err}")
+                return
+            if ext == ".pdf":
+                from ib_ui.viewers.ib_pdf_preview_helper import render_pdf_preview
+                m_lines = getattr(item, "match_lines", None) or []
+                first_page = max(0, int(m_lines[0].line_no) - 1) if m_lines else 0
+                render_pdf_preview(
+                    self._renderer, raw, item_data, req_id=self._renderer.next_request_id(), page_index=first_page
+                )
                 return
             self._renderer.render_bytes(
                 raw,
@@ -304,6 +365,19 @@ class SearchPreviewPanel(ctk.CTkFrame):
         if not os.path.isfile(item.full_path):
             self._renderer.cancel_active()
             self._show_message("⚠️ Dosya disk üzerinde bulunamadı.")
+            return
+
+        if ext == ".pdf":
+            from ib_ui.viewers.ib_pdf_preview_helper import render_pdf_preview
+            m_lines = getattr(item, "match_lines", None) or []
+            first_page = max(0, int(m_lines[0].line_no) - 1) if m_lines else 0
+            render_pdf_preview(
+                self._renderer,
+                item.full_path,
+                item_data,
+                req_id=self._renderer.next_request_id(),
+                page_index=first_page,
+            )
             return
 
         self._renderer.render_file(

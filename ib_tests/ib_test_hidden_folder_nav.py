@@ -299,5 +299,264 @@ class TestHiddenFolderNavigation(unittest.TestCase):
             destroy_tk_root(root)
 
 
+class TestClipboardPasteAndProfilePathNavigation(unittest.TestCase):
+    """Ctrl+V pano yolu yapıştırma, kullanıcı profili adı (ASUS -> Mustafa) ve çift TreeviewSelect koruma testleri."""
+
+    def test_build_device_path_parts_prefers_child_name_over_profile_self_name(self):
+        """Shell Namespace().Self.Name 'Mustafa' dönse bile ParseName/Items üzerinden 'ASUS' adı korunur."""
+        import os
+        import tempfile
+        from ib_ui.search.ib_src_feed_bridge import _build_device_path_parts
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            users_dir = os.path.join(tmp_dir, "Users")
+            asus_dir = os.path.join(users_dir, "ASUS")
+            desktop_dir = os.path.join(asus_dir, "Desktop")
+            archive_dir = os.path.join(desktop_dir, "Python Projects", "Intelligent Backup", "_Archive")
+            os.makedirs(archive_dir, exist_ok=True)
+
+            disp_by_seg = {
+                "Users": "Kullanıcılar",
+                "ASUS": "ASUS",
+                "Desktop": "Masaüstü",
+            }
+            self_name_override = {
+                os.path.normcase(os.path.normpath(users_dir)): "Kullanıcılar",
+                os.path.normcase(os.path.normpath(asus_dir)): "Mustafa",
+                os.path.normcase(os.path.normpath(desktop_dir)): "Masaüstü",
+            }
+
+            class _FakeItem:
+                def __init__(self, path_str, disp_name, folder_factory):
+                    self.Path = path_str
+                    self.Name = disp_name
+                    self._folder_factory = folder_factory
+
+                @property
+                def GetFolder(self):
+                    return self._folder_factory(self.Path)
+
+            class _FakeFolder:
+                def __init__(self, path_str, shell_ref, parse_override=None):
+                    self.path_str = path_str
+                    self._shell_ref = shell_ref
+                    self._parse_override = parse_override or {}
+                    norm = os.path.normcase(os.path.normpath(path_str))
+                    self.Self = types.SimpleNamespace(
+                        Path=path_str,
+                        Name=self_name_override.get(norm, os.path.basename(path_str) or path_str),
+                    )
+
+                def ParseName(self, seg):
+                    child_p = os.path.join(self.path_str, seg)
+                    if not os.path.isdir(child_p):
+                        return None
+                    disp = self._parse_override.get(seg, disp_by_seg.get(seg, seg))
+                    return _FakeItem(child_p, disp, self._shell_ref.Namespace)
+
+                def Items(self):
+                    if not os.path.isdir(self.path_str):
+                        return []
+                    return [
+                        _FakeItem(
+                            entry.path,
+                            disp_by_seg.get(entry.name, entry.name),
+                            self._shell_ref.Namespace,
+                        )
+                        for entry in os.scandir(self.path_str)
+                        if entry.is_dir(follow_symlinks=False)
+                    ]
+
+            class _FakeShell:
+                def __init__(self, parse_override=None):
+                    self._parse_override = parse_override or {}
+
+                def Namespace(self, path_str):
+                    norm = os.path.normpath(str(path_str))
+                    return _FakeFolder(norm, self, parse_override=self._parse_override)
+
+            dev = {"type": "DISK", "name": "DMAG (C:)", "path": tmp_dir}
+            app_normal = types.SimpleNamespace(shell=_FakeShell())
+            parts = _build_device_path_parts(app_normal, dev, archive_dir)
+            self.assertEqual(
+                parts,
+                ["DMAG (C:)", "Kullanıcılar", "ASUS", "Masaüstü", "Python Projects", "Intelligent Backup", "_Archive"],
+            )
+
+            app_parse_profile = types.SimpleNamespace(shell=_FakeShell(parse_override={"ASUS": "Mustafa"}))
+            parts_defensive = _build_device_path_parts(app_parse_profile, dev, archive_dir)
+            self.assertEqual(
+                parts_defensive,
+                ["DMAG (C:)", "Kullanıcılar", "ASUS", "Masaüstü", "Python Projects", "Intelligent Backup", "_Archive"],
+            )
+
+    def test_paste_path_from_clipboard_same_drive_navigates_and_suppresses_duplicate_select(self):
+        """Aynı sürücüdeki profil yolu Ctrl+V ile yapıştırılınca ağacı açar, durumu korur ve çift yüklemeyi engeller."""
+        import os
+        import tempfile
+
+        root = create_test_ctk_root()
+        try:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                archive_dir = os.path.join(tmp_dir, "Users", "ASUS", "Desktop", "Intelligent Backup", "_Archive")
+                os.makedirs(archive_dir, exist_ok=True)
+                drive_str = os.path.splitdrive(tmp_dir)[0]
+                dev_name = f"DMAG ({drive_str})"
+                folders_fs = {
+                    (dev_name,): ["Kullanıcılar"],
+                    (dev_name, "Kullanıcılar"): ["ASUS"],
+                    (dev_name, "Kullanıcılar", "ASUS"): ["Masaüstü"],
+                    (dev_name, "Kullanıcılar", "ASUS", "Masaüstü"): ["Intelligent Backup"],
+                    (dev_name, "Kullanıcılar", "ASUS", "Masaüstü", "Intelligent Backup"): ["_Archive"],
+                    (dev_name, "Kullanıcılar", "ASUS", "Masaüstü", "Intelligent Backup", "_Archive"): [],
+                }
+                with mock.patch("ib_ui.explorer.ib_icons.IconProvider.get_icon", return_value=""):
+                    app = _DummyHiddenFolderApp(root, folders_fs)
+                    app._suppress_ui_pump = False
+                    app.current_device = {"type": "DISK", "name": dev_name, "path": tmp_dir}
+                    app.device_list = [app.current_device]
+                    app.clipboard_get = lambda: f'"{archive_dir}"'
+                    load_calls = []
+                    orig_load = app.load_folder_contents
+
+                    def _tracked_load(folder_obj):
+                        load_calls.append(folder_obj)
+                        return orig_load(folder_obj)
+
+                    def _lazy_load_subfolders(folder_obj, parent_id):
+                        for name in app.folders_fs.get(folder_obj, []):
+                            if not name.startswith("."):
+                                cid = app.folder_tree.insert(parent_id, "end", text=f" {name}", values=(name,))
+                                if app.folders_fs.get(tuple(folder_obj) + (name,)):
+                                    app.folder_tree.insert(cid, "end", text="...")
+
+                    app.load_folder_contents = _tracked_load
+                    app.load_subfolders = _lazy_load_subfolders
+                    app.shell = mock.MagicMock()
+                    app.shell.Namespace.return_value = types.SimpleNamespace(
+                        Self=types.SimpleNamespace(Path=archive_dir, Name="_Archive")
+                    )
+
+                    n_root = app.folder_tree.insert("", "end", text=f" {dev_name}", values=(dev_name,), open=True)
+                    n_users = app.folder_tree.insert(n_root, "end", text=" Kullanıcılar", values=("Kullanıcılar",))
+                    app.folder_tree.insert(n_users, "end", text="...")
+                    app.folder_tree.selection_set(n_root)
+                    app.on_folder_selected(None)
+                    load_calls.clear()
+                    app.status_messages.clear()
+
+                    expected_parts = [dev_name, "Kullanıcılar", "ASUS", "Masaüstü", "Intelligent Backup", "_Archive"]
+                    with mock.patch("ib_ui.search.ib_src_feed_bridge._build_device_path_parts", return_value=expected_parts):
+                        self.assertEqual(app.paste_path_from_clipboard(), "break")
+
+                    self.assertEqual(app.current_folder_parts, expected_parts)
+                    self.assertEqual(len(load_calls), 1)
+                    self.assertEqual(app.status_messages[-1], "📂 Konuma gidildi: _Archive")
+                    self.assertIsNone(app._pending_direct_folder_obj)
+
+                    # Tk'nin kuyruğa aldığı <<TreeviewSelect>> olayı ikinci yükleme yapmamalı ve durumu ezmemeli
+                    app.on_folder_selected(object())
+                    self.assertEqual(len(load_calls), 1)
+                    self.assertEqual(app.status_messages[-1], "📂 Konuma gidildi: _Archive")
+        finally:
+            destroy_tk_root(root)
+
+    def test_paste_path_from_clipboard_reports_warning_when_navigation_fails(self):
+        """Geçerli görünen yerel yol açılamazsa 'Konuma gidildi' yerine uyarı mesajı gösterilir."""
+        import os
+        import tempfile
+
+        root = create_test_ctk_root()
+        try:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                sub_dir = os.path.join(tmp_dir, "Hedef")
+                os.makedirs(sub_dir, exist_ok=True)
+                drive_str = os.path.splitdrive(tmp_dir)[0]
+                dev_name = f"DMAG ({drive_str})"
+
+                app = _DummyHiddenFolderApp(root, {})
+                app.current_device = {"type": "DISK", "name": dev_name, "path": tmp_dir}
+                app.device_list = [app.current_device]
+                app.clipboard_get = lambda: sub_dir
+                app.shell = None
+                app.navigate_to_path_parts = lambda _parts: False
+
+                with mock.patch("ib_ui.search.ib_src_feed_bridge.navigate_main_to_local_path", return_value=False):
+                    self.assertEqual(app.paste_path_from_clipboard(), "break")
+
+                self.assertFalse(any("Konuma gidildi" in msg for msg in app.status_messages))
+                self.assertEqual(app.status_messages[-1], "⚠️ Panodaki yol açılamadı")
+        finally:
+            destroy_tk_root(root)
+
+
+class TestFileListShiftRangeSelection(unittest.TestCase):
+    """Sağ dosya listesinde Shift+Yukarı/Aşağı/Home/End aralık seçimi regresyon testleri."""
+
+    def test_shift_arrows_home_end_and_anchor_sync(self):
+        """Shift+ok tuşlarıyla aralık seçimi genişler/daralır, Üst Klasör atlanır ve çapa tekil seçimle güncellenir."""
+        from intelligent_backup_main import MobileFileExplorer
+
+        root = create_test_ctk_root()
+        try:
+            app = _DummyHiddenFolderApp(root, {})
+            app.get_active_profile_object = lambda: None
+            app.on_file_selection_changed = lambda ev: MobileFileExplorer.on_file_selection_changed(app, ev)
+
+            r_up = app.file_list.insert("", "end", text=" Üst Klasör")
+            r_a = app.file_list.insert("", "end", text=" a.txt")
+            r_b = app.file_list.insert("", "end", text=" b.txt")
+            r_c = app.file_list.insert("", "end", text=" c.txt")
+            r_d = app.file_list.insert("", "end", text=" d.txt")
+            app.current_items_data = {
+                r_up: {"name": "Üst Klasör", "is_folder": True, "is_parent_nav": True},
+                r_a: {"name": "a.txt", "is_folder": False},
+                r_b: {"name": "b.txt", "is_folder": False},
+                r_c: {"name": "c.txt", "is_folder": False},
+                r_d: {"name": "d.txt", "is_folder": False},
+            }
+
+            # Üst Klasör odaktayken Shift+Down ilk gerçek dosyayı seçer ve çapayı ayarlar
+            app.file_list.selection_set((r_up,))
+            app.file_list.focus(r_up)
+            self.assertEqual(app.extend_file_list_selection("down"), "break")
+            self.assertEqual(app.file_list.selection(), (r_a,))
+            self.assertEqual(app._file_list_sel_anchor, r_a)
+
+            # b.txt tekil seçildiğinde çapa b.txt olarak güncellenir
+            app.file_list.selection_set((r_b,))
+            app.file_list.focus(r_b)
+            app.on_file_selection_changed(None)
+            self.assertEqual(app._file_list_sel_anchor, r_b)
+
+            # Shift+Down ile aşağı doğru genişletme
+            self.assertEqual(app.extend_file_list_selection("down"), "break")
+            self.assertEqual(app.file_list.selection(), (r_b, r_c))
+            self.assertEqual(app.file_list.focus(), r_c)
+
+            self.assertEqual(app.extend_file_list_selection("down"), "break")
+            self.assertEqual(app.file_list.selection(), (r_b, r_c, r_d))
+            self.assertEqual(app.file_list.focus(), r_d)
+
+            # Shift+Up ile daraltma ve çapa üstüne geçme (Üst Klasör asla seçilmemeli)
+            self.assertEqual(app.extend_file_list_selection("up"), "break")
+            self.assertEqual(app.file_list.selection(), (r_b, r_c))
+            self.assertEqual(app.extend_file_list_selection("up"), "break")
+            self.assertEqual(app.file_list.selection(), (r_b,))
+            self.assertEqual(app.extend_file_list_selection("up"), "break")
+            self.assertEqual(app.file_list.selection(), (r_a, r_b))
+            self.assertEqual(app.extend_file_list_selection("up"), "break")
+            self.assertEqual(app.file_list.selection(), (r_a, r_b))
+            self.assertNotIn(r_up, app.file_list.selection())
+
+            # Shift+End ve Shift+Home (çapa b.txt korunarak)
+            self.assertEqual(app.extend_file_list_selection("end"), "break")
+            self.assertEqual(app.file_list.selection(), (r_b, r_c, r_d))
+            self.assertEqual(app.extend_file_list_selection("home"), "break")
+            self.assertEqual(app.file_list.selection(), (r_a, r_b))
+        finally:
+            destroy_tk_root(root)
+
+
 if __name__ == "__main__":
     unittest.main()

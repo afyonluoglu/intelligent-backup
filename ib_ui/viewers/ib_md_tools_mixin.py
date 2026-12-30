@@ -544,6 +544,45 @@ class MarkdownToolsMixin:
         self._set_status_notice(f"🌐 HTML dışa aktarıldı: {os.path.basename(dest_path)}")
         return True
 
+    def export_to_pdf(self, target_path=None, ask_preview=True):
+        """Mevcut Markdown belgesini açık tema A4 PDF dosyası olarak dışa aktarır."""
+        from ib_core.ib_doc_pdf_export import export_markdown_text_to_pdf
+
+        interactive = target_path is None
+        dest_path = target_path
+        if not dest_path:
+            base_name = os.path.splitext(self._suggest_md_filename())[0]
+            dest_path = filedialog.asksaveasfilename(
+                parent=self,
+                title="PDF Olarak Dışa Aktar",
+                initialfile=f"{base_name}.pdf",
+                defaultextension=".pdf",
+                filetypes=[("PDF Belgesi", "*.pdf"), ("Tüm Dosyalar", "*.*")],
+            )
+        if not dest_path:
+            return ""
+        base_d = getattr(self, "base_dir", "") or (
+            os.path.dirname(self.file_path) if getattr(self, "file_path", "") else ""
+        )
+        ok, page_count, err = export_markdown_text_to_pdf(
+            self.get_content(), dest_path, title=self._get_document_display_name(), base_dir=base_d
+        )
+        if not ok:
+            messagebox.showerror("PDF Oluşturma Hatası", err or "PDF dosyası oluşturulamadı.", parent=self)
+            return ""
+        self.last_exported_path = os.path.normpath(dest_path)
+        self._set_status_notice(f"📕 PDF dışa aktarıldı ({page_count} sayfa): {os.path.basename(dest_path)}")
+        if interactive and ask_preview:
+            if messagebox.askyesno(
+                "PDF Oluşturuldu",
+                f"PDF dosyası oluşturuldu ({page_count} sayfa):\n{dest_path}\n\nPDF Okuyucu'da açmak ister misiniz?",
+                parent=self,
+            ):
+                from ib_ui.viewers.ib_pdf_viewer_dialog import PdfViewerDialog
+
+                PdfViewerDialog(self, dest_path, {"name": os.path.basename(dest_path), "full_path": dest_path})
+        return os.path.abspath(dest_path)
+
     def preview_in_browser(self, _event=None):
         """Belgeyi tam HTML5 + CSS çıktısına dönüştürüp geçici dosyada varsayılan web tarayıcısında açar."""
         base_d = getattr(self, "base_dir", "") or (

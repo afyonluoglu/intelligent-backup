@@ -146,188 +146,96 @@ class MarkdownMenuMixin:
             self._set_status_notice(f"⚠️ Yalnızca düz metin kopyalandı ({err})")
         return "break"
 
-    def _build_md_menubar(self):
-        """Aktif moda (salt-okunur / düzenleme) ve kaynak bağlamına göre üst menü çubuğunu oluşturur."""
-        menu_cfg = {
-            "tearoff": 0,
-            "background": "#232730",
-            "foreground": "#e6edf3",
-            "activebackground": "#1f538d",
-            "activeforeground": "#ffffff",
-            "font": ("Segoe UI", 12),
-        }
+    def _get_menu_manager(self):
+        """Markdown editörü penceresi için bağlı MenuManager örneğini döndürür."""
+        from ib_core.ib_menu_manager import get_menu_manager
+
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            return mgr
+        parent = getattr(self, "parent_app", None)
+        mgr = getattr(parent, "menu_manager", None) or getattr(
+            getattr(parent, "app_ref", None), "menu_manager", None
+        )
+        if mgr is None:
+            mgr = get_menu_manager(db=getattr(self, "db", None))
+        self.menu_manager = mgr
+        return mgr
+
+    def _is_md_toolbar_item_visible(self, item_id: str) -> bool:
+        """Kapı 1 (salt-okunur / veritabanı / dosya durumu) AND Kapı 2 (kullanım modu) ile toolbar görünürlüğünü belirler."""
         is_ro = bool(getattr(self, "read_only", True))
         is_prot = bool(getattr(self, "is_protected_context", False))
-        is_db = getattr(self, "source_context", "local") == "database" and not getattr(self, "file_path", "")
+        is_dirty = bool(getattr(self, "is_dirty", False))
         has_file = bool(getattr(self, "file_path", ""))
+        if item_id == "md.file.save" and (is_prot or (is_ro and not is_dirty)):
+            return False
+        if item_id == "md.view.raw_mode" and not is_ro:
+            return False
+        if item_id == "md.file.open_folder" and not has_file:
+            return False
+        if item_id.startswith(("md.format.", "md.insert.")) and is_ro:
+            return False
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None and not mgr.is_enabled(item_id):
+            return False
+        return True
 
-        self.menubar = Menu(self, tearoff=0)
-
-        # 1. Dosya
-        self.file_menu = Menu(self.menubar, **menu_cfg)
-        if not is_db:
-            self.file_menu.add_command(label="🆕 Yeni Boş Belge", accelerator="Ctrl+N", command=self.new_document)
-            self.file_menu.add_command(label="📂 Dosyadan Aç / İçe Aktar...", accelerator="Ctrl+O", command=self.open_markdown_file)
-            self.file_menu.add_separator()
-        if not is_prot and (not is_ro or getattr(self, "is_dirty", False)):
-            save_lbl = "💾 DB Kaydet" if is_db else "💾 Kaydet"
-            self.file_menu.add_command(label=save_lbl, accelerator="Ctrl+S", command=self.save_document)
-        self.file_menu.add_command(
-            label="📄 Dosyaya Kaydet..." if is_db else "📄 Farklı Kaydet...",
-            accelerator="Ctrl+Shift+S",
-            command=self.save_file_as,
+    def _bind_md_toolbar_widgets(self):
+        """Markdown Editörü üst çubuk ve biçimlendirme çubuğu düğmelerini ToolbarBinder ile ilişkilendirir."""
+        mgr = self._get_menu_manager()
+        top_bindings = (
+            ("md.file.toggle_mode", "edit_mode_btn"),
+            ("md.file.save", "save_btn"),
+            ("md.view.toc", "toc_btn"),
+            ("md.view.split_preview", "split_btn"),
+            ("md.view.raw_mode", "mode_btn"),
+            ("md.file.open_folder", "folder_btn"),
+            ("md.file.save_as", "export_btn"),
+            ("md.edit.copy_all", "btn_copy"),
+            ("md.file.preview_browser", "browser_btn"),
+            ("md.file.close", "btn_close"),
         )
-        self.file_menu.add_command(label="🌐 HTML Olarak Dışa Aktar...", command=self.export_to_html)
-        self.file_menu.add_command(label="🌐 Tarayıcıda Önizle", accelerator="Ctrl+Shift+B", command=self.preview_in_browser)
-        if has_file and not is_db:
-            self.file_menu.add_command(label="🔄 Diskten Yeniden Yükle", accelerator="Ctrl+R", command=self.reload_from_disk)
-        self.file_menu.add_separator()
-        mode_lbl = (
-            "🔒 Farklı Kaydet & Düzenle"
-            if is_prot
-            else ("✏️ Düzenleme Moduna Geç" if is_ro else "👁️ Önizleme Moduna Geç")
+        for item_id, attr_name in top_bindings:
+            widget = getattr(self, attr_name, None)
+            if widget is not None:
+                mgr.register_toolbar_widget(self, item_id, widget)
+        for btn, item_id in getattr(self, "_md_format_bar_items", []):
+            if btn is not None and item_id:
+                mgr.register_toolbar_widget(self, item_id, btn)
+
+    def _build_md_menubar(self):
+        """Aktif moda (salt-okunur / düzenleme), kaynak bağlamına ve kullanım moduna göre üst menü çubuğunu oluşturur."""
+        from ib_core.ib_menu_catalog_editors import register_md_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = self._get_menu_manager()
+        register_md_editor_catalog(mgr.catalog)
+        builder = MenuBuilder(manager=mgr, catalog=mgr.catalog)
+        menubar, groups = builder.build_menubar(
+            self, "md_editor", theme_dict=get_theme(), attach_to_window=True
         )
-        self.file_menu.add_command(label=mode_lbl, accelerator="Ctrl+E", command=self.on_edit_mode_button_click)
-        if has_file:
-            self.file_menu.add_command(label="📂 Dosya Klasörünü Aç", command=self.open_containing_folder)
-        self.file_menu.add_separator()
-        self.file_menu.add_command(label="❌ Kapat", accelerator="Ctrl+W", command=self._on_close)
-        self.menubar.add_cascade(label="Dosya", menu=self.file_menu)
+        self.menubar = menubar
+        self.file_menu = groups.get("Dosya")
+        self.edit_menu = groups.get("Düzen")
+        self.format_menu = groups.get("Biçim")
+        self.insert_menu = groups.get("Ekle")
+        self.view_menu = groups.get("Görünüm")
+        self.tools_menu = groups.get("Araçlar")
+        self.help_menu = groups.get("Yardım")
 
-        # 2. Düzen
-        self.edit_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.edit_menu.add_command(label="↩️ Geri Al", accelerator="Ctrl+Z", command=self.undo_edit)
-            self.edit_menu.add_command(label="↪️ Yinele", accelerator="Ctrl+Y", command=self.redo_edit)
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="✂️ Kes", accelerator="Ctrl+X", command=self.cut_selected_text)
-        self.edit_menu.add_command(label="📋 Kopyala", accelerator="Ctrl+C", command=self.copy_selected_text)
-        self.edit_menu.add_command(
-            label="🎨 Biçimli Kopyala (Word / Yazdırma)",
-            accelerator="Ctrl+Shift+C",
-            command=self.copy_rich_for_word,
-        )
-        if not is_ro:
-            self.edit_menu.add_command(label="📥 Yapıştır", accelerator="Ctrl+V", command=self.paste_from_clipboard)
-        self.edit_menu.add_command(label="☑️ Tümünü Seç", accelerator="Ctrl+A", command=self.select_all_text)
-        self.edit_menu.add_command(label="📑 Tüm Markdown Kaynağını Kopyala", command=self.copy_all_markdown)
-        self.edit_menu.add_separator()
-        self.edit_menu.add_command(label="🔎 Bul", accelerator="Ctrl+F", command=self._focus_search)
-        if not is_ro:
-            self.edit_menu.add_command(label="🔁 Bul ve Değiştir", accelerator="Ctrl+H", command=self.toggle_replace_bar)
-        self.edit_menu.add_command(label="📍 Satıra Git...", accelerator="Ctrl+G", command=self.goto_line_dialog)
-        if not is_ro:
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="🧬 Satırı / Seçimi Çoğalt", accelerator="Ctrl+D", command=self.duplicate_selection_or_line)
-            self.edit_menu.add_command(label="⬆️ Satırı Yukarı Taşı", accelerator="Alt+Up", command=lambda: self.move_lines_vertical(-1))
-            self.edit_menu.add_command(label="⬇️ Satırı Aşağı Taşı", accelerator="Alt+Down", command=lambda: self.move_lines_vertical(1))
-            self.edit_menu.add_command(label="🗑️ Aktif Satırı Sil", accelerator="Ctrl+Shift+K", command=self.delete_current_line)
-            self.edit_menu.add_separator()
-            self.edit_menu.add_command(label="➡️ Girinti Artır", accelerator="Tab", command=self.indent_selection_or_line)
-            self.edit_menu.add_command(label="⬅️ Girinti Azalt", accelerator="Shift+Tab", command=self.dedent_selection_or_line)
-        self.menubar.add_cascade(label="Düzen", menu=self.edit_menu)
-
-        # 3. Biçim (Düzenleme modunda görünür)
-        if not is_ro:
-            self.format_menu = Menu(self.menubar, **menu_cfg)
-            self.heading_submenu = Menu(self.format_menu, **menu_cfg)
-            for lvl in range(1, 7):
-                self.heading_submenu.add_command(
-                    label=f"H{lvl} — {'#' * lvl} Başlık {lvl}",
-                    command=lambda n=lvl: self.md_set_heading_level(n),
-                )
-            self.heading_submenu.add_separator()
-            self.heading_submenu.add_command(label="Başlığı Kaldır", command=lambda: self.md_set_heading_level(0))
-            self.format_menu.add_cascade(label="🔠 Başlık Seviyesi", menu=self.heading_submenu)
-            self.format_menu.add_separator()
-            self.format_menu.add_command(
-                label="𝐁 Kalın", accelerator="Ctrl+B", command=lambda: self.md_wrap_selection("**", "**", "kalın")
-            )
-            self.format_menu.add_command(
-                label="𝐼 İtalik", accelerator="Ctrl+I", command=lambda: self.md_wrap_selection("*", "*", "italik")
-            )
-            self.format_menu.add_command(
-                label="S̶ Üstü Çizili", accelerator="Ctrl+Shift+U", command=lambda: self.md_wrap_selection("~~", "~~", "üstü çizili")
-            )
-            self.format_menu.add_command(
-                label="U̲ Altı Çizili", accelerator="Ctrl+U", command=lambda: self.md_wrap_selection("<u>", "</u>", "altı çizili")
-            )
-            self.format_menu.add_command(
-                label="x₂ Alt Simge (<sub>)", command=lambda: self.md_wrap_selection("<sub>", "</sub>", "alt")
-            )
-            self.format_menu.add_command(
-                label="x² Üst Simge (<sup>)", command=lambda: self.md_wrap_selection("<sup>", "</sup>", "üst")
-            )
-            self.format_menu.add_command(
-                label="`Kod` Satır İçi Kod", command=lambda: self.md_wrap_selection("`", "`", "kod")
-            )
-            self.format_menu.add_command(label="🎨 Renkli Metin...", command=self.md_insert_colored_text)
-            self.format_menu.add_separator()
-            self.format_menu.add_command(label="🧹 Biçim İşaretlerini Temizle", command=self.md_clear_formatting)
-            self.menubar.add_cascade(label="Biçim", menu=self.format_menu)
-
-            # 4. Ekle (Düzenleme modunda görünür)
-            self.insert_menu = Menu(self.menubar, **menu_cfg)
-            self.insert_menu.add_command(label="• Madde Listesi", command=lambda: self.md_prefix_lines("- "))
-            self.insert_menu.add_command(label="1. Numaralı Liste", command=lambda: self.md_prefix_lines("1. "))
-            self.insert_menu.add_command(label="☑️ Görev Listesi / Durum Değiştir", accelerator="Ctrl+Shift+X", command=self.md_toggle_checklist)
-            self.insert_menu.add_command(label="> Alıntı", command=lambda: self.md_prefix_lines("> "))
-            self.callout_submenu = Menu(self.insert_menu, **menu_cfg)
-            for c_kind in MD_CALLOUT_TYPES:
-                c_lbl = ALERT_STYLES.get(c_kind, (c_kind,))[0]
-                self.callout_submenu.add_command(label=f"{c_lbl} ([!{c_kind}])", command=lambda k=c_kind: self.md_insert_callout(k))
-            self.insert_menu.add_cascade(label="⚠️ Uyarı Kutusu (Alert)", menu=self.callout_submenu)
-            self.insert_menu.add_separator()
-            self.code_lang_submenu = Menu(self.insert_menu, **menu_cfg)
-            for c_lang in MD_CODE_LANGUAGES:
-                self.code_lang_submenu.add_command(label=f"```{c_lang}", command=lambda lg=c_lang: self.md_insert_code_block_lang(lg))
-            self.insert_menu.add_cascade(label="``` Kod Bloğu (Dil Seçimli)", menu=self.code_lang_submenu)
-            self.insert_menu.add_command(label="🔗 Bağlantı Ekle...", command=self.open_link_wizard)
-            self.insert_menu.add_command(label="🖼️ Görsel Ekle...", command=self.md_insert_image)
-            self.insert_menu.add_command(label="⊞ Tablo Sihirbazı...", command=self.open_table_wizard)
-            self.insert_menu.add_command(label="¹ Dipnot Ekle...", command=self.md_insert_footnote)
-            self.insert_menu.add_command(label="😀 Emoji / Rozet Ekle...", command=self.open_emoji_badge_picker)
-            self.insert_menu.add_separator()
-            self.insert_menu.add_command(label="📑 Otomatik İçindekiler (TOC) Ekle", command=self.md_insert_auto_toc)
-            self.templates_submenu = Menu(self.insert_menu, **menu_cfg)
-            for tpl_key, tpl_lbl in MD_TEMPLATE_LABELS:
-                self.templates_submenu.add_command(label=tpl_lbl, command=lambda tk_k=tpl_key: self.md_insert_template(tk_k))
-            self.insert_menu.add_cascade(label="📋 Hazır Belge Şablonları", menu=self.templates_submenu)
-            self.insert_menu.add_command(label="🕒 Tarih / Saat Damgası", accelerator="F5", command=self.md_insert_timestamp)
-            self.insert_menu.add_command(label="― Yatay Çizgi", command=self.md_insert_hr)
-            self.menubar.add_cascade(label="Ekle", menu=self.insert_menu)
-
-        # 5. Görünüm
-        self.view_menu = Menu(self.menubar, **menu_cfg)
-        self.view_menu.add_command(label="◫ Bölünmüş Görünüm (Canlı Önizleme)", accelerator="Ctrl+Shift+P", command=self.toggle_split_preview)
-        self.view_menu.add_command(label="🌐 Tarayıcıda Önizle", accelerator="Ctrl+Shift+B", command=self.preview_in_browser)
-        self.view_menu.add_command(label="📑 İçindekiler Paneli", accelerator="Ctrl+Shift+O", command=self.toggle_toc)
-        if is_ro:
-            self.view_menu.add_command(label="👁️ Biçimli MD / Ham Kaynak Geçişi", command=self.toggle_raw_mode)
-        self.view_menu.add_command(label="🔢 Satır Numaraları (Gutter)", command=self.toggle_md_gutter)
-        self.view_menu.add_command(label="↩️ Satır Kaydırma (Word Wrap)", accelerator="Alt+Z", command=self.toggle_wrap)
-        self.view_menu.add_separator()
-        self.view_menu.add_command(label="🔎 Yazı Tipini Büyüt", accelerator="Ctrl++", command=lambda: self.change_font_size(1))
-        self.view_menu.add_command(label="🔎 Yazı Tipini Küçült", accelerator="Ctrl+-", command=lambda: self.change_font_size(-1))
-        self.view_menu.add_command(label="🔁 Yazı Tipini Sıfırla (12)", accelerator="Ctrl+0", command=self.reset_font_size)
-        self.menubar.add_cascade(label="Görünüm", menu=self.view_menu)
-
-        # 6. Araçlar
-        self.tools_menu = Menu(self.menubar, **menu_cfg)
-        if not is_ro:
-            self.tools_menu.add_command(label="📐 Markdown Tablolarını Hizala", command=self.md_align_tables)
-            self.tools_menu.add_command(label="🔢 Numaralı Listeyi Yeniden Sırala", command=self.md_renumber_lists)
-            self.tools_menu.add_separator()
-        self.tools_menu.add_command(label="📊 Belge İstatistikleri...", command=self.open_document_stats_dialog)
-        self.tools_menu.add_command(label="📋 Tüm Markdown Kaynağını Kopyala", command=self.copy_all_markdown)
-        self.menubar.add_cascade(label="Araçlar", menu=self.tools_menu)
-
-        # 7. Yardım
-        self.help_menu = Menu(self.menubar, **menu_cfg)
-        self.help_menu.add_command(label="📖 Markdown Kopya Kağıdı ve Kısayollar", accelerator="F1", command=self.show_md_shortcuts_info)
-        self.menubar.add_cascade(label="Yardım", menu=self.help_menu)
-
-        self.config(menu=self.menubar)
+    def refresh_dynamic_menus(self):
+        """Kullanım modu veya görünüm ayarı değiştiğinde açık Markdown Editörü penceresini canlı yeniler."""
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        self._build_md_menubar()
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            mgr.toolbar_binder.apply_to_window(self, self._is_md_toolbar_item_visible)
 
     def _confirm_discard_or_save_changes(self, action_title):
         """Kaydedilmemiş değişiklik varsa kullanıcıya Kaydet / Kaydetme / İptal sorusu yöneltir."""

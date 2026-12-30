@@ -110,3 +110,85 @@ def wait_until(predicate, timeout_sec=3.0, interval_sec=0.02, on_tick=None):
         except Exception:
             pass
     return bool(predicate())
+
+
+def schedule_escape_on_dialog(root, interval_ms=25, timeout_ms=2500):
+    """Modal Toplevel iletişim kutusu görünür olana kadar bekleyip güvenli biçimde Esc gönderir; zaman aşımında pencereyi kapatır."""
+    state = {"sent": False, "timed_out": False}
+    target = {"dlg": None}
+    deadline = time.monotonic() + max(0.2, float(timeout_ms) / 1000.0)
+
+    def _tick():
+        try:
+            if root is None or not root.winfo_exists():
+                return
+        except tk.TclError:
+            return
+
+        if target["dlg"] is not None:
+            try:
+                if not target["dlg"].winfo_exists():
+                    return
+                dialogs = [target["dlg"]]
+            except tk.TclError:
+                return
+        else:
+            dialogs = []
+            try:
+                for child in root.winfo_children():
+                    try:
+                        if child.winfo_exists() and child.winfo_class() == "Toplevel":
+                            dialogs.append(child)
+                    except tk.TclError:
+                        continue
+            except tk.TclError:
+                return
+            if dialogs:
+                target["dlg"] = dialogs[-1]
+
+        if dialogs:
+            dlg = dialogs[-1]
+            try:
+                if dlg.winfo_viewable():
+                    try:
+                        dlg.focus_force()
+                    except tk.TclError:
+                        pass
+                    dlg.event_generate("<Escape>")
+                    state["sent"] = True
+                    try:
+                        if not dlg.winfo_exists():
+                            return
+                    except tk.TclError:
+                        return
+            except tk.TclError:
+                return
+        elif state["sent"]:
+            return
+
+        if time.monotonic() >= deadline:
+            if dialogs:
+                state["timed_out"] = True
+                for dlg in dialogs:
+                    try:
+                        dlg.grab_release()
+                    except tk.TclError:
+                        pass
+                    try:
+                        dlg.destroy()
+                    except tk.TclError:
+                        pass
+            return
+
+        try:
+            if root.winfo_exists():
+                root.after(int(interval_ms), _tick)
+        except tk.TclError:
+            pass
+
+    if root is not None:
+        try:
+            root.after(int(interval_ms), _tick)
+        except tk.TclError:
+            pass
+    return state

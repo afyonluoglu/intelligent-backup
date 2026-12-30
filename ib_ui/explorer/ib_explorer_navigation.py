@@ -2,8 +2,14 @@ import os
 import re
 from threading import Thread
 from tkinter import messagebox
+from ib_core.ib_format_utils import AUDIO_EXTS, PREVIEW_IMAGE_EXTS, VIDEO_EXTS
 from ib_core.ib_mtp_service import MTPService
-from ib_core.ib_safety_utils import confirm_open_executable, get_session_preview_dir
+from ib_core.ib_safety_utils import (
+    confirm_open_executable,
+    get_session_preview_dir,
+    resolve_app_local_file_path,
+    resolve_lnk_target,
+)
 
 
 class MobileExplorerNavigationMixin:
@@ -22,6 +28,60 @@ class MobileExplorerNavigationMixin:
         h_idx = getattr(self, "nav_history_idx", -1)
         self.nav_back_btn.configure(state="normal" if h_idx > 0 else "disabled")
         self.nav_forward_btn.configure(state="normal" if 0 <= h_idx < len(hist) - 1 else "disabled")
+
+    def extend_file_list_selection(self, direction):
+        """Shift+Yukarı/Aşağı/Home/End tuşlarıyla sağ listede Windows Gezgini benzeri aralık seçimi yapar."""
+        if not hasattr(self, "file_list"):
+            return "break"
+        real_rows = [
+            rid for rid in self.file_list.get_children()
+            if not self.current_items_data.get(rid, {}).get("is_parent_nav")
+        ]
+        if not real_rows:
+            return "break"
+
+        sel = [rid for rid in self.file_list.selection() if rid in real_rows]
+        cur_focus = self.file_list.focus()
+        if cur_focus not in real_rows:
+            if sel:
+                cur_focus = sel[-1] if direction in ("down", "end") else sel[0]
+            else:
+                target = real_rows[0] if direction in ("down", "home") else real_rows[-1]
+                self._file_list_sel_anchor = target
+                self.file_list.selection_set((target,))
+                self.file_list.focus(target)
+                self.file_list.see(target)
+                if hasattr(self, "on_file_selection_changed"):
+                    self.on_file_selection_changed(None)
+                return "break"
+
+        anchor = getattr(self, "_file_list_sel_anchor", None)
+        if anchor not in real_rows or (sel and anchor not in sel):
+            anchor = cur_focus
+        self._file_list_sel_anchor = anchor
+
+        cur_idx = real_rows.index(cur_focus)
+        if direction == "up":
+            new_idx = max(0, cur_idx - 1)
+        elif direction == "down":
+            new_idx = min(len(real_rows) - 1, cur_idx + 1)
+        elif direction == "home":
+            new_idx = 0
+        elif direction == "end":
+            new_idx = len(real_rows) - 1
+        else:
+            return "break"
+
+        anchor_idx = real_rows.index(anchor)
+        lo, hi = (anchor_idx, new_idx) if anchor_idx <= new_idx else (new_idx, anchor_idx)
+        new_sel = real_rows[lo:hi + 1]
+        new_focus = real_rows[new_idx]
+        self.file_list.selection_set(new_sel)
+        self.file_list.focus(new_focus)
+        self.file_list.see(new_focus)
+        if hasattr(self, "on_file_selection_changed"):
+            self.on_file_selection_changed(None)
+        return "break"
 
     def navigate_up_folder(self, keep_focus=False):
         """Soldaki ağaçta ve sağdaki tabloda bir üst klasöre çıkar ve çıkılan klasörü odakta tutar."""
@@ -61,21 +121,34 @@ class MobileExplorerNavigationMixin:
 
     def navigate_to_path_parts(self, target_parts):
         """Verilen klasör yolu dizisine sol TreeView üzerinden (gerekirse gizli alt yolu doğrudan açarak) geçiş yapar."""
+        direct_folder_obj = getattr(self, "_pending_direct_folder_obj", None)
+        self._pending_direct_folder_obj = None
         target_parts = list(target_parts or [])
         if not target_parts:
-            return
+            return False
         self._suppress_ui_pump = True
         try:
             roots = self.folder_tree.get_children("")
             current_node = None
+            root_target = target_parts[0]
+            root_target_low = root_target.lower()
+            target_drv = MTPService.extract_drive_letter(root_target)
+            ci_root = None
+            drv_root = None
             for r_id in roots:
                 r_vals = self.folder_tree.item(r_id).get("values") or []
                 r_name = str(r_vals[0]) if r_vals else self.folder_tree.item(r_id)["text"].strip()
-                if r_name == target_parts[0]:
+                if r_name == root_target:
                     current_node = r_id
                     break
+                if ci_root is None and r_name.lower() == root_target_low:
+                    ci_root = r_id
+                if drv_root is None and target_drv and MTPService.extract_drive_letter(r_name) == target_drv:
+                    drv_root = r_id
             if not current_node:
-                return
+                current_node = ci_root or drv_root
+            if not current_node:
+                return False
 
             partial_match = False
             for part in target_parts[1:]:
@@ -83,12 +156,18 @@ class MobileExplorerNavigationMixin:
                 if children and len(children) == 1 and self.folder_tree.item(children[0])["text"] == "...":
                     self.on_folder_expanded(None, target_item_id=current_node)
                 matched = None
+                ci_matched = None
+                part_low = part.lower()
                 for c_id in self.folder_tree.get_children(current_node):
                     c_vals = self.folder_tree.item(c_id).get("values") or []
                     c_name = str(c_vals[0]) if c_vals else self.folder_tree.item(c_id)["text"].strip()
                     if c_name == part:
                         matched = c_id
                         break
+                    if ci_matched is None and c_name.lower() == part_low:
+                        ci_matched = c_id
+                if not matched:
+                    matched = ci_matched
                 if not matched:
                     partial_match = True
                     break
@@ -96,23 +175,31 @@ class MobileExplorerNavigationMixin:
                 current_node = matched
 
             if partial_match:
-                folder_obj = self.get_folder_object(target_parts)
+                folder_obj = direct_folder_obj or self.get_folder_object(target_parts)
                 if not folder_obj:
-                    return
+                    return False
                 prev_sel = self.folder_tree.selection()
                 if not prev_sel or prev_sel[0] != current_node:
                     self._ignore_next_tree_select_node = current_node
                     self.folder_tree.selection_set(current_node)
                 self.folder_tree.focus(current_node)
                 self.folder_tree.see(current_node)
-                self._load_folder_by_parts(target_parts, folder_obj=folder_obj)
-                return
+                return bool(self._load_folder_by_parts(target_parts, folder_obj=folder_obj))
 
+            prev_sel = self.folder_tree.selection()
+            already_selected = bool(
+                isinstance(prev_sel, (tuple, list)) and prev_sel and prev_sel[0] == current_node
+            )
             self._ignore_next_tree_select_node = None
             self.folder_tree.selection_set(current_node)
             self.folder_tree.focus(current_node)
             self.folder_tree.see(current_node)
-            self.on_folder_selected(None)
+            res = self.on_folder_selected(None)
+            if not already_selected:
+                self._ignore_next_tree_select_node = current_node
+            if res is False and direct_folder_obj is not None:
+                return bool(self._load_folder_by_parts(target_parts, folder_obj=direct_folder_obj))
+            return False if res is False else True
         finally:
             self._suppress_ui_pump = False
 
@@ -159,9 +246,25 @@ class MobileExplorerNavigationMixin:
         """Klasör gezinme geçmişinde bir sonraki klasöre gider."""
         self._navigate_history_step(1, keep_focus=keep_focus)
 
+    def _is_double_click_own_viewer_enabled(self) -> bool:
+        """Ayarlar -> Kullanım sekmesindeki çift tıklama yerleşik gösterici tercihini döndürür."""
+        cached = getattr(self, "double_click_own_viewer_enabled", None)
+        if isinstance(cached, bool):
+            return cached
+        db = getattr(self, "db", None)
+        if db is not None and hasattr(db, "get_setting"):
+            try:
+                return db.get_setting("double_click_open_own_viewer", "0") == "1"
+            except Exception:
+                return False
+        return False
+
     def _open_file_in_builtin_viewer(self, info):
-        """Python, Markdown ve JSON dosyalarını programın kendi editöründe salt-okunur (viewer) modda açar."""
+        """Ayar açıksa MD, Python, JSON, DOCX, PDF, UDF, görüntü ve ses dosyalarını yerleşik göstericide açar."""
+        if not self._is_double_click_own_viewer_enabled():
+            return False
         low_name = str(info.get("name") or "").lower()
+        low_ext = os.path.splitext(low_name)[1]
         if low_name.endswith((".py", ".pyw")):
             from ib_editor.ib_py_menu_mixin import open_python_item_in_editor
             open_python_item_in_editor(self, info, read_only=True)
@@ -174,10 +277,88 @@ class MobileExplorerNavigationMixin:
             from ib_ui.viewers.ib_json_viewer_dialog import open_json_item_in_editor
             open_json_item_in_editor(self, info, read_only=True)
             return True
+        if low_ext == ".docx":
+            from ib_ui.viewers.ib_docx_viewer_dialog import open_docx_item_in_viewer
+            open_docx_item_in_viewer(self, info)
+            return True
+        if low_ext == ".pdf":
+            from ib_ui.viewers.ib_pdf_viewer_dialog import open_pdf_item_in_viewer
+            open_pdf_item_in_viewer(self, info)
+            return True
+        if low_ext == ".udf":
+            from ib_ui.viewers.ib_udf_viewer_dialog import open_udf_item_in_viewer
+            open_udf_item_in_viewer(self, info)
+            return True
+        if low_ext in PREVIEW_IMAGE_EXTS:
+            from ib_ui.viewers.ib_image_viewer_dialog import open_image_item_in_viewer
+            open_image_item_in_viewer(self, info)
+            return True
+        if low_ext in AUDIO_EXTS and hasattr(self, "play_audio_item_from_explorer"):
+            self.play_audio_item_from_explorer(info)
+            return True
         return False
 
+    def _try_navigate_lnk_shortcut(self, info):
+        """Yerel/USB diskteki .lnk kısayol dosyasının gösterdiği klasöre (veya dosyanın bulunduğu klasöre gidip dosyayı seçerek) yönlendirir."""
+        name = str((info or {}).get("name") or "")
+        if not name.lower().endswith(".lnk"):
+            return False
+
+        if info.get("full_path"):
+            lnk_path = os.path.normpath(str(info["full_path"]))
+        else:
+            folder_obj = getattr(self, "current_folder_object", None)
+            base_path = getattr(getattr(folder_obj, "Self", None), "Path", "") if folder_obj else ""
+            if base_path and not str(base_path).startswith("::") and os.path.isdir(base_path):
+                lnk_path = os.path.join(base_path, name)
+            else:
+                lnk_path = resolve_app_local_file_path(self, name)
+
+        if not lnk_path or not os.path.isfile(lnk_path):
+            return False
+
+        target_path = resolve_lnk_target(lnk_path)
+        if not target_path:
+            self.set_status_text("⚠️ Kısayol hedefi çözümlenemedi")
+            messagebox.showwarning(
+                "Kısayol Hedefi Bulunamadı",
+                f"'{name}' kısayolu yerel bir klasör veya dosya yoluna işaret etmiyor.",
+                parent=self,
+            )
+            return True
+
+        if not os.path.exists(target_path):
+            self.set_status_text("⚠️ Kısayol hedefi bulunamadı")
+            messagebox.showwarning(
+                "Kısayol Hedefi Bulunamadı",
+                f"'{name}' kısayolunun gösterdiği hedef mevcut değil veya sürücü takılı değil:\n\n{target_path}",
+                parent=self,
+            )
+            return True
+
+        is_target_dir = os.path.isdir(target_path)
+        from ib_ui.search.ib_src_feed_bridge import navigate_main_to_local_path
+        navigated = navigate_main_to_local_path(self, target_path)
+        if not navigated:
+            self.set_status_text("⚠️ Kısayol hedefine gidilemedi")
+            messagebox.showwarning(
+                "Kısayol Hedefi Açılamadı",
+                f"Kısayolun gösterdiği konum yerel veya USB sürücülerde açılamadı:\n\n{target_path}",
+                parent=self,
+            )
+            return True
+
+        target_label = os.path.basename(target_path.rstrip("\\/")) or target_path
+        if is_target_dir:
+            self.set_status_text(f"🔗 Kısayol klasörüne gidildi: {target_label}")
+        else:
+            self.set_status_text(f"🔗 Kısayol dosyasına gidildi: {target_label}")
+        self.file_list.focus_set()
+        self.after(10, self.file_list.focus_set)
+        return True
+
     def on_file_double_click(self, event):
-        """Sağ dosya listesinde klasöre girer; Python/MD/JSON dosyalarını yerleşik viewer modunda, diğerlerini varsayılan programla açar."""
+        """Sağ dosya listesinde klasöre veya yerel .lnk kısayol hedefine girer; Python/MD/JSON dosyalarını viewer modunda, diğerlerini varsayılan programla açar."""
         selected = self.file_list.selection()
         if not selected:
             return
@@ -192,8 +373,16 @@ class MobileExplorerNavigationMixin:
             return "break"
 
         if not info.get("is_folder"):
-            if not self._open_file_in_builtin_viewer(info):
-                self._launch_local_file(info["full_path"], info["name"]) if info.get("full_path") else self.open_file_with_default_app(info["name"])
+            if self._try_navigate_lnk_shortcut(info):
+                return "break"
+            if self._open_file_in_builtin_viewer(info):
+                return "break"
+            low_ext = os.path.splitext(str(info.get("name") or ""))[1].lower()
+            if low_ext in AUDIO_EXTS and hasattr(self, "pause_background_audio_for_external"):
+                self.pause_background_audio_for_external()
+            if low_ext in VIDEO_EXTS and hasattr(self, "stop_background_audio_for_video"):
+                self.stop_background_audio_for_video()
+            self._launch_local_file(info["full_path"], info["name"]) if info.get("full_path") else self.open_file_with_default_app(info["name"])
             return "break"
         if info.get("full_path") and os.path.isdir(info["full_path"]):
             from ib_ui.search.ib_src_feed_bridge import navigate_main_to_local_path
@@ -313,37 +502,65 @@ class MobileExplorerNavigationMixin:
             self.set_status_text("⚠️ Klasöre erişilemedi")
 
     def paste_path_from_clipboard(self, event=None):
-        """Panodaki klasör yolu seçili cihazda geçerliyse ağacı ve tabloyu o konuma taşır (Ctrl+V)."""
+        """Panodaki klasör yolu geçerliyse (farklı disk/USB dahil) ağacı ve tabloyu o konuma taşır (Ctrl+V)."""
         try:
             raw = self.clipboard_get()
         except Exception:
             return "break"
 
         pasted = str(raw or "").strip().strip('"').strip("'").strip()
+        if not pasted:
+            return "break"
+
+        norm_p = os.path.normpath(pasted.replace("/", "\\"))
+        if len(norm_p) == 2 and norm_p.endswith(":"):
+            norm_p += "\\"
+        pasted_drive = os.path.splitdrive(norm_p)[0].upper()
         dev = getattr(self, "current_device", None)
-        if not pasted or not dev:
+
+        if pasted_drive and os.path.exists(norm_p):
+            from ib_ui.search.ib_src_feed_bridge import (
+                _build_device_path_parts,
+                navigate_main_to_local_path,
+            )
+            dev_drive = (
+                os.path.splitdrive(str(dev.get("path") or ""))[0].upper()
+                if dev and dev.get("type") in ("DISK", "USB")
+                else ""
+            )
+            if dev_drive and pasted_drive == dev_drive and os.path.isdir(norm_p):
+                target_parts = _build_device_path_parts(self, dev, norm_p)
+                shell_obj = getattr(self, "shell", None)
+                try:
+                    self._pending_direct_folder_obj = (
+                        shell_obj.Namespace(norm_p) if shell_obj is not None else None
+                    )
+                except Exception:
+                    self._pending_direct_folder_obj = None
+                try:
+                    nav_res = self.navigate_to_path_parts(target_parts)
+                finally:
+                    self._pending_direct_folder_obj = None
+                if nav_res is not False:
+                    self.set_status_text(f"📂 Konuma gidildi: {target_parts[-1]}")
+                    return "break"
+            if navigate_main_to_local_path(self, norm_p):
+                label = os.path.basename(norm_p.rstrip("\\/")) or norm_p
+                self.set_status_text(f"📂 Konuma gidildi: {label}")
+                return "break"
+            self.set_status_text("⚠️ Panodaki yol açılamadı")
+            return "break"
+
+        if not dev:
+            self.set_status_text("⚠️ Panodaki yol bulunamadı")
             return "break"
 
         target_parts = None
         if dev.get("type") in ("DISK", "USB"):
-            norm_p = os.path.normpath(pasted.replace("/", "\\"))
-            dev_drive = os.path.splitdrive(dev.get("path", ""))[0].upper()
-            pasted_drive = os.path.splitdrive(norm_p)[0].upper()
-            if dev_drive and pasted_drive == dev_drive and os.path.isdir(norm_p):
-                target_parts = [dev["name"]]
-                rel = os.path.relpath(norm_p, dev["path"])
-                if rel != ".":
-                    acc = dev["path"]
-                    for seg in rel.split(os.sep):
-                        acc = os.path.join(acc, seg)
-                        ns = self.shell.Namespace(acc) if getattr(self, "shell", None) else None
-                        disp = ns.Self.Name if (ns and getattr(ns, "Self", None)) else seg
-                        target_parts.append(disp)
-            else:
-                parts = [p.strip() for p in re.split(r"[\\\/→]+", pasted) if p.strip()]
-                if parts and parts[0].lower() == dev.get("name", "").lower():
-                    if getattr(self, "shell", None) and MTPService.resolve_folder_object(self.shell, dev, parts):
-                        target_parts = parts
+            parts = [p.strip() for p in re.split(r"[\\\/→]+", pasted) if p.strip()]
+            if parts and parts[0].lower() == dev.get("name", "").lower():
+                if getattr(self, "shell", None) and MTPService.resolve_folder_object(self.shell, dev, parts):
+                    target_parts = parts
         else:
             parts = [p.strip() for p in re.split(r"[\\\/→]+", pasted) if p.strip()]
             if parts and getattr(self, "shell", None):
@@ -354,8 +571,10 @@ class MobileExplorerNavigationMixin:
                         target_parts = parts[1:]
 
         if target_parts:
-            self.navigate_to_path_parts(target_parts)
-            self.set_status_text(f"📂 Konuma gidildi: {target_parts[-1]}")
+            if self.navigate_to_path_parts(target_parts) is not False:
+                self.set_status_text(f"📂 Konuma gidildi: {target_parts[-1]}")
+            else:
+                self.set_status_text("⚠️ Panodaki yol açılamadı")
         else:
             self.set_status_text("⚠️ Panodaki yol seçili cihazda bulunamadı")
         return "break"

@@ -299,27 +299,22 @@ class JsonDataOpsMixin:
         return ok
 
     def _show_tree_context_menu(self, event):
-        """JSON ağacında sağ tıklandığında aktif moda göre düğüm bağlam menüsünü açar."""
+        """JSON ağacında sağ tıklandığında aktif moda ve kullanım moduna göre MenuBuilder düğüm menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_editors import register_json_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         row = self.json_tree.identify_row(event.y)
         if row:
             self.json_tree.selection_set(row)
             self._on_tree_node_select()
-        menu = Menu(
-            cast(Any, self), tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 11),
+        mgr = self._get_menu_manager()
+        register_json_editor_catalog(mgr.catalog)
+        ctx = MenuContext(read_only=bool(getattr(self, "read_only", False)))
+        MenuBuilder(manager=mgr, catalog=mgr.catalog).popup_context_menu(
+            self, "json_editor", "tree_ctx", event, ctx=ctx, theme_dict=get_theme()
         )
-        if not getattr(self, "read_only", False):
-            menu.add_command(label="➕ Düğüm / Anahtar Ekle...", command=self.add_tree_node_action)
-            menu.add_command(label="✏️ Değeri Düzenle...", command=self.edit_tree_node_action)
-            menu.add_command(label="🗑 Düğümü Sil", command=self.delete_tree_node_action)
-            menu.add_separator()
-        menu.add_command(label="📋 JSONPath Kopyala", command=self.copy_selected_jsonpath)
-        menu.add_command(label="🧬 Alt Ağacı JSON Kopyala", command=self.copy_selected_subtree_json)
-        menu.add_command(label="📊 Tabloda Göster", command=lambda: self.set_view_mode("table"))
-        try:
-            menu.tk_popup(event.x_root, event.y_root)
-        finally:
-            menu.grab_release()
 
     # --- JSONPath / Anahtar Filtreleme Çubuğu (F3.3) ---
 

@@ -483,9 +483,9 @@ class TestRestoreSessionDiff(unittest.TestCase):
                 return _noop
 
         _DummyEditor()._bind_window_shortcuts()
-        lambdas = [(seq, fn) for seq, fn in bound if getattr(fn, "__name__", "") == "<lambda>"]
-        self.assertGreater(len(lambdas), 20)
-        for _seq, fn in lambdas:
+        handlers = [(seq, fn) for seq, fn in bound if getattr(fn, "__name__", "") in ("<lambda>", "_guarded_handler")]
+        self.assertGreater(len(handlers), 20)
+        for _seq, fn in handlers:
             fn()
 
     def test_deleted_analysis_badge_visibility_and_checkbox_dialog(self):

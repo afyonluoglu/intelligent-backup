@@ -385,7 +385,7 @@ class TestDocxViewerFixes(unittest.TestCase):
                 self.assertIn("2026 Projeler", dlg.doc_text.get("1.0", "2.end"))
 
                 flt_lbl = overlays[0][0]
-                with mock.patch.object(dlg, "_show_standard_context_menu") as spy_menu, mock.patch.object(
+                with mock.patch.object(dlg, "_popup_context_menu") as spy_popup, mock.patch.object(
                     dlg, "open_image_lightbox"
                 ) as spy_lb:
                     flt_lbl.event_generate("<Button-3>", x=10, y=10)
@@ -394,12 +394,17 @@ class TestDocxViewerFixes(unittest.TestCase):
                     flt_lbl.event_generate("<ButtonPress-1>", x=10, y=10, time=150)
                     flt_lbl.event_generate("<ButtonRelease-1>", x=10, y=10, time=160)
                     root.update()
-                    spy_menu.assert_called_once()
-                    extra_labels = [lbl for lbl, _cmd in spy_menu.call_args.kwargs.get("extra_commands", ())]
-                    self.assertIn("Tam Boyutta Aç", extra_labels)
-                    self.assertIn("Görseli Farklı Kaydet...", extra_labels)
-                    self.assertIn("Görseli Panoya Kopyala", extra_labels)
-                    self.assertIn("Yazdır... (Ctrl + P)", extra_labels)
+                    spy_popup.assert_called_once()
+                    end_i = dlg.context_menu.index("end")
+                    menu_labels = [
+                        str(dlg.context_menu.entrycget(i, "label"))
+                        for i in range(end_i + 1)
+                        if dlg.context_menu.type(i) == "command"
+                    ]
+                    self.assertIn("Tam Boyutta Aç", menu_labels)
+                    self.assertIn("Görseli Farklı Kaydet...", menu_labels)
+                    self.assertIn("Görseli Panoya Kopyala", menu_labels)
+                    self.assertIn("Yazdır... (Ctrl + P)", menu_labels)
                     spy_lb.assert_called_once_with("word/media/sample.png")
 
                 dlg.destroy()

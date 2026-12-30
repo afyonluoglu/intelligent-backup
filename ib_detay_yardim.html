@@ -879,8 +879,10 @@
             <li><a href="#sec-geridonus" class="nav-link">⏪ 4. Eski Sürümlere Geri Dönme</a></li>
             <li><a href="#sec-arama" class="nav-link">🔎 5. Gelişmiş Arama</a></li>
             <li><a href="#sec-raporlama" class="nav-link">📊 6. Raporlar ve Klasör Analizi</a></li>
-            <li><a href="#sec-editorler" class="nav-link">✏️ 7. Ön İzleme ve Editörler</a></li>
-            <li><a href="#sec-kisayollar" class="nav-link">⌨️ 8. Kısayollar ve Sorular</a></li>
+            <li><a href="#sec-editorler" class="nav-link">✏️ 7. Ön İzleme, Editörler &amp; Okuyucular</a></li>
+            <li><a href="#sec-ayarlar" class="nav-link">⚙️ 8. Ayarlar ve Kullanım Modları</a></li>
+            <li><a href="#sec-kisayollar" class="nav-link">⌨️ 9. Kısayollar ve Sorular</a></li>
+            <li><a href="#sec-cli" class="nav-link">💻 10. Komut Satırı (CLI) Dönüştürme</a></li>
         </ul>
 
         <div class="sidebar-footer">
@@ -897,20 +899,20 @@
             <div class="hero-badges">
                 <span class="badge badge-blue">🚀 Sürüm v2.2.0 • 6 Renk Teması</span>
                 <span class="badge badge-blue">📱 Telefon, USB Bellek &amp; Bilgisayar Diski</span>
-                <span class="badge badge-teal">🔎 Gelişmiş Dosya &amp; Word/ZIP Arama</span>
+                <span class="badge badge-teal">🔎 Dosya, Word, PDF, UDF &amp; ZIP Arama</span>
                 <span class="badge badge-purple">⏪ Eski Sürümlere Zaman Makinesi</span>
-                <span class="badge badge-green">✏️ Dahili Not, Kod ve JSON Editörleri</span>
-                <span class="badge badge-green">✏️ Not, Kod, JSON &amp; Word Okuyucu</span>
+                <span class="badge badge-green">✏️ Not, Kod, JSON, Word, PDF &amp; UDF</span>
+                <span class="badge badge-amber">🛡️ KVKK Maskeleme &amp; Kullanım Modları</span>
+                <span class="badge badge-red">🎵 Ses Oynatıcı &amp; Görsel İnceleyici</span>
             </div>
             <h2>Intelligent Backup Kullanım Kılavuzuna Hoş Geldiniz</h2>
             <p>
                 Bu rehber; telefonunuzdaki fotoğrafları, USB belleğinizdeki iş dosyalarını veya bilgisayarınızdaki
                 önemli klasörleri nasıl güvenle yedekleyeceğinizi, farklı USB belleklerdeki yedekleri nasıl
-                yönetebileceğinizi, eski tarihlere nasıl geri döneceğinizi, aradığınız bir
-                dosyayı ya da içindeki bir cümleyi kolayca nasıl bulacağınızı, kaynak kodlardaki veya word
-                dokümanlarınızdaki değişen yerleri nasıl kolayca izleyebileceğinizi sade bir dille ve ekran
-                görüntüleriyle anlatır.
-
+                yönetebileceğinizi, eski tarihlere nasıl geri döneceğinizi, aradığınız bir dosyayı ya da içindeki bir
+                cümleyi kolayca nasıl bulacağınızı, Word/PDF/UDF belgelerinizi KVKK uyumlu maskeleyip okuyacağınızı,
+                fotoğraf ve ses dosyalarınızı programdan ayrılmadan nasıl inceleyeceğinizi ve menüleri kendi kullanım
+                alışkanlığınıza göre nasıl sadeleştireceğinizi sade bir dille ve ekran görüntüleriyle anlatır.
             </p>
             <div class="quick-jump-grid">
                 <a href="#sec-genel" class="quick-jump-card">📱 Ana Ekranı Tanıyalım</a>
@@ -919,8 +921,10 @@
                 <a href="#sec-geridonus" class="quick-jump-card">⏪ Silinen Dosyayı Kurtar</a>
                 <a href="#sec-arama" class="quick-jump-card">🔎 Dosya ve Yazı Arama</a>
                 <a href="#sec-raporlama" class="quick-jump-card">📊 Raporlar ve Kopya Bulma</a>
-                <a href="#sec-editorler" class="quick-jump-card">✏️ Not, Kod ve JSON</a>
+                <a href="#sec-editorler" class="quick-jump-card">✏️ Editör, PDF, UDF &amp; Ses</a>
+                <a href="#sec-ayarlar" class="quick-jump-card">⚙️ Ayarlar &amp; Modlar</a>
                 <a href="#sec-kisayollar" class="quick-jump-card">⌨️ Kısayollar &amp; SSS</a>
+                <a href="#sec-cli" class="quick-jump-card">💻 CLI Dosya Çevirme</a>
             </div>
         </div>
 
@@ -1056,14 +1060,45 @@
                     </li>
                     <li><strong>Dosya Renkleri, Çift Tık ve Sağ Tık İşlemleri:</strong> Python dosyaları yeşil, Markdown
                         notları turkuaz, JSON dosyaları sarı, Word (<code>.docx</code>) belgeleri ise mor/lila renkle
-                        gösterilir. Python, Markdown ve JSON dosyalarına çift tıkladığınızda doğrudan güvenli okuma
-                        penceresi
-                        açılır. Sağ tıklayarak <em>Düzenle / MD Düzenle / JSON Düzenle / Göster (Word Okuyucu)</em>
-                        seçeneklerine veya <em>Yeniden Adlandır, Kopyala, Taşı, Sil, Sıkıştır (ZIP)</em> işlemlerine
-                        ulaşabilirsiniz. Boş bir not, kod veya JSON sayfası açmak için en üstteki
-                        <strong>Editörler</strong> menüsünü de kullanabilirsiniz.
+                        gösterilir. <a href="#sec-ayarlar"
+                            style="color: var(--accent-blue); text-decoration: none; font-weight: 600;">Ayarlar →
+                            Kullanım</a> sekmesinden <em>Çift tıklama kendi göstericisini açsın</em> kutusunu
+                        işaretlerseniz Python, Markdown, JSON, Word, PDF, UDF (<code>.udf</code>), görsel ve ses
+                        dosyaları çift tıklandığında programın kendi güvenli göstericisinde açılır; kapalıysa Windows
+                        varsayılan uygulamasıyla açılır. Sağ tıklayarak ilgili okuyucu/düzenleyici, <em>PDF'e / UDF'ye
+                            dönüştürme</em> veya <em>Yeniden Adlandır, Kopyala, Taşı, Sil, Sıkıştır (ZIP)</em>
+                        işlemlerine ulaşabilirsiniz. Üst menüdeki <strong>Editörler</strong> ve <strong>Ayarlar</strong>
+                        başlıklarıyla editörlere ve kullanım modlarına hızlıca erişebilirsiniz.
                     </li>
                 </ul>
+            </div>
+
+            <!-- 1.3.B Kısayol (.lnk), Gizli Klasör ve Güvenli Dosya Silme Onayı -->
+            <div class="card">
+                <h3>🔗 Windows Kısayolları (<code>.lnk</code>), Gizli Klasörler ve Güvenli Dosya Silme Onayı</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Windows kısayol dosyalarının (<code>.lnk</code>) gösterdiği hedef klasöre veya dosyaya tek çift
+                        tıkla geçmenizi, nokta ile başlayan gizli klasörlerde takılmadan gezinmenizi ve dosya silerken
+                        yanlışlıkla veri kaybetmenizi önleyen dikkat çekici bir onay penceresi görmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Masaüstündeki bir proje kısayoluna (<code>Projem.lnk</code>) çift
+                        tıkladığınızda program doğrudan asıl proje klasörünü açar. Önemli bir dosyayı silmek
+                        istediğinizde ise kırmızı başlıklı <strong>⚠️ DİKKAT — Dosya Silme Onayı</strong> penceresi
+                        dosya adlarını, sayısını ve toplam boyutunu gösterip güvenli varsayılan olarak
+                        <strong>Vazgeç</strong> düğmesine odaklanır.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Bir klasör kısayoluna (<code>.lnk</code>) sağ tabloda <strong>çift tıklayın</strong>; program
+                        kısayolun hedefini çözüp doğrudan o klasörü açar.</li>
+                    <li>Sol ağaçta görünmeyen noktalı (gizli) klasörlere (ör. <code>.venv</code>, <code>.git</code>)
+                        sağ tablodan çift tıklayarak girin ve işiniz bittiğinde <kbd>Backspace</kbd> ile geri çıkın.
+                    </li>
+                    <li>Dosya silmek için sağ tıklayıp <strong>Sil</strong> seçin; açılan kırmızı başlıklı onay
+                        penceresinde silinecek dosya listesini ve boyutunu kontrol ettikten sonra onaylayın.</li>
+                </ol>
             </div>
 
             <!-- 1.4 Sekmeler, Yer İmleri ve 6 Renk Teması -->
@@ -1606,10 +1641,9 @@
                             <p>Alt bardaki <strong>🟢 Yeni</strong> veya <strong>🟡 Güncellenen</strong> rozetlerine
                                 tıklayarak hangi dosyaların yedekleneceğini görün. Sağdaki <strong>👁️ Ön
                                     izleme</strong> kutusunu açıp dosyalara bakabilir, istemediklerinizin tikini
-                                kaldırabilirsiniz. Değişen kod dosyalarında sağ tıklayıp <strong>🔍
-                                    Değişenler</strong> diyerek eski ve yeni hali anında kıyaslayabilirsiniz.</p>
-                            kaldırabilirsiniz. Değişen kod ve Word (<code>.docx</code>) dosyalarında sağ tıklayıp
-                            <strong>🔍 Değişenler</strong> diyerek eski ve yeni hali anında kıyaslayabilirsiniz.</p>
+                                kaldırabilirsiniz. Değişen kod ve Word (<code>.docx</code>) dosyalarında sağ tıklayıp
+                                <strong>🔍 Değişenler</strong> diyerek eski ve yeni hali anında kıyaslayabilirsiniz.
+                            </p>
                         </div>
                     </div>
                     <div class="step-item">
@@ -1756,6 +1790,42 @@
                         yedeklenip sonunda tek tabloda özetlenir.</li>
                 </ol>
             </div>
+
+            <!-- 3.3 Birden Fazla Tanıtılmış USB Takılıyken Seçim -->
+            <div class="card">
+                <h3>🔌 Birden Fazla Tanıtılmış USB Takılıyken Hedef / Kaynak USB Seçimi</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Aynı kurala birden fazla yedek USB disk tanıttığınızda ve bunların hepsi aynı anda bilgisayara
+                        bağlı olduğunda, program yanlış diske yedek atmamak için size durup hangilerine işlem
+                        yapılacağını
+                        sorar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Python Projects" kuralınıza hem <em>4TB Extreme (D:)</em> hem de
+                        <em>DMAG-4TB-Pro (E:)</em> diskini tanıttınız. İkisi de takılıyken analiz başlattığınızda bu
+                        pencere açılır ve yalnızca işaretlediğiniz diske yedek alınır.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/04_04_analysis_USB_selection.png"
+                        alt="Birden Fazla Tanıtılmış USB Takılı Seçim Penceresi" onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Birden Fazla Tanıtılmış USB Takılı: Sürücü Harfi, Takma Ad ve Seri Numarası ile Seçim Yapın
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Profil kuralındaki <strong>🔌 USB Yönet</strong> penceresinde çoklu USB çalışma politikasını
+                        <em>Bana sor</em> olarak seçin.
+                    </li>
+                    <li>Birden fazla tanıtılmış USB disk takılıyken <strong>🔍 Analiz Et</strong> veya
+                        <strong>🚀 Yedekle</strong> düğmesine basın.
+                    </li>
+                    <li>Açılan pencerede işlem yapmak istediğiniz USB sürücülerinin kutucuğunu işaretleyip
+                        <strong>✅ Seçilenlerle Devam Et</strong> düğmesine tıklayın.
+                    </li>
+                </ol>
+            </div>
         </section>
 
         <!-- ======================================================================= -->
@@ -1890,7 +1960,9 @@
                             <h4>Geri Dönmeden Önce Eski ve Yeni Halini Karşılaştırın (İsteğe Bağlı)</h4>
                             <p>Bir sürüm satırına tıklayıp <strong>🔍 Yan Yana Karşılaştır &amp; Önizle</strong>
                                 düğmesine basın. Metin/kod dosyalarında değişen satırları yan yana ya da tek akışta,
-                                fotoğraflarda ise iki resmi yan yana büyüterek kıyaslayabilirsiniz.</p>
+                                fotoğraflarda iki resmi yan yana büyüterek, Word (<code>.docx</code>), PDF
+                                (<em>metin + görsel sayfa farkı</em>) ve UDF (<code>.udf</code>) belgelerinde ise
+                                ilgili karşılaştırma görünümüyle kıyaslayabilirsiniz.</p>
                         </div>
                     </div>
                     <div class="step-item">
@@ -1951,7 +2023,7 @@
             <div class="section-header">
                 <div class="section-icon">🔎</div>
                 <div>
-                    <h2>5. Gelişmiş Arama (Dosya, Word ve Arşiv İçi Arama)</h2>
+                    <h2>5. Gelişmiş Arama (Dosya, Word, PDF, UDF Belge ve Arşiv İçi Arama)</h2>
                     <p>Adını, boyutunu, tarihini veya sadece içindeki bir kelimeyi hatırladığınız dosyaları hızla bulun
                     </p>
                 </div>
@@ -2044,19 +2116,24 @@
                 </div>
             </div>
 
-            <!-- 5.2 Dosya İçi Metin, Word (.docx) ve ZIP Arama -->
+            <!-- 5.2 Dosya İçi Metin, Word (.docx), PDF, UDF ve ZIP Arama -->
             <div class="card">
-                <h3>📝 Dosya İçindeki Yazıyı Arama (Metin, Word <code>.docx</code> ve ZIP <code>.zip</code>)</h3>
+                <h3>📝 Dosya İçindeki Yazıyı Arama (Metin, Word <code>.docx</code>, PDF, UDF <code>.udf</code> ve ZIP
+                    <code>.zip</code>)
+                </h3>
                 <div class="purpose-box">
                     <div class="purpose-title">💡 Ne İşe Yarar?</div>
                     <p>Dosyanın adını hiç hatırlamasanız bile içinde geçen bir kelimeyi veya cümleyi arayarak dosyayı
-                        bulmanızı sağlar. Üstelik sadece düz metin ve kod dosyalarının değil, <strong>Word
-                            (<code>.docx</code>) belgelerinin</strong> ve <strong>sıkıştırılmış <code>.zip</code>
-                            arşivlerinin</strong> içindeki yazıları da tarar; bulduğu satırları sağ ön izleme
-                        ekranında sarıyla işaretler.</p>
+                        bulmanızı sağlar. Üstelik sadece düz metin ve kod dosyalarının değil; <strong>Word
+                            (<code>.docx</code>)</strong>, <strong>PDF (<code>.pdf</code>)</strong>,
+                        <strong>UDF (<code>.udf</code>)</strong> belgelerinin ve <strong>sıkıştırılmış
+                            <code>.zip</code> arşivlerinin</strong> içindeki yazıları da tarar; bulduğu satır ve
+                        sayfaları sağ ön izleme ekranında sarıyla işaretler.
+                    </p>
                     <div class="example-box">
-                        <strong>Örnek:</strong> Onlarca Word dosyası arasında içinde hem <code>teklif</code> hem de
-                        <code>2026</code> kelimesi geçen ama <code>iptal</code> kelimesi geçmeyen belgeyi bulmak
+                        <strong>Örnek:</strong> Onlarca Word, PDF ve UDF belgesi arasında içinde hem
+                        <code>teklif</code>
+                        hem de <code>2026</code> kelimesi geçen ama <code>iptal</code> kelimesi geçmeyen belgeyi bulmak
                         istiyorsunuz. <em>İçerik Metni</em> kutusuna <code>teklif AND 2026 AND NOT iptal</code> yazıp
                         aramayı başlatmanız yeterlidir.
                     </div>
@@ -2085,11 +2162,16 @@
                     <li><strong>İçerik Metni</strong> kutusuna aradığınız kelimeyi yazın (birden fazla şart için
                         <code>AND</code> = ve, <code>OR</code> = veya, <code>NOT</code> = hariç kullanabilirsiniz).
                     </li>
-                    <li>Word belgelerinin de taranması için <strong>.docx içinde ara</strong> kutusunu, sıkıştırılmış
-                        dosyalar için <strong>.zip içinde ara</strong> kutusunu işaretli tutun.</li>
+                    <li>Belge türlerine göre <strong>.docx içinde ara</strong>, <strong>.pdf içinde ara</strong>,
+                        <strong>.udf içinde ara</strong> ve <strong>.zip içinde ara</strong> kutularını işaretli tutun.
+                    </li>
                     <li><strong>🔎 Ara</strong>'ya basın. Sonuçtan bir dosyaya tıkladığınızda sağ panelde eşleşen
-                        satırlar/paragraflar üstte listelenir; bir satıra <strong>çift tıkladığınızda</strong> dosya
-                        tam o satırda açılır.</li>
+                        satırlar/sayfalar üstte listelenir; bir satıra <strong>çift tıkladığınızda</strong> dosya tam
+                        o sayfa veya satırda açılır.</li>
+                    <li><strong>Tek Tıkla UDF → PDF:</strong> Arama sonuçlarındaki tek bir yerel <code>.udf</code>
+                        dosyasına sağ tıklayıp <strong>PDF Olarak Kaydet</strong> seçeneğiyle dosyayı doğrudan
+                        aranabilir A4 PDF olarak kaydedebilirsiniz; sağ ön izlemede de A4 kağıt görünümünde zengin
+                        olarak inceleyebilirsiniz.</li>
                 </ol>
             </div>
         </section>
@@ -2223,9 +2305,9 @@
                 </div>
                 <div class="grid-3">
                     <div class="screenshot-figure">
-                        <img src="screenshots/06_dir_props3.png" alt="Alt Klasör Boyut Analizi"
+                        <img src="screenshots/06_dir_props3.png" alt="İnteraktif Treemap Orantılı Kutu Haritası"
                             onclick="openLightbox(this)">
-                        <div class="screenshot-caption">3. Alt Klasör Boyut Sıralaması</div>
+                        <div class="screenshot-caption">3. İnteraktif Treemap (Orantılı Kutu Haritası)</div>
                     </div>
                     <div class="screenshot-figure">
                         <img src="screenshots/06_dir_props4.png" alt="Görsel Dağılım Grafikleri"
@@ -2247,6 +2329,44 @@
                             Dosyalar</em> sekmesini inceleyin; isterseniz sonuçları CSV, HTML veya metin dosyası olarak
                         kaydedin.</li>
                 </ol>
+
+                <h4 style="margin-top: 22px;">🗺️ İnteraktif Treemap ve "TreeMap Detayı" İle Yer Tutan Dosyaları
+                    Ayıklama</h4>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Hangi klasörün en çok yer kapladığını renkli kutuların büyüklüğünden tek bakışta görmenizi
+                        sağlar.
+                        Bir kutuya tıkladığınızda açılan <strong>TreeMap Detayı</strong> penceresi ise o klasörün
+                        içindeki dosyaları uzantıya ve boyuta göre süzmenize ve yedeklemeden hariç tutma maskesini tek
+                        tıkla kopyalamanıza yarar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> <em>Grafikler → İnteraktif Treemap</em> ekranında <code>ib_core</code>
+                        kutusuna tıklayıp üstten <code>.py</code> uzantısını seçebilirsiniz. Bir satıra sağ tıklayıp
+                        <strong>Hariç Tutma Maskesi Kopyala (*.py)</strong> diyerek bu maskeyi doğrudan profil
+                        kuralınıza yapıştırabilirsiniz.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/06_dir_props3_2.png" alt="TreeMap Detayı Penceresi"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        TreeMap Detayı: Sekmeli Dosya Süzme, Yedekleme Durumu, Sağ Tık Maske Kopyalama ve CSV Dışa Aktar
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Özellikler</strong> penceresinde <strong>Grafikler → İnteraktif Treemap</strong>
+                        sekmesine geçin.</li>
+                    <li>İçeriğini görmek istediğiniz renkli klasör kutusuna tıklayın; <strong>TreeMap Detayı</strong>
+                        penceresi açılır.</li>
+                    <li>Üstteki <em>Tüm Dosyalar / Alt Klasörlere Göre / Uzantılara Göre</em> sekmeleri ve
+                        <strong>Uzantı</strong> filtresiyle aradığınız dosyaları bulun.
+                    </li>
+                    <li>Bir satıra sağ tıklayarak dosyayı açabilir, ana pencerede konumuna gidebilir,
+                        <strong>Hariç Tutma Maskesi Kopyala</strong> yapabilir veya listeyi <strong>CSV Dışa
+                            Aktar</strong> ile kaydedebilirsiniz.
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -2257,9 +2377,9 @@
             <div class="section-header">
                 <div class="section-icon">✏️</div>
                 <div>
-                    <h2>7. Hızlı Ön İzleme, Dahili Editörler ve Word Okuyucu</h2>
-                    <p>Fotoğrafları, notları, Python kodlarını, JSON verilerini, Word belgelerini ve ZIP arşivlerini
-                        başka bir program açmadan görün ve düzenleyin</p>
+                    <h2>7. Hızlı Ön İzleme, Dahili Editörler, Okuyucular ve Ses Oynatıcı</h2>
+                    <p>Fotoğrafları, notları, Python kodlarını, JSON verilerini, Word, PDF ve UDF belgelerini, ZIP
+                        arşivlerini ve ses dosyalarını başka bir program açmadan görün, dinleyin ve düzenleyin</p>
                 </div>
             </div>
 
@@ -2268,21 +2388,17 @@
                 <h3>👁️ Sağ Kenar Hızlı Ön İzleme (<kbd>Ctrl</kbd>+<kbd>Q</kbd>)</h3>
                 <div class="purpose-box">
                     <div class="purpose-title">💡 Ne İşe Yarar?</div>
-                    <p>Dosya listesinde bir fotoğrafa, nota veya kod dosyasına tek tıkla dokunduğunuzda ayrı pencere
-                        açmadan sağ tarafta içeriğini hemen görmenizi sağlar.</p>
-                    <p>Dosya listesinde bir fotoğrafa, nota, kod/JSON dosyasına, <strong>Word belgesine</strong> veya
-                        <strong>ZIP arşivine</strong> tek tıkla dokunduğunuzda ayrı bir program açmadan sağ tarafta
+                    <p>Dosya listesinde bir fotoğrafa, nota, kod/JSON dosyasına, <strong>Word belgesine</strong>,
+                        <strong>PDF</strong> / <strong>UDF</strong> dosyasına, <strong>ZIP arşivine</strong> veya
+                        <strong>ses dosyasına</strong> tek tıkla dokunduğunuzda ayrı bir program açmadan sağ tarafta
                         içeriğini hemen görmenizi sağlar.
                     </p>
                     <div class="example-box">
-                        <strong>Örnek:</strong> Telefon klasöründe <code>IMG_20261117.jpg</code> dosyasının ne olduğunu
-                        anlamak için dosyayı tek tek açmanıza gerek yoktur; <kbd>Ctrl</kbd>+<kbd>Q</kbd> ile ön izleme
-                        bölmesini açıp listede ok tuşlarıyla aşağı indikçe tüm fotoğrafları hızlıca gezebilirsiniz.
-                        <strong>Örnek:</strong> Bir klasörde <code>Yedek_2026.zip</code> arşivi ve birkaç Word raporu
-                        var. Bunları dışarı çıkarmadan veya Word'ün açılmasını beklemeden <kbd>Ctrl</kbd>+<kbd>Q</kbd>
-                        ile ön izleme bölmesini açıp listede tıkladıkça Word sayfasını görselleriyle birlikte
-                        okuyabilir,
-                        ZIP dosyasının içindeki klasör ve dosya listesini anında görebilirsiniz.
+                        <strong>Örnek:</strong> Bir klasörde <code>test-MD.pdf</code> raporu, <code>aa.udf</code>
+                        belgesi, <code>Yedek_2026.zip</code> arşivi ve birkaç ses kaydı var.
+                        <kbd>Ctrl</kbd>+<kbd>Q</kbd> ile ön izleme bölmesini açıp listede ok tuşlarıyla aşağı
+                        indikçe PDF sayfalarını <code>◀ Sayfa 2 / 28 ▶</code> ile çevirebilir, UDF belgesinin
+                        e-imza özetini görebilir ve ses dosyalarını tek tıkla arka planda başlatabilirsiniz.
                     </div>
                 </div>
 
@@ -2301,8 +2417,7 @@
                         <div class="screenshot-caption">Biçimli Markdown Not Ön İzleme</div>
                     </div>
                     <div class="screenshot-figure">
-                        <img src="screenshots/02_preview_json.png" alt="Markdown Ön İzleme" <img
-                            src="screenshots/02_preview_json.png" alt="JSON Dosyası Ön İzleme"
+                        <img src="screenshots/02_preview_json.png" alt="JSON Dosyası Ön İzleme"
                             onclick="openLightbox(this)">
                         <div class="screenshot-caption">JSON Dosyası Ön İzleme</div>
                     </div>
@@ -2316,18 +2431,78 @@
                             onclick="openLightbox(this)">
                         <div class="screenshot-caption">Çıkarmadan ZIP Arşivi Ön İzleme</div>
                     </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_pdf.png" alt="PDF Sayfa Gezintili Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">PDF Ön İzleme (<code>◀ Sayfa 2 / 28 ▶</code> Gezintili)</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_udf.png" alt="UDF Belge Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">E-İmzalı UDF (<code>.udf</code>) Ön İzleme</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_player.png" alt="Ses Dosyası Ön İzleme Kartı"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">Ses Kartı (Arka Planda Çal / Oynatıcıda Aç)</div>
+                    </div>
+                    <div class="screenshot-figure">
+                        <img src="screenshots/02_preview_html.png" alt="HTML Belge Ön İzleme"
+                            onclick="openLightbox(this)">
+                        <div class="screenshot-caption">HTML Sayfa ve Doküman Ön İzleme (<code>.html</code> /
+                            <code>.htm</code>)</div>
+                    </div>
                 </div>
 
                 <div class="howto-label">👣 Nasıl Kullanılır?</div>
                 <ol class="step-list">
                     <li>Tablo üstündeki <strong>👁️ Ön İzleme</strong> düğmesine veya <kbd>Ctrl</kbd>+<kbd>Q</kbd>
                         tuşlarına basın.</li>
-                    <li>Listedeki herhangi bir dosyaya tıklayın; içerik sağ panelde görünür. Tam ekran incelemek için
-                        sağ üstteki <strong>Tamamını Göster</strong> düğmesine basabilirsiniz.</li>
-                    <li>Listedeki herhangi bir dosyaya tıklayın; içerik sağ panelde görünür (sol mavi çizgiyi
-                        sürükleyerek paneli genişletebilirsiniz).</li>
-                    <li>Python, Markdown, JSON veya Word belgelerini tam ekran incelemek için sağ üstteki
-                        <strong>Tamamını Göster</strong> düğmesine basabilirsiniz.
+                    <li>Listedeki herhangi bir dosyaya tıklayın; içerik sağ panelde görünür (sol çizgiyi sürükleyerek
+                        paneli genişletebilirsiniz). <code>.udf</code> belgeleri A4 kağıt görünümünde zengin olarak,
+                        çok sayfalı <code>.tif</code> / <code>.tiff</code> evraklar ise sayfa oklarıyla çizilir.</li>
+                    <li>Şüpheli/riskli JavaScript içeren bir PDF seçilirse sağ ön izleme güvenlik nedeniyle otomatik
+                        durdurulur; isterseniz <strong>Script / Kod İncele</strong> ile kodu çalıştırmadan
+                        görebilirsiniz.</li>
+                    <li>Belgeleri tam ekran incelemek için sağ üstteki <strong>Tamamını Göster</strong> düğmesine
+                        basabilirsiniz.</li>
+                </ol>
+            </div>
+
+            <!-- 7.1.B Geniş Ön İzleme Modu -->
+            <div class="card">
+                <h3>🔭 Geniş Ön İzleme Modu (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Çok sayıda belge, rapor veya kod dosyasını peş peşe gözden geçirirken sol klasör ağacını,
+                        yer imlerini, arama kutusunu ve alt rozetleri geçici olarak gizler; ekranın neredeyse tamamını
+                        dosya listesi ve geniş okuma alanına ayırır.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir proje klasöründeki 15 Python dosyasını veya uzun PDF raporlarını
+                        tek tek ayrı pencerede açmak istemiyorsunuz. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>
+                        bastığınızda sade liste ve geniş okuma bölmesi açılır; ok tuşlarıyla dosyadan dosyaya geçip
+                        <kbd>Space</kbd> ile sağdaki içeriği sayfa sayfa okuyabilirsiniz.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/02_01_wide_preview.png" alt="Geniş Ön İzleme Modu"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Geniş Ön İzleme Modu: Yalnızca Dosya Listesi ve Geniş Okuma Alanı
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> tuşlarına basın veya üst menüden
+                        <strong>Görünüm → Geniş Ön İzleme</strong> seçeneğini açın.
+                    </li>
+                    <li>Odağı dosya listesinden çıkarmadan <kbd>Space</kbd> / <kbd>Shift</kbd>+<kbd>Space</kbd> (veya
+                        <kbd>Shift</kbd>+<kbd>PgUp</kbd>/<kbd>PgDn</kbd>) ile sağdaki içeriği sayfa sayfa kaydırın.
+                    </li>
+                    <li>Normal düzene dönmek için <kbd>Esc</kbd> veya yeniden
+                        <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> tuşlarına basın; bu modun genişliği normal ön
+                        izlemeden ayrı olarak hatırlanır.
                     </li>
                 </ol>
             </div>
@@ -2366,10 +2541,6 @@
 
                 <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
                 <ol class="step-list">
-                    <li>Ana listedeki bir <code>.md</code> dosyasına sağ tıklayıp <strong>Göster/Düzenle</strong>
-                        seçin (önce güvenli okuma modunda açılır).</li>
-                    <li>Düzenlemek için <kbd>Ctrl</kbd>+<kbd>E</kbd> tuşuna, yazarken yan tarafta sonucu canlı görmek
-                        için <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> tuşuna basın.</li>
                     <li>Ana listedeki bir <code>.md</code> dosyasına çift tıklayarak (veya sağ tıklayıp <strong>MD
                             Göster</strong> seçerek) okuma modunda açın; doğrudan düzenlemek için sağ tıklayıp
                         <strong>MD Düzenle</strong> deyin (yeni boş belge için üstten <strong>Editörler → Markdown (MD)
@@ -2414,13 +2585,6 @@
 
                 <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
                 <ol class="step-list">
-                    <li>Bir <code>.py</code> dosyasına sağ tıklayıp <strong>Düzenle</strong> (veya ön izlemeden
-                        <strong>Tamamını Göster</strong>) seçin.
-                    </li>
-                    <li><kbd>F5</kbd> ile dosyayı çalıştırın, <kbd>F9</kbd> ile sadece seçtiğiniz satırları deneyin.
-                    </li>
-                    <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> ile geçmiş yedek sürümleriyle farkını görün;
-                        detaylı rehber için editör içinde <kbd>F1</kbd> tuşuna basın.</li>
                     <li>Bir <code>.py</code> dosyasına sağ tıklayıp <strong>Düzenle</strong> seçin (çift tıklama veya
                         ön izlemedeki <strong>Tamamını Göster</strong> ise güvenli okuma modunda açar; boş sayfa için
                         üstten <strong>Editörler → Python Editör</strong> açılabilir).</li>
@@ -2467,14 +2631,67 @@
                 <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
                 <ol class="step-list">
                     <li>Ana listedeki veya aramadaki bir <code>.json</code> / <code>.jsonl</code> dosyasına sağ
-                        tıklayıp <strong>Göster/Düzenle</strong> deyin.</li>
-                    tıklayıp <strong>JSON Düzenle</strong> deyin (çift tıklama güvenli okuma modunda açar; boş
-                    JSON açmak için üstten <strong>Editörler → JSON Editör</strong> seçebilirsiniz).</li>
+                        tıklayıp <strong>JSON Düzenle</strong> deyin (çift tıklama güvenli okuma modunda açar; boş
+                        JSON açmak için üstten <strong>Editörler → JSON Editör</strong> seçebilirsiniz).</li>
                     <li>Üst çubuktan <em>Ağaç, Kod, Bölünmüş</em> veya <em>Tablo</em> görünümlerinden size en rahat
                         olanı seçin.</li>
                     <li>Düzenleme moduna geçip (<kbd>Ctrl</kbd>+<kbd>E</kbd>) ağaçtan düğüm ekleyip silebilir, hatalı
                         JSON'da <strong>🩹 Hızlı Onarım</strong> aracını kullanabilir ve <kbd>F1</kbd> ile JSON
                         kılavuzunu açabilirsiniz.</li>
+                </ol>
+            </div>
+
+            <!-- 7.4.B HTML Editör ve Canlı Önizleme -->
+            <div class="card">
+                <h3>🌐 HTML Editör ve Canlı Önizleme (<code>Edge WebView2</code>)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p><code>.html</code> ve <code>.htm</code> dosyalarını başka bir kod editörü açmadan renkli kod
+                        görünümüyle düzenlemenizi, sağ panelde canlı önizlemesini anında görmenizi ve içindeki
+                        JavaScript kodunu güvenlik için varsayılan olarak kapalı tutup yalnızca onay verdiğinizde
+                        çalıştırmanızı sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir yardım sayfasında (ör. <code>ib_edit_yardim.html</code>) başlığı
+                        veya rengi değiştirmek istediğinizde <strong>Bölünmüş</strong> görünümde sol tarafta kodu
+                        düzenlerken sağ tarafta sonucu hemen görürsünüz. Sayfada <code>&lt;script&gt;</code> varsa
+                        üstteki sarı güvenlik şeridi kodu durdurur; yalnızca güvendiğiniz dosyalarda tıklayarak
+                        etkinleştirip alttaki <strong>JavaScript / Önizleme Konsolu</strong> üzerinden
+                        kontrol edebilirsiniz.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/03_editor_html.png" alt="Dahili HTML Editör ve Canlı Bölünmüş Önizleme"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        HTML Editör: 5 Üst Menü, Kod / Bölünmüş / Önizleme, JavaScript Güvenlik Şeridi ve Konsol
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki bir <code>.html</code> / <code>.htm</code> dosyasına sağ tıklayıp HTML
+                        Editörde açın veya sağ ön izleme panelindeki <strong>Tamamını Göster</strong> düğmesine
+                        basın.</li>
+                    <li>Üst araç çubuğundan <strong>Kod</strong>, <strong>Bölünmüş</strong> veya
+                        <strong>Önizleme</strong> görünümünü seçin; canlı yenilemeyi geçici durdurmak için
+                        <strong>Duraklat</strong>, sayfayı dışarıda görmek için <strong>Tarayıcıda Aç</strong> veya
+                        <strong>Edge Önizleme</strong> düğmesini kullanın.
+                    </li>
+                    <li><strong>Renk</strong> / <strong>Palet</strong> ile renk seçin,
+                        <strong>Güzelleştir</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>),
+                        <strong>Küçült</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>),
+                        <strong>Anahat</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>),
+                        <strong>Katla</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd>),
+                        <strong>Denetle</strong> (<kbd>F7</kbd>) ve <strong>Şablon / Emmet</strong>
+                        (<kbd>Tab</kbd>) araçlarından faydalanın.
+                    </li>
+                    <li>Sayfada JavaScript algılandığında sarı güvenlik uyarısına yalnızca güvendiğiniz dosyalarda
+                        tıklayın; çıktıları görmek için <strong>Konsol</strong> düğmesiyle alt paneli açın.</li>
+                    <li><strong>Dışa Aktar</strong> menüsünden <strong>PDF Olarak Kaydet...</strong>,
+                        <strong>Tek Dosya Olarak Paketle (.html)...</strong>,
+                        <strong>Markdown → HTML Dönüştür...</strong> veya
+                        <strong>HTML → Markdown Olarak Kaydet...</strong> işlemlerini yapın.
+                    </li>
                 </ol>
             </div>
 
@@ -2608,23 +2825,24 @@
                 </ol>
             </div>
 
-            <!-- 7.5.3 Biçimli Kopyalama, Dışa Aktarma (HTML / Markdown), Yazdırma, Revizyonlar ve Teknik Denetçi -->
+            <!-- 7.5.3 Biçimli Kopyalama, Dışa Aktarma (PDF / HTML / Markdown), Yazdırma, Revizyonlar ve Teknik Denetçi -->
             <div class="card">
-                <h3>📤 Biçimli Kopyalama, Dışa Aktarma (HTML / Markdown), Yazdırma, Revizyonlar ve Teknik Denetçi</h3>
+                <h3>📤 Biçimli Kopyalama, Dışa Aktarma (PDF / HTML / Markdown), Yazdırma, Revizyonlar ve Teknik Denetçi
+                </h3>
                 <div class="purpose-box">
                     <div class="purpose-title">💡 Ne İşe Yarar?</div>
-                    <p>Okuduğunuz Word belgesini biçimini kaybetmeden başka programlara aktarmanızı, tarayıcıda
-                        açılabilen
-                        tek parça bir HTML sayfasına veya Markdown notuna dönüştürmenizi, belge içindeki düzeltme
-                        izlerini (Track Changes) görmenizi ve dosyanın gizli teknik bilgilerini (makro, font, SHA-256)
-                        denetlemenizi sağlar.
+                    <p>Okuduğunuz Word belgesini biçimini kaybetmeden başka programlara aktarmanızı, doğrudan
+                        <strong>PDF belgesine</strong>, tarayıcıda açılabilen tek parça bir HTML sayfasına veya
+                        Markdown notuna dönüştürmenizi, belge içindeki düzeltme izlerini (Track Changes) görmenizi ve
+                        dosyanın gizli teknik bilgilerini (makro, font, SHA-256) denetlemenizi sağlar.
                     </p>
                     <div class="example-box">
                         <strong>Örnek:</strong> İş arkadaşınızın gönderdiği sözleşmede neleri eklediğini veya sildiğini
-                        görmek, ardından da temiz halini tarayıcıda açılıp yazdırılabilen bir HTML dosyası olarak
-                        saklamak istiyorsunuz. Üstten <strong>Revizyonları Göster</strong>'i açıp yeşil/kırmızı
-                        değişiklikleri inceledikten sonra <strong>Dışa Aktar → HTML Olarak Dışa Aktar</strong> ile tüm
-                        resimleri gömülü tek bir HTML dosyası üretebilirsiniz.
+                        görmek, ardından da temiz halini doğrudan PDF veya tarayıcıda açılıp yazdırılabilen bir HTML
+                        dosyası olarak saklamak istiyorsunuz. Üstten <strong>Revizyonları Göster</strong>'i açıp
+                        yeşil/kırmızı değişiklikleri inceledikten sonra <strong>Dışa Aktar → PDF Olarak Dışa Aktar
+                            (.pdf)...</strong> veya <strong>HTML Olarak Dışa Aktar</strong> seçeneğini
+                        kullanabilirsiniz.
                     </div>
                 </div>
 
@@ -2635,8 +2853,8 @@
                         korunmuş şekilde Word/Outlook'a yapıştırın.
                     </li>
                     <li><strong>Dışa Aktarma ve Yazdırma:</strong> <strong>Dışa Aktar</strong> menüsünden
-                        <em>HTML (Çevrimdışı / Base64)</em> veya <em>Markdown (.md)</em> seçin; yazdırmak için
-                        <kbd>Ctrl</kbd>+<kbd>P</kbd> tuşlarına basın.
+                        <em>PDF Olarak Dışa Aktar (.pdf)...</em>, <em>HTML (Çevrimdışı / Base64)</em> veya
+                        <em>Markdown (.md)</em> seçin; yazdırmak için <kbd>Ctrl</kbd>+<kbd>P</kbd> tuşlarına basın.
                     </li>
                     <li><strong>Revizyon ve Teknik Denetçi:</strong> Belgede izlenen değişiklikler varsa
                         <strong>Görünüm → Revizyonları Göster / Gizle</strong> ile kontrol edin. <strong>Araçlar →
@@ -2648,16 +2866,559 @@
                             Karşılaştır...</strong> ile) belgenin önceki yedekleriyle farkını doğrudan açın.</li>
                 </ol>
             </div>
+
+            <!-- 7.6 PDF Belge Okuyucu -->
+            <div class="card">
+                <h3>📕 Profesyonel PDF Belge Okuyucu (5 Sekmeli Panel, OCR, Teknik Denetçi, Fark ve KVKK)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Bilgisayarınıza ayrı bir PDF programı kurmadan PDF belgelerini hızlıca okumanızı, metin veya
+                        ekran bölgesi kopyalamanızı, taralı (resim) PDF'lerde yerleşik Türkçe OCR ile arama yapmanızı,
+                        imza ve güvenlik bilgilerini denetlemenizi ve KVKK kapsamında hassas bilgileri belgeden kalıcı
+                        olarak silmenizi (<em>True Redaction</em>) sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> 28 sayfalık bir kılavuzu <strong>Çift Sayfa + Kapak</strong> düzeninde
+                        rahatça okuyabilir, sağ üstteki <code>Aa</code> / <code>\b</code> / <code>.*</code> /
+                        <code>İ/ı</code> arama şeridiyle aradığınız tüm satırları alttaki <strong>Sonuçlar</strong>
+                        listesinde görüp tek tıkla o sayfaya zıplayabilirsiniz.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/03_viewer_pdf.png" alt="PDF Belge Okuyucu Salt Okunur"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        PDF Belge Okuyucu: 7 Menü, Çift Sayfa + Kapak, 5 Sekmeli Sol Panel ve Gelişmiş Arama
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki bir <code>.pdf</code> dosyasına sağ tıklayıp <strong>Göster (PDF Okuyucu)</strong>
+                        seçin (veya Hızlı Ön İzleme açıkken <strong>Tamamını Göster</strong> düğmesine basın).</li>
+                    <li>Üst çubuktan <em>Sürekli / Tek / Çift Sayfa</em> düzenini, <em>Kağıt / Sepya / Gece</em>
+                        temasını, yakınlaştırmayı (<code>%25–%400</code>) ve <kbd>Ctrl</kbd>+<kbd>R</kbd> ile
+                        <code>90°</code> döndürmeyi ayarlayın.
+                    </li>
+                    <li>Sayfa üzerinde fareyle sürükleyip metin seçerek <kbd>Ctrl</kbd>+<kbd>C</kbd> ile kopyalayın;
+                        <kbd>Space</kbd>+Sürükle ile El aracını kullanın veya Bölge Yakalama aracıyla ekran parçası
+                        alın.
+                    </li>
+                    <li>Soldaki 5 sekmeden (<strong>Sayfalar, İçindekiler, Notlar, Ekler, Künye</strong>) belge içinde
+                        gezinin; <kbd>Ctrl</kbd>+<kbd>G</kbd> ile doğrudan sayfaya (<code>S12</code>) veya yer imine
+                        atlayın.</li>
+                    <li><kbd>Ctrl</kbd>+<kbd>I</kbd> ile 4 sekmeli <strong>Teknik Denetçi</strong>yi açın;
+                        <strong>Araçlar</strong> menüsünden tablo çıkarımı (TSV/CSV/MD), sayfa bölme/birleştirme,
+                        taralı PDF için <strong>Türkçe OCR</strong> veya orijinal dosyaya dokunmadan
+                        <code>*_maskeli.pdf</code> üreten <strong>KVKK Maskeleme</strong> işlemini çalıştırın.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 7.6.B PDF Aktif Kod / JavaScript Güvenlik Taraması ve Script İnceleyici -->
+            <div class="card">
+                <h3>🛡️ PDF Aktif Kod / JavaScript Güvenlik Taraması ve Salt-Okunur Script İnceleyici</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Bilinmeyen kaynaktan gelen PDF belgelerinin içinde gizli <strong>JavaScript</strong> veya
+                        otomatik çalışan riskli bir eylem (<code>/OpenAction</code>) olup olmadığını açılmadan önce
+                        denetler. Risk bulursa ön izlemeyi otomatik durdurur ve içindeki kodu <strong>hiç
+                            çalıştırmadan</strong> güvenli biçimde okumanızı sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> E-postayla gelen şüpheli bir <code>fatura.pdf</code> dosyasına
+                        tıkladığınızda sağ ön izleme güvenlik uyarısı vererek içeriği çizmez. İsterseniz
+                        <strong>Script / Kod İncele</strong> düğmesine basarak gizli kod satırlarını salt-okunur
+                        görebilir, dosyayı açmadan güvenli karar verebilirsiniz.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Riskli bir PDF dosyasını seçtiğinizde sağ ön izlemede kırmızı/sarı güvenlik uyarısı görünür;
+                        dosya otomatik olarak işlenmez.</li>
+                    <li>Dosyayı açmaya çalıştığınızda gelen uyarı penceresinden <strong>Script / Kod İncele</strong>
+                        düğmesine basıp kodu çalıştırmadan inceleyin, ardından <strong>Vazgeç</strong> veya
+                        <strong>Yine de Aç</strong> seçin.
+                    </li>
+                    <li>Dosyayı PDF Okuyucu içinde açarsanız üstteki güvenlik şeridinden aynı inceleyici penceresine
+                        dilediğiniz an yeniden ulaşabilirsiniz.</li>
+                </ol>
+            </div>
+
+            <!-- 7.7 UDF (.udf) Belge Okuyucu ve Ortak KVKK Maskeleme -->
+            <div class="card">
+                <h3>⚖️ UDF (<code>.udf</code>) Belge Okuyucu, E-İmza İnceleme ve Ortak KVKK Maskeleme</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Harici UDF editörü yüklü olmasa bile <code>.udf</code> belgelerini tabloları ve biçimleri
+                        bozulmadan
+                        okumanızı, elektronik imza sertifikasını kontrol etmenizi ve belgeyi başkasıyla paylaşmadan önce
+                        kişisel verileri tek tıkla <strong>KVKK uyumlu</strong> biçimde maskelemenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir mahkeme kararındaki T.C. Kimlik No, IBAN, telefon numarası, araç
+                        plakası ve ad-soyad bilgilerini paylaşmadan önce gizlemek istiyorsunuz. Üstteki
+                        <strong>Maskeli</strong> düğmesine bastığınızda bu veriler otomatik olarak
+                        <code>[TCKN-1]</code>, <code>[AD-SOYAD-1]</code> gibi etiketlere dönüşür; orijinal
+                        <code>.udf</code> dosyanız hiç değişmez.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/03_viewer_udf.png" alt="UDF Belge Okuyucu ve KVKK Maskeleme Penceresi"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        UDF (<code>.udf</code>) Okuyucu ve Ortak KVKK Maskeleme / Anonimleştirme Penceresi
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki bir <code>.udf</code> dosyasına sağ tıklayıp <strong>Göster (UDF
+                            Okuyucu)</strong>
+                        deyin (veya ön izlemedeki <strong>Tamamını Göster</strong> düğmesine tıklayın).</li>
+                    <li>Sağ üstteki yeşil <strong>E-İmzalı</strong> rozetine tıklayarak imza ve sertifika detaylarını
+                        görüntüleyin; sol panelden <em>Bölümler, Görseller</em> ve <em>Hukuk</em> sekmelerini kullanın.
+                    </li>
+                    <li>Kişisel verileri gizlemek için araç çubuğundaki <strong>Maskeli</strong> düğmesine basın;
+                        otomatik kutuları ve isterseniz <code>ifade:ETİKET</code> biçiminde özel kelimeleri girip
+                        <strong>Maskeli Önizlemeyi Uygula</strong>'ya tıklayın.
+                    </li>
+                    <li>Aynı pencereden <strong>Maskeli Kopyala</strong>, <strong>Maskeli HTML...</strong>,
+                        <strong>Maskeli TXT...</strong> veya doğrudan aranabilir <strong>Maskeli PDF...</strong>
+                        çıktısı alın. <em>(Aynı ortak KVKK penceresi PDF Okuyucu'da fiziksel silme / True Redaction
+                            modunda çalışır.)</em>
+                    </li>
+                    <li><strong>A4 Ön İzleme, İki Yana Yaslı Metin ve Kenar Boşluğu:</strong> Ana ekranda ve Gelişmiş
+                        Aramada <code>.udf</code> belgeleri A4 kağıt düzeninde ön izlenir; iki yana yaslı
+                        (<em>justify</em>) paragraflar arama/kopyalamayı bozmaz. Belgenin sol kenar boşluğu
+                        <strong>Ayarlar → Ön Değerler</strong> eşiğinden (varsayılan <code>2.5 cm</code>) küçükse
+                        orijinal dosya değiştirilmeden okuyucu/PDF görünümünde düzeltmeniz için onay sorulur.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 7.8 Görsel İnceleyici -->
+            <div class="card">
+                <h3>🖼️ Görsel İnceleyici, Biçim Dönüştürme, PDF Albüm ve Türkçe OCR</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Fotoğraflarınızı ve taranmış evrak görsellerinizi klasör içinde hızla gezerek incelemenizi,
+                        döndürüp aynalamanızı ve başka bir programa gerek kalmadan farklı görsel biçimlerine, PDF
+                        albüme veya düzenlenebilir metne (Türkçe OCR) çevirmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Telefonunuzla yan çektiğiniz bir belge fotoğrafını <strong>↻
+                            90°</strong>
+                        ile düzeltip üstteki <strong>Dönüştür</strong> düğmesinden tek tıkla PDF dosyasına ya da
+                        içindeki yazıyı almak için Türkçe OCR ile <code>.txt</code> dosyasına çevirebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/03_viewer_image.png" alt="Dahili Görsel İnceleyici"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Görsel İnceleyici: Önceki/Sonraki, Sığdır/%100, 90° Döndürme, Ayna/Dikey ve Dönüştür
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana listedeki bir görüntü dosyasına sağ tıklayıp <strong>Göster (Görsel İnceleyici)</strong>
+                        seçeneğine tıklayın.</li>
+                    <li>Üstteki <strong>Önceki / Sonraki</strong> düğmeleriyle aynı klasördeki diğer görseller arasında
+                        hızla gezinin (<code>1 / N</code>).</li>
+                    <li><strong>Sığdır</strong>, <strong>%100</strong>, <strong>- / +</strong> ile yakınlaştırın;
+                        <strong>↺ 90° / ↻ 90°</strong>, <strong>⇄ Ayna</strong>, <strong>⇅ Dikey</strong> ve
+                        <strong>Sıfırla</strong> ile görünümü düzenleyin.
+                    </li>
+                    <li><strong>Dönüştür</strong> düğmesinden farklı görsel biçimi, PDF çıktısı veya Türkçe OCR
+                        <code>.txt</code> metin çıkarımını seçin.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 7.8.B Çok Sayfalı TIFF Evrak İnceleme ve Dönüştürme -->
+            <div class="card">
+                <h3>📑 Çok Sayfalı TIFF (<code>.tif</code> / <code>.tiff</code>) Evrak İnceleme, PDF ve Çok Sayfalı
+                    Türkçe OCR</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Tarayıcıdan tek dosya olarak kaydedilmiş çok sayfalı <code>.tif</code> / <code>.tiff</code>
+                        belgelerin her sayfasını ayrı ayrı ön izlemenizi, 2 satırlı kompakt araç çubuğuyla sayfalar
+                        arasında gezmenizi ve tüm sayfaları tek hamlede çok sayfalı PDF'e veya Türkçe OCR metnine
+                        çevirmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> 4 sayfalık taranmış bir <code>evrak.tif</code> dosyasını sağ ön
+                        izlemede veya Görsel İnceleyici'de <code>Sayfa 1 / 4</code> şeridiyle gezip
+                        <strong>Dönüştür</strong> menüsünden tek tıkla 4 sayfalık bir PDF dosyasına dönüştürebilirsiniz.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Çok sayfalı bir <code>.tif</code> / <code>.tiff</code> dosyasını ana tabloda seçin ve sağ ön
+                        izlemedeki sayfa oklarıyla sayfalar arasında gezinin.</li>
+                    <li>Tam ekran incelemek için sağ tık <strong>Göster (Görsel İnceleyici)</strong> açın; 2 satırlı
+                        araç çubuğunun altındaki sayfa şeridini kullanın.</li>
+                    <li><strong>Dönüştür</strong> menüsünden tüm sayfaları ayrı PDF sayfası olarak kaydedebilir veya
+                        çok sayfalı Türkçe OCR <code>.txt</code> çıktısı alabilirsiniz.</li>
+                </ol>
+            </div>
+
+            <!-- 7.9 Dahili Ses Oynatıcı -->
+            <div class="card">
+                <h3>🎵 Dahili Ses Oynatıcı, Şarkı Kuyruğu ve Arka Planda Dinleme</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Müzik veya ses kayıtlarını dosya gezgininden çıkmadan dinlemenizi, çalma kuyruğu oluşturmanızı
+                        ve oynatıcıyı arka plana alarak yedekleme ya da belge okuma işlerinize kesintisiz devam etmenizi
+                        sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Bir toplantı kaydını dinlerken oynatma hızını değiştirebilir, önemli bir
+                        bölümü <strong>A / B</strong> aralığında tekrarlatabilir ve <strong>↓ Arka Plana Al</strong>
+                        diyerek alttaki durum çubuğundan kontrol etmeye devam edebilirsiniz.
+                    </div>
+                </div>
+
+                <div class="screenshot-figure">
+                    <img src="screenshots/12_01_player.png" alt="Dahili Ses Oynatıcı" style="max-width: 520px;"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Dahili Ses Oynatıcı: Hız, A-B Döngü, Uyku Zamanlayıcısı, Denge ve Sürükle-Bırak Kuyruk
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Bir ses dosyasına sağ tıklayıp <strong>Oynat (Ses Oynatıcı)</strong> seçin veya sağ kenar ön
+                        izleme kartındaki <strong>Arka Planda Çal</strong> / <strong>Oynatıcıda Aç</strong> düğmesine
+                        basın.</li>
+                    <li>Birden fazla ses dosyasını sıraya almak için sağ tıkla <strong>Şarkı Kuyruğuna Ekle</strong>
+                        veya klasördeki tüm sesler için <strong>Bütün Ses Dosyalarını Kuyruğa Al</strong> seçin.</li>
+                    <li>Kuyruk listesinde parçaların sırasını sürükle-bırak ile değiştirin; hız, <strong>A / B /
+                            X</strong> döngü, <strong>Uyku</strong>, <strong>Tekrar</strong> ve
+                        <strong>Karıştır</strong>
+                        kontrollerini kullanın.
+                    </li>
+                    <li>Pencereyi kapatmadan arka plana almak için <strong>↓ Arka Plana Al</strong> (<kbd>Esc</kbd>)
+                        düğmesine tıklayın.</li>
+                </ol>
+            </div>
+
+            <!-- 7.10 Sağ Tıkla Hızlı Belge ve Görsel Dönüştürme -->
+            <div class="card">
+                <h3>🔄 Sağ Tıkla Hızlı Belge ve Görsel Dönüştürme (Arayüzden Tek Tık)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Komut satırı kullanmadan, doğrudan dosya listesinde sağ tıklayarak belgelerinizi ve
+                        görsellerinizi
+                        tek adımda PDF'e, UDF'ye veya metne dönüştürmenizi ve birden çok dosyayı birleştirmenizi
+                        sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Klasördeki 5 tarama fotoğrafını birlikte seçip sağ tıklayarak
+                        <strong>Görsellerden PDF Oluştur (5)...</strong> dediğinizde saniyeler içinde tek bir A4 PDF
+                        albüm hazırlanır.
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Seçili Dosya Türü</th>
+                                <th>Sağ Tık Menüsündeki Dönüştürme Seçenekleri</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Word (<code>.docx</code>)</strong></td>
+                                <td><code>PDF Olarak Kaydet</code> • <code>UDF (.udf) Olarak Dönüştür...</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>UDF (<code>.udf</code>)</strong></td>
+                                <td><code>PDF olarak Kaydet</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Markdown (<code>.md</code>) / HTML</strong></td>
+                                <td><code>PDF Olarak Kaydet</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tek Görsel</strong></td>
+                                <td><code>Farklı Biçime Dönüştür...</code> • <code>Metne Çevir (OCR .txt)...</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Birden Fazla Görsel</strong></td>
+                                <td><code>Görsellerden PDF Oluştur (N)...</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Birden Fazla PDF</strong></td>
+                                <td><code>PDF'leri Birleştir (N)...</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Ana dosya listesinde dönüştürmek veya birleştirmek istediğiniz tek ya da çoklu dosyayı seçin.
+                    </li>
+                    <li>Seçimin üzerine <strong>sağ tıklayın</strong>, listeden ilgili dönüştürme/birleştirme komutunu
+                        seçip hedef yeri onaylayın.</li>
+                </ol>
+            </div>
         </section>
 
         <!-- ======================================================================= -->
-        <!-- BÖLÜM 8: KISAYOLLAR VE SIK SORULAN SORULAR -->
+        <!-- BÖLÜM 8: AYARLAR, KULLANIM MODLARI VE MENÜ ÖZELLEŞTİRME -->
+        <!-- ======================================================================= -->
+        <section id="sec-ayarlar" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">⚙️</div>
+                <div>
+                    <h2>8. Ayarlar, Kullanım Modları ve Menü Özelleştirme</h2>
+                    <p>Menü yazı boyutunu, renklerini, açık/kapalı komutları, dosya türü satır renklerini, çift tıklama
+                        davranışını ve UDF kenar boşluğunu kendi ihtiyacınıza göre ayarlayın</p>
+                </div>
+            </div>
+
+            <!-- 8.1 Arayüz Sekmesi -->
+            <div class="card">
+                <h3>🎨 8.1 Arayüz Ayarları, Menü Fontu/Renkleri ve Canlı Önizleme</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Programdaki açılır ve sağ tık menülerinin yazı boyutunu ve renklerini kolay okunacak şekilde
+                        ayarlamanızı ve kaydetmeden önce canlı önizleme ile görmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Yüksek çözünürlüklü bir ekranda menü yazıları küçük geliyorsa yazı
+                        boyutunu <code>13 pt</code> → <code>15 pt</code> yapabilir, alttaki 8 hazır renk paletinden
+                        birini seçip kontrast oranının <em>Okunabilir</em> olduğundan emin olduktan sonra
+                        uygulayabilirsiniz.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/11_01_01_ayarlar.png" alt="Ayarlar Arayüz Sekmesi"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Ayarlar → Arayüz Sekmesi: Kullanım Modu, Menü Font Boyutu, 8 Hazır Palet ve Canlı Önizleme
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Üst menüden <strong>Ayarlar</strong> seçeneğine tıklayın (varsayılan olarak
+                        <strong>Arayüz</strong> sekmesi açılır).
+                    </li>
+                    <li><strong>Menü Font Boyutu</strong> çubuğunu ayarlayın; isterseniz <em>Özel menü renkleri
+                            kullan</em> seçeneğiyle arka plan/yazı rengi veya hazır paletlerden birini seçin.</li>
+                    <li>Sağdaki <strong>Canlı Menü Önizlemesi</strong> ve alttaki <strong>Kontrast oranı</strong>
+                        bilgisini kontrol edip <strong>Uygula</strong> veya <strong>Tamam</strong>'a basın.</li>
+                </ol>
+            </div>
+
+            <!-- 8.2 Kullanım İşlemleri -->
+            <div class="card">
+                <h3>🧩 8.2 Kullanım İşlemleri: Özel Kullanım Modları (374 Üst Menü / 598 Toplam Öğe) ve Acil Kurtarma
+                </h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Programdaki tüm ekranların (Ana Ekran, Editörler ve Okuyucular) toplam <strong>374 üst menü
+                            (sağ tık dahil toplam 598) öğesinden</strong> yalnızca işinize yarayanları açık bırakıp sade
+                        bir kullanım modu oluşturmanızı ve bu düzeni başka bilgisayarlarla imzalı JSON olarak
+                        paylaşmanızı sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Yalnızca yedekleme ve raporlama yapan bir çalışma arkadaşı için
+                        <em>"Sadece Yedekleme"</em> adında bir mod kaydedip editör ve dönüştürme menülerini
+                        gizleyebilirsiniz. Yanlışlıkla çok fazla menüyü kapattığınızda ise
+                        <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> tuşlarıyla her şeyi anında geri
+                        açabilirsiniz.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/11_01_02_ayarlar.png" alt="Kullanım İşlemleri Menü Özelleştirme"
+                        onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Kullanım İşlemleri: 374 Üst Menü (Sağ Tık Dahil 598 Öğe) Ağacı, Hazır Paket Şablonları ve İmzalı
+                        JSON
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Ayarlar → Arayüz</strong> sekmesinde <strong>Kullanım İşlemleri</strong> düğmesine
+                        tıklayın (isterseniz üstteki kutudan <code>📦</code> simgeli bir hazır paketi şablon olarak
+                        açabilirsiniz).</li>
+                    <li>Sol ağaçta açık kalmasını istediğiniz menüleri işaretleyin (isterseniz <em>Sağ tıklama
+                            menülerini de özelleştir</em> kutusunu açın).</li>
+                    <li>Sağ panele mod adını (ör. <code>Hukuk Ofisi</code>) yazıp <strong>Kaydet</strong> veya
+                        <strong>Farklı Kaydet</strong> deyin; dilerseniz <strong>Dışa Aktar (JSON)</strong> ile
+                        yedekleyin.
+                    </li>
+                    <li><strong>Acil Sıfırlama:</strong> Çok fazla menüyü kapattıysanız ana pencerede
+                        <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> tuşlarına basın (veya komut
+                        satırından <code>--reset-menu-mode</code> çalıştırın).
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 8.2.B Yerleşik Kullanım Paketleri (ib_presets/) -->
+            <div class="card">
+                <h3>📦 8.2.B Yerleşik Kullanım Paketleri (<code>ib_presets/</code>), Sade Kullanım ve "Diğer
+                    Kullanımlar"</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Program bir kurulum paketiyle dağıtılırken veritabanı henüz oluşmadığı için <strong>Sade
+                            Kullanım</strong> ve meslek odaklı özel paketleri (<em>Hukuk Kullanıcısı</em>,
+                        <em>Yazılım Kullanıcısı</em> vb.) ilk açılış penceresinde hazır olarak sunmanızı sağlar.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Programı ilk kez kuran bir kullanıcı karşısına çıkan açılış ekranında
+                        <strong>Gelişmiş Kullanım</strong>, <strong>Sade Kullanım</strong> ve <strong>Diğer
+                            Kullanımlar</strong> açılır listesinden kendine en uygun düzeni tek tıkla seçer. İleride
+                        yeni bir paket eklemek için tek satır kod değiştirmeden JSON dosyasını
+                        <code>ib_presets/</code> klasörüne bırakmanız yeterlidir.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Ayarlar → Arayüz → Kullanım İşlemleri</strong> ekranında kapatmak istediğiniz menüleri
+                        seçip <strong>Açıklama</strong> yazın ve <strong>Dışa Aktar (JSON)</strong> ile kaydedin.</li>
+                    <li>Sade Kullanım için dosyayı <code>ib_presets/ib_preset_sade.json</code> adıyla; diğer
+                        paketler için <code>ib_preset_hukuk.json</code>, <code>ib_preset_yazilim.json</code> gibi
+                        adlarla proje kökündeki <code>ib_presets/</code> klasörüne koyun.</li>
+                    <li>Kurulum (Inno Setup) derlendiğinde bu klasör otomatik olarak pakete dahil edilir; elle
+                        kopyalama yaparsanız EXE yanı (<code>dist\intelligent_backup_main\ib_presets\</code>)
+                        veya <code>_internal\ib_presets\</code> her ikisi de desteklenir.</li>
+                    <li>İlk açılış penceresini veritabanını silmeden test etmek için komut satırından
+                        <code>python intelligent_backup_main.py --first-run</code> çalıştırın. Ayrıntılı rehber için
+                        <strong><code>menu_tasarim_kılavuz.HTML</code></strong> dosyasına bakın.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 8.3 Dosya Türleri Sekmesi: Tablo Satır Renkleri -->
+            <div class="card">
+                <h3>🎨 8.3 Dosya Türleri Sekmesi: Tablo Satır Renkleri</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Ana dosya tablosundaki farklı dosya türlerini (<code>.py</code>, <code>.md</code>,
+                        <code>.json</code>, <code>.docx</code>, <code>.pdf</code>, görseller, <code>.mp3</code>,
+                        <code>.udf</code> vb.) tek bakışta ayırt edebilmeniz için her uzantı grubuna kendi yazı
+                        renginizi, isteğe bağlı arka plan renginizi ve kalın/italik stilinizi atamanızı sağlar.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Müzik dosyalarınızı hemen fark etmek için <code>.mp3</code> kuralına
+                        koyu kırmızı arka plan ve beyaz yazı verebilir, sağdaki <strong>Kontrast</strong> uyarısının
+                        <em>Okunabilir</em> olduğunu doğruladıktan sonra tüm renk düzeninizi JSON dosyası olarak
+                        dışa aktarıp başka bilgisayarlarda da kullanabilirsiniz.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/11_01_03_ayarlar.png" alt="Ayarlar Dosya Türleri Sekmesi"
+                        style="max-width: 780px;" onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Ayarlar → Dosya Türleri Sekmesi: Uzantıya Göre Renk Kuralları ve Kontrast Önizlemesi
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Ayarlar</strong> penceresini açıp 2. sekme olan <strong>Dosya Türleri</strong>
+                        sekmesine geçin.</li>
+                    <li>Yeni bir uzantı grubu için <strong>Ekle</strong> düğmesine basın (mevcut bir kuralı
+                        düzenlemek için seçip <strong>Değiştir</strong>'e basın veya satıra çift tıklayın).</li>
+                    <li>Uzantıları <code>.jpg; .jpeg; .png</code> şeklinde noktalı virgülle ayırıp yazı rengini,
+                        isteğe bağlı arka plan rengini ve <em>Kalın / İtalik</em> seçeneklerini belirleyin.</li>
+                    <li>Sağdaki <strong>Seçili Kural Önizlemesi</strong> ve <strong>Kontrast</strong> oranını
+                        kontrol edin; geçici kapatmak için <strong>Aktif / Pasif</strong>, ilk ayarlara dönmek için
+                        <strong>Varsayılanlara Sıfırla</strong> düğmesini kullanın.
+                    </li>
+                    <li>Kurallarınızı <strong>Dışa Aktar / İçe Aktar</strong> (JSON) ile paylaşabilir veya
+                        <strong>Uygula / Tamam</strong> ile kaydedebilirsiniz.
+                </ol>
+            </div>
+
+            <!-- 8.4 Kullanım Sekmesi: Dosya Açma Davranışı -->
+            <div class="card">
+                <h3>🖱️ 8.4 Dosya Açma Davranışı (Çift Tıklama Kendi Göstericisini Açsın)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Ana dosya tablosunda bir dosyaya çift tıkladığınızda programın kendi yerleşik
+                        okuyucu/oynatıcısını
+                        mı yoksa Windows'un varsayılan programını mı açacağını tek bir kutucukla seçmenizi sağlar.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> PDF ve Word dosyalarını çift tıklayınca doğrudan programın kendi hızlı
+                        okuyucusunda görmek istiyorsanız bu kutuyu işaretleyin; Adobe Acrobat veya Microsoft Word ile
+                        açılmasını tercih ediyorsanız işareti kaldırın.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/11_01_04_ayarlar.png" alt="Ayarlar Kullanım Sekmesi Dosya Açma Davranışı"
+                        style="max-width: 780px;" onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Ayarlar → Kullanım Sekmesi: Çift Tıklama Dosya Açma Tercihi (4 Sekmeli Güncel Görünüm)
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Ayarlar</strong> penceresini açıp 3. sekme olan <strong>Kullanım</strong> sekmesine
+                        geçin.</li>
+                    <li><strong>Çift tıklama kendi göstericisini açsın</strong> kutusunu tercihinize göre işaretleyin
+                        veya kaldırın.</li>
+                    <li><strong>Tamam</strong>'a basın; değişiklik hemen geçerli olur (<code>.md</code>,
+                        <code>.py</code>, <code>.json/.jsonl</code>, <code>.docx</code>, <code>.pdf</code>,
+                        <code>.udf</code>, görsel ve ses dosyaları için).
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 8.5 Ön Değerler Sekmesi: UDF Minimum Sol Kenar Boşluğu -->
+            <div class="card">
+                <h3>📐 8.5 Ön Değerler Sekmesi: UDF Minimum Sol Kenar Boşluğu (cm)</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Sol kenar boşluğu çok dar hazırlanmış <code>.udf</code> belgelerini daha rahat okumak ve çıktı
+                        alırken düzgün görünmesini sağlamak için minimum sol kenar boşluğu eşiğini (varsayılan
+                        <code>2.5 cm</code>) belirlemenizi sağlar.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Sol kenar boşluğu <code>1.0 cm</code> olan bir dilekçe açıldığında
+                        program size onay sorar. Onaylarsanız orijinal <code>.udf</code> dosyanız hiç değişmeden
+                        yalnızca okuyucu görünümünde ve o pencereden alınan PDF çıktısında <code>2.5 cm</code> sol
+                        boşlukla gösterilir.
+                    </div>
+                </div>
+                <div class="screenshot-figure">
+                    <img src="screenshots/11_01_05_ayarlar.png" alt="Ayarlar Ön Değerler Sekmesi"
+                        style="max-width: 780px;" onclick="openLightbox(this)">
+                    <div class="screenshot-caption">
+                        Ayarlar → Ön Değerler Sekmesi: UDF Minimum Sol Kenar Boşluğu (cm)
+                        <span class="screenshot-sub">Büyütmek için görsele tıklayın</span>
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li><strong>Ayarlar</strong> penceresini açıp 4. sekme olan <strong>Ön Değerler</strong>
+                        sekmesine geçin.</li>
+                    <li><strong>−</strong> / <strong>+</strong> düğmeleriyle veya kutuya sayı yazarak
+                        <code>0–6 cm</code> arasında bir değer belirleyin (kontrolü kapatmak için <code>0</code>
+                        girin; <em>Varsayılan (2.5 cm)</em> düğmesi ilk değere döndürür).
+                    </li>
+                    <li><strong>Tamam</strong>'a basarak ayarı kaydedin.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 9: KISAYOLLAR VE SIK SORULAN SORULAR -->
         <!-- ======================================================================= -->
         <section id="sec-kisayollar" class="doc-section">
             <div class="section-header">
                 <div class="section-icon">⌨️</div>
                 <div>
-                    <h2>8. Pratik Kısayol Tuşları ve Sık Sorulan Sorular</h2>
+                    <h2>9. Pratik Kısayol Tuşları ve Sık Sorulan Sorular</h2>
                     <p>İşinizi hızlandıran tuş kombinasyonları ve kullanıcıların en çok merak ettiği sorular</p>
                 </div>
             </div>
@@ -2687,9 +3448,68 @@
                                     belgesini diskten yeniler.</td>
                             </tr>
                             <tr>
-                                <td><kbd>Ctrl</kbd> + <kbd>Q</kbd></td>
+                                <td><kbd>Ctrl</kbd> + <kbd>Q</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Q</kbd>
+                                </td>
                                 <td>Ana Pencere</td>
-                                <td>Sağ taraftaki Hızlı Ön İzleme penceresini açar veya kapatır.</td>
+                                <td>Sağ Hızlı Ön İzleme bölmesini / tüm yan panelleri gizleyen <strong>Geniş Ön
+                                        İzleme</strong> modunu açıp kapatır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Space</kbd> / <kbd>Shift</kbd>+<kbd>Space</kbd> •
+                                    <kbd>Shift</kbd>+<kbd>PgUp/PgDn</kbd>
+                                </td>
+                                <td>Geniş Ön İzleme / Sağ Tablo</td>
+                                <td>Odağı dosya listesinden çıkarmadan açık ön izleme içeriğini sayfa sayfa kaydırır.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></td>
+                                <td>Ana Pencere</td>
+                                <td>Acil kurtarma: aktif kullanım modunu tüm menülerin açık olduğu <strong>Gelişmiş
+                                        Kullanım</strong>'a sıfırlar.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>R</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td>
+                                <td>PDF Okuyucu</td>
+                                <td>Orijinali bozmadan tüm belge görünümünü 90° sağa veya sola döndürür.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd> + <kbd>I</kbd> / <kbd>Space</kbd>+Sürükle</td>
+                                <td>PDF Okuyucu</td>
+                                <td>4 sekmeli Teknik Denetçi penceresini açar / geçici El aracıyla sayfayı kaydırır.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> /
+                                    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td>
+                                <td>HTML Editör</td>
+                                <td>HTML kodunu güzelleştirir (<em>Pretty Print</em>) veya tek satıra küçültür
+                                    (<em>Minify</em>).</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>F7</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> / <kbd>Tab</kbd></td>
+                                <td>HTML Editör</td>
+                                <td>HTML/CSS denetimini çalıştırır / geçerli bloğu katlar-açar / Emmet kısaltmasını
+                                    genişletir.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>F11</kbd></td>
+                                <td>HTML Editör &amp; Word/PDF Okuyucu</td>
+                                <td>Pencereyi tam ekran moduna alır veya çıkarır.</td>
+                            </tr>
+                            <tr>
+                                <td><kbd>Space</kbd> / <kbd>S</kbd> • <kbd>← →</kbd> • <kbd>↑ ↓</kbd> • <kbd>M</kbd>
+                                </td>
+                                <td>Ses Oynatıcı</td>
+                                <td>Oynat/Duraklat, durdur, ±5 sn (Ctrl ile ±30 sn) sar, sesi ±%5 ayarla ve sessize al.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><kbd>P / N</kbd> • <kbd>R</kbd> • <kbd>H</kbd> • <kbd>[ / ]</kbd> • <kbd>T / I</kbd>
+                                </td>
+                                <td>Ses Oynatıcı</td>
+                                <td>Önceki/Sonraki parça, Tekrar, Karıştır, hız azalt/artır, Her Zaman Üstte ve Bilgi
+                                    Kartı.</td>
                             </tr>
                             <tr>
                                 <td><kbd>Ctrl</kbd> + <kbd>F</kbd></td>
@@ -2892,6 +3712,199 @@
                         özetini anında görebilirsiniz.
                     </p>
                 </details>
+
+                <details class="faq-item">
+                    <summary>13. Taralı (resim) bir PDF içindeki yazıları aratabilir veya metne çevirebilir miyim?
+                    </summary>
+                    <p>Evet. PDF Okuyucu taralı veya metin katmanı olmayan PDF'leri otomatik algılar ve yerleşik
+                        Windows Türkçe OCR aracıyla geçici aranabilir metin ya da <code>.txt/.md</code> çıktısı
+                        üretmenizi sağlar.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>14. KVKK maskeleme orijinal PDF veya UDF (.udf) belgemi değiştirir mi?</summary>
+                    <p>Hayır. Orijinal dosyanız kesinlikle değiştirilmez. UDF belgelerinde maskeli önizleme ve yeni
+                        maskeli HTML/TXT/PDF dosyası üretilir; PDF Okuyucu'da ise gizlenen metin yeni bir
+                        <code>*_maskeli.pdf</code> dosyasının akışından fiziksel olarak silinir (<em>True
+                            Redaction</em>).
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>15. UDF (.udf) dosyalarında e-imzayı kontrol edip PDF'e çevirebilir miyim?</summary>
+                    <p>Evet. UDF Okuyucu'daki yeşil <strong>E-İmzalı</strong> rozetine tıklayarak imza ve sertifika
+                        bilgilerini görebilir; ana listeden sağ tıklayıp <strong>PDF olarak Kaydet</strong> diyerek
+                        aranabilir A4 PDF oluşturabilirsiniz.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>16. Ses Oynatıcıyı arka plana alıp çalışmaya devam edebilir miyim?</summary>
+                    <p>Evet. Oynatıcıdaki <strong>↓ Arka Plana Al</strong> (<kbd>Esc</kbd>) düğmesine bastığınızda
+                        müzik/kayıt çalmaya devam eder ve ana pencerenin durum çubuğundaki göstergeden takip
+                        edebilirsiniz. Klasördeki tüm şarkıları tek tıkla sıraya almak için sağ tıklayıp
+                        <strong>Bütün Ses Dosyalarını Kuyruğa Al</strong> seçeneğini kullanabilirsiniz.
+                    </p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>17. Yanlışlıkla çok fazla menüyü kapattım, eski haline nasıl dönerim?</summary>
+                    <p>Ana pencerede <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> tuşlarına basın
+                        veya komut satırından <code>python intelligent_backup_main.py --reset-menu-mode</code>
+                        çalıştırın; tüm menüler anında <strong>Gelişmiş Kullanım</strong> moduna sıfırlanır.</p>
+                </details>
+
+                <details class="faq-item">
+                    <summary>18. Çift tıkladığımda dosyalar Windows'un kendi programında mı yoksa yerleşik okuyucuda
+                        mı açılsın?</summary>
+                    <p><strong>Ayarlar → Kullanım</strong> sekmesindeki <strong>Çift tıklama kendi göstericisini
+                            açsın</strong> kutucuğuyla bu davranışı istediğiniz an değiştirebilirsiniz. Kapalıyken bile
+                        sağ tık menüsünden yerleşik okuyucuyu her zaman açabilirsiniz.</p>
+                </details>
+            </div>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- BÖLÜM 10: KOMUT SATIRI (CLI) DÖNÜŞTÜRME -->
+        <!-- ======================================================================= -->
+        <section id="sec-cli" class="doc-section">
+            <div class="section-header">
+                <div class="section-icon">💻</div>
+                <div>
+                    <h2>10. Komut Satırı (CLI) ile Dosya Dönüştürme</h2>
+                    <p>Program arayüzünü açmadan tek veya yüzlerce dosyayı hızlıca dönüştürme, maskeleme ve birleştirme
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔄 Desteklenen Kaynak ve Hedef Türler</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Yüzlerce dosyayı tek tek açıp dönüştürmekle uğraşmadan, tek bir satır komutla toplu olarak
+                        PDF'e, UDF'ye, HTML'e, Markdown'a, CSV'ye veya görsel formatlarına çevirmenizi sağlar. Üstelik
+                        masaüstü programınız açıkken bile ayrı olarak çalışır.</p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> "Davalar" klasörünüzde 120 adet UDF (<code>.udf</code>) dilekçesi
+                        var ve hepsini aranabilir PDF'e çevirmeniz gerekiyor.
+                        <code>ibc "C:\Davalar\*.udf" -o "C:\PDF_Ciktilari" --to pdf --workers 4</code> komutuyla
+                        dakikalar içinde hepsini paralel olarak dönüştürüp JSON raporu alabilirsiniz.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Adım Adım Nasıl Kullanılır?</div>
+                <ol class="step-list">
+                    <li>Windows Komut İstemi'ni (CMD) veya Terminali açıp proje klasörüne gidin.</li>
+                    <li>Mevcut tüm dönüşüm seçeneklerini görmek için <code>ibc --list-formats</code> yazın.</li>
+                    <li>Aşağıdaki örneklerden ihtiyacınıza uyan komutu düzenleyip çalıştırın (önce denemek için sonuna
+                        <code>--dry-run</code> ekleyebilirsiniz).
+                    </li>
+                </ol>
+                <p>Hem <code>python intelligent_backup_main.py convert ...</code> hem de kısa <code>ibc ...</code>
+                    komutu ile program açıkken bile aynı anda dönüşüm yapabilirsiniz.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kaynak Tür</th>
+                                <th>Hedef Türler</th>
+                                <th>Öne Çıkan Özellikler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Word (.docx)</strong></td>
+                                <td>PDF, UDF, HTML, Markdown, TXT, CSV</td>
+                                <td>MS Word gerektirmez; KVKK maskeli PDF zinciri</td>
+                            </tr>
+                            <tr>
+                                <td><strong>UDF (.udf)</strong></td>
+                                <td>PDF, DOCX, HTML, Markdown, TXT, CSV</td>
+                                <td>Doğrudan aranabilir A4 PDF; KVKK maskeli çıktı</td>
+                            </tr>
+                            <tr>
+                                <td><strong>PDF (.pdf)</strong></td>
+                                <td>TXT, Markdown, PNG/JPG, CSV, PDF</td>
+                                <td>Sayfa bölme, birleştirme, Türkçe OCR ve KVKK fiziksel silme</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Markdown (.md)</strong></td>
+                                <td>PDF, HTML, TXT</td>
+                                <td>Açık baskı temalı PDF ve biçimsiz düz metin</td>
+                            </tr>
+                            <tr>
+                                <td><strong>HTML (.html, .htm)</strong></td>
+                                <td>PDF, TXT</td>
+                                <td>Görselleriyle birlikte A4 PDF ve düz metin</td>
+                            </tr>
+                            <tr>
+                                <td><strong>JSON (.json, .jsonl)</strong></td>
+                                <td>CSV, JSON</td>
+                                <td>Biçimlendirme, sıkıştırma, onarım ve tablo aktarımı</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Görseller</strong></td>
+                                <td>Diğer görsel türleri, PDF, TXT (OCR), MD (OCR)</td>
+                                <td>Boyutlandırma, kalite ayarı ve çoklu görselden PDF albüm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>⚡ Hızlı Komut Örnekleri</h3>
+                <pre><button class="copy-code-btn" onclick="copyPreText(this)">📋 Kopyala</button><code>:: Desteklenen tüm formatları ve seçenekleri görüntüle
+ibc --list-formats
+
+:: Tekli dönüşüm (açık hedef veya aynı klasöre otomatik isimle)
+python intelligent_backup_main.py convert dilekce.docx dilekce.udf
+ibc dilekce.docx --to pdf
+
+:: Toplu dönüşüm, alt klasör koruma ve önizleme
+ibc "C:\Davalar\*.udf" -o "C:\PDF_Ciktilari" --to pdf
+ibc "C:\Arsiv" "C:\Arsiv_PDF" --from udf --to pdf --recursive --dry-run
+
+:: Çoklu görselden PDF albüm veya PDF birleştirme
+ibc "C:\Taramalar\*.jpg" "C:\Taramalar\tumu.pdf"
+ibc kapak.pdf bolum1.pdf bolum2.pdf kitap_tam.pdf
+
+:: KVKK maskeleme ve PDF sayfa bölme
+ibc dava.pdf dava_maskeli.pdf --kvkk-mask --redact-custom "Gizli Holding"
+ibc rapor.pdf secili.pdf --pages "1-3, 7"
+
+:: Paralel hızlı toplu işlem ve JSON sonuç raporu
+ibc "C:\Davalar\*.docx" -o "C:\PDF" --to pdf --workers 4 --json-report rapor.json</code></pre>
+            </div>
+
+            <div class="card">
+                <h3>🖥️ Uygulama Başlatma, Otomatik Yedekleme ve Kurtarma Komutları</h3>
+                <div class="purpose-box">
+                    <div class="purpose-title">💡 Ne İşe Yarar?</div>
+                    <p>Programı arayüz açmadan görev zamanlayıcıyla çalıştırmanızı, ilk açılış kullanım modu seçim
+                        penceresini veritabanını silmeden test etmenizi ve acil durumlarda menü modunu hızla
+                        <strong>Gelişmiş Kullanım</strong>'a sıfırlamanızı sağlar.
+                    </p>
+                    <div class="example-box">
+                        <strong>Örnek:</strong> Yeni bir <code>ib_preset_hukuk.json</code> paketini hazırladıktan sonra
+                        kendi profil ayarlarınızı bozmadan ilk açılış ekranında görmek için
+                        <code>python intelligent_backup_main.py --first-run</code> komutunu çalıştırabilirsiniz.
+                    </div>
+                </div>
+                <div class="howto-label">👣 Hızlı Komutlar</div>
+                <pre><button class="copy-code-btn" onclick="copyPreText(this)">📋 Kopyala</button><code>:: Sürüm bilgisini görüntüle
+python intelligent_backup_main.py --version
+
+:: Belirli bir profili arayüzsüz analiz (dry-run) veya gerçek yedekleme ile çalıştır
+python intelligent_backup_main.py --run-profile "Profil Adı" --dry-run
+python intelligent_backup_main.py --run-profile "Profil Adı"
+
+:: Özel SQLite veritabanı yolu ile çalıştır
+python intelligent_backup_main.py --run-profile "Profil Adı" --db "D:\ozel_yedek.db"
+
+:: Veritabanını silmeden ilk açılış Kullanım Modu Seçimi penceresini aç
+python intelligent_backup_main.py --first-run
+
+:: Acil kurtarma: aktif kullanım modunu Gelişmiş Kullanım'a sıfırla
+python intelligent_backup_main.py --reset-menu-mode</code></pre>
             </div>
         </section>
 

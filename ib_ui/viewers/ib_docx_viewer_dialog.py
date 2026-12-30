@@ -148,8 +148,11 @@ class DocxViewerDialog(ctk.CTkToplevel, DocxSearchMixin, DocxUxMixin, DocxThemeM
         self.minsize(820, 520)
         self.transient(parent)
 
+        self._get_menu_manager()
         self._build_ui()
+        self._bind_docx_toolbar_widgets()
         self._build_docx_menubar()
+        self.menu_manager.register_window(self, refresh_callback=self.refresh_dynamic_menus)
         sync_window_to_parent(self, sync_target, fallback_geometry="1120x740+150+60")
         self._bind_shortcuts()
         self._render_document_content(scroll_anchor=self._load_saved_reading_position())
@@ -363,39 +366,6 @@ class DocxViewerDialog(ctk.CTkToplevel, DocxSearchMixin, DocxUxMixin, DocxThemeM
         self._attach_docx_toolbar_tooltips()
         self._build_search_results_drawer(self)
 
-    def _bind_shortcuts(self):
-        """Pencere içi arama, TOC, yenileme, yardım, fare/klavye yakınlaştırma ve kapatma kısayollarını bağlar."""
-        self.bind("<Control-f>", lambda _e: self._focus_search())
-        self.bind("<Control-F>", lambda _e: self._focus_search())
-        self.bind("<Control-w>", lambda _e: self.destroy())
-        self.bind("<Control-W>", lambda _e: self.destroy())
-        self.bind("<Control-r>", self.reload_document_from_disk)
-        self.bind("<Control-R>", self.reload_document_from_disk)
-        self.bind("<F5>", self.reload_document_from_disk)
-        self.bind("<F1>", self.show_docx_shortcuts_info)
-        self.bind("<FocusIn>", self._on_window_focus_in)
-        self.bind("<Control-Shift-o>", lambda _e: self._toggle_toc_sidebar())
-        self.bind("<Control-Shift-O>", lambda _e: self._toggle_toc_sidebar())
-        self.bind("<Control-MouseWheel>", self._on_ctrl_mousewheel)
-        self.bind("<Control-plus>", self.zoom_in)
-        self.bind("<Control-equal>", self.zoom_in)
-        self.bind("<Control-KP_Add>", self.zoom_in)
-        self.bind("<Control-minus>", self.zoom_out)
-        self.bind("<Control-KP_Subtract>", self.zoom_out)
-        self.bind("<Control-0>", self.reset_zoom)
-        self.bind("<Control-KP_0>", self.reset_zoom)
-        self.bind("<F3>", lambda _e: self.find_next())
-        self.bind("<Shift-F3>", lambda _e: self.find_prev())
-        self.bind("<Control-b>", self.toggle_bookmark_at_current_line)
-        self.bind("<Control-B>", self.toggle_bookmark_at_current_line)
-        self.bind("<F2>", self.jump_to_next_bookmark)
-        self.bind("<Shift-F2>", self.jump_to_prev_bookmark)
-        self.bind("<Control-g>", self.open_quick_jump_palette)
-        self.bind("<Control-G>", self.open_quick_jump_palette)
-        self.bind("<F10>", lambda _e: (self.toggle_focus_mode(), "break")[1])
-        self._bind_docx_export_shortcuts()
-        self.bind("<Escape>", lambda _e: self._on_search_escape())
-
     def _on_ctrl_mousewheel(self, event):
         """Ctrl + Fare tekerleği ile Word belgesini gecikmeli (debounced) olarak yakınlaştırır veya uzaklaştırır."""
         delta = getattr(event, "delta", 0)
@@ -405,7 +375,12 @@ class DocxViewerDialog(ctk.CTkToplevel, DocxSearchMixin, DocxUxMixin, DocxThemeM
         return "break"
 
     def _on_doc_context_menu(self, event, media_path_override: str = ""):
-        """Sağ tık konumundaki köprü (varsa) ve yakınlaştırma seçenekleriyle bağlam menüsünü açar."""
+        """Sağ tık konumundaki köprü, görsel ve tablo seçenekleriyle MenuBuilder bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_viewers import register_docx_viewer_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         link_url = ""
         media_path = str(media_path_override or "").strip()
         clicked_table = None
@@ -419,43 +394,21 @@ class DocxViewerDialog(ctk.CTkToplevel, DocxSearchMixin, DocxUxMixin, DocxThemeM
                 link_url = ""
                 media_path = ""
                 clicked_table = None
-        extra_cmds = []
-        if clicked_table is not None:
-            t_idx = int(clicked_table.table_index)
-            extra_cmds.append((f"Tablo {t_idx} → Tüm Metnini Seç", lambda i=t_idx: self.select_table_in_document(i)))
-            extra_cmds.append((f"Tablo {t_idx} → Excel'e Kopyala (TSV)", lambda i=t_idx: self.copy_table_as_tsv(i)))
-            extra_cmds.append((f"Tablo {t_idx} → Markdown Kopyala", lambda i=t_idx: self.copy_table_as_markdown(i)))
-            extra_cmds.append((f"Tablo {t_idx} → CSV Dışa Aktar...", lambda i=t_idx: self.export_table_as_csv(i)))
-        if media_path:
-            extra_cmds.append(("Tam Boyutta Aç", lambda p=media_path: self.open_image_lightbox(p)))
-            extra_cmds.append(("Görseli Farklı Kaydet...", lambda p=media_path: self.save_media_item_as(p)))
-            extra_cmds.append(("Görseli Panoya Kopyala", lambda p=media_path: self.copy_media_item_to_clipboard(p)))
-        if any(getattr(m, "is_previewable_image", False) for m in (getattr(getattr(self, "_doc", None), "media", ()) or ())):
-            extra_cmds.append(("Tüm Gömülü Görselleri Klasöre Çıkar...", self.extract_all_embedded_media))
-        if link_url:
-            extra_cmds.append(("Bağlantıyı Aç", lambda u=link_url: self._on_hyperlink_clicked(u)))
-            extra_cmds.append(("Bağlantı Adresini Kopyala", lambda u=link_url: self._copy_hyperlink_url(u)))
-        extra_cmds.extend(
-            (
-                ("Biçimli Kopyala (Ctrl + Shift + C)", self.copy_rich_html),
-                ("HTML Olarak Dışa Aktar...", self.export_document_as_html),
-                ("Markdown (.md) Olarak Dışa Aktar...", self.export_document_as_markdown),
-                ("Yazdır... (Ctrl + P)", self.print_document),
-                ("Belge Özellikleri ve Denetçi...", self.open_docx_inspector),
-                ("Yedek Sürümler & Karşılaştır...", self.open_version_history_picker),
-                ("Yakınlaştır (Ctrl + +)", self.zoom_in),
-                ("Uzaklaştır (Ctrl + -)", self.zoom_out),
-                ("Yakınlaştırmayı Sıfırla (%100 • Ctrl + 0)", self.reset_zoom),
-                ("Yer İmi Ekle / Kaldır (Ctrl + B)", self.toggle_bookmark_at_current_line),
-                ("Hızlı Atla... (Ctrl + G)", self.open_quick_jump_palette),
-            )
+        mgr = self._get_menu_manager()
+        register_docx_viewer_catalog(mgr.catalog)
+        ctx = MenuContext(
+            extra={
+                "table_index": int(clicked_table.table_index) if clicked_table is not None else None,
+                "media_path": media_path,
+                "link_url": link_url,
+            }
         )
-        self._show_standard_context_menu(
-            event,
-            "Tüm Metni Kopyala",
-            lambda: self._copy_full_text_to_clipboard("Belge metni panoya kopyalandı."),
-            extra_commands=tuple(extra_cmds),
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "docx_viewer", "doc_ctx", ctx=ctx, theme_dict=get_theme()
         )
+        if menu is not None:
+            self.context_menu = menu
+            self._popup_context_menu(event)
 
     def _open_in_external_word(self):
         """Açık belgeyi dış Microsoft Word veya varsayılan ilişkili uygulamada açar."""

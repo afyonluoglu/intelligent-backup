@@ -124,15 +124,19 @@ class DocxInspectorDialog(ctk.CTkToplevel):
         font_wrap = tk.Frame(tab_fonts, bg="#171d26")
         font_wrap.pack(fill="both", expand=True, padx=4, pady=4)
         style = ttk.Style(font_wrap)
+        from ib_ui.explorer.ib_table_style import (
+            compute_table_rowheight, get_table_body_font, get_table_heading_font, register_treeview_style,
+        )
+        register_treeview_style("DocxFont.Treeview")
         style.configure(
             "DocxFont.Treeview",
             background="#1d2430",
             foreground="#e2e8f0",
             fieldbackground="#1d2430",
-            rowheight=24,
-            font=("Segoe UI", 10),
+            rowheight=compute_table_rowheight(),
+            font=get_table_body_font(),
         )
-        style.configure("DocxFont.Treeview.Heading", background="#283142", foreground="#f8fafc", font=("Segoe UI", 10, "bold"))
+        style.configure("DocxFont.Treeview.Heading", background="#283142", foreground="#f8fafc", font=get_table_heading_font())
         scroll = ttk.Scrollbar(font_wrap)
         scroll.pack(side="right", fill="y")
         self.font_tree = ttk.Treeview(

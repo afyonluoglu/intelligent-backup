@@ -247,7 +247,7 @@ def _render_table_meta_to_light_html(meta, base_size=12):
     header = list(meta.get("header") or [])
     rows = list(meta.get("rows") or [])
     col_cnt = max([len(header)] + [len(r) for r in rows] + [1])
-    sz = max(9, int(base_size or 12) - 1)
+    sz = max(9, min(22, int(base_size or 12)))
 
     def _clean(txt):
         return re.sub(r"[`*]", "", str(txt or "")).strip()
@@ -285,7 +285,7 @@ def _render_gallery_meta_to_light_html(meta, base_size=12):
     cells = list(meta.get("cells") or [])
     if not cells:
         return "", ""
-    sz = max(9, int(base_size or 12) - 1)
+    sz = max(9, min(22, int(base_size or 12)))
     tds = []
     plain_caps = []
     for src_path, caption, req_w in cells:

@@ -15,38 +15,17 @@ class MobileExplorerBatchMixin:
     """Ana ekrandaki Analiz Et sağ tık menüsü ve çoklu profil Toplu Analiz iş akışını yöneten Mixin sınıfı."""
 
     def show_analyze_btn_context_menu(self, event=None):
-        """Analiz Et düğmesine sağ tıklandığında aktif profil varsa 'Kural Bazında Analiz Yap' ve 'Toplu Analiz' menüsünü açar."""
-        theme = get_theme()
-        menu = Menu(
-            self,
-            tearoff=0,
-            background=theme["menu_bg"],
-            foreground=theme["menu_fg"],
-            activebackground=theme["menu_active_bg"],
-            activeforeground=theme["menu_active_fg"],
-            font=("Segoe UI", 13),
+        """Analiz Et düğmesine sağ tıklandığında aktif kullanım moduyla süzülmüş bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog_main import register_main_screen_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        mgr = getattr(self, "menu_manager", None) or get_menu_manager(db=getattr(self, "db", None))
+        register_main_screen_catalog(mgr.catalog)
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "main", "analyze_btn", theme_dict=get_theme()
         )
-        active_prof = self.get_active_profile_object() if hasattr(self, "get_active_profile_object") else None
-        if active_prof is not None:
-            menu.add_command(
-                label="🎯 Kural Bazında Analiz Yap...",
-                command=self.open_rule_based_analysis_dialog,
-            )
-        menu.add_command(label="📦 Toplu Analiz...", command=self.open_batch_analysis_dialog)
-
-        last_sum = getattr(self, "last_analysis_summary", None)
-        if isinstance(last_sum, dict) and last_sum.get("is_batch"):
-            menu.add_separator()
-            sum_lbl = (
-                "📊 Son Kural Bazlı Analiz Özeti"
-                if last_sum.get("is_single_profile_rule_batch")
-                else "📊 Son Toplu Analiz Özeti"
-            )
-            menu.add_command(
-                label=sum_lbl,
-                command=lambda s=last_sum: self.open_batch_analysis_summary_dialog(s),
-            )
-
+        if menu is None:
+            return "break"
         x_pos = getattr(event, "x_root", self.winfo_pointerx())
         y_pos = getattr(event, "y_root", self.winfo_pointery())
         try:

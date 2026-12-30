@@ -102,60 +102,50 @@ class MarkdownViewerDialog(
         self.transient(parent)
         self.grab_set()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._get_menu_manager()
         self._bind_window_shortcuts()
         self.enable_window_maximize()
 
         self.build_ui()
+        self._bind_md_toolbar_widgets()
         self._build_md_menubar()
+        self.menu_manager.register_window(self, refresh_callback=self.refresh_dynamic_menus)
         self.render_document()
         self._refresh_mode_ui()
         self.after(40, self.doc_text.focus_set)
 
     def _bind_window_shortcuts(self):
-        """Pencere düzeyindeki arama, değiştirme, kaydetme, dosya, mod geçişi ve görünüm kısayollarını bağlar."""
+        """Pencere düzeyindeki arama, değiştirme, kaydetme, dosya, mod geçişi ve görünüm kısayollarını ShortcutGuard ile bağlar."""
+        mgr = self._get_menu_manager()
+
+        def _gbind(seqs, item_id, cb):
+            mgr.bind_guarded(self, seqs, item_id, cb)
+
         self.bind("<Escape>", self._on_escape_key)
-        self.bind("<Control-w>", lambda _e: self._on_close())
-        self.bind("<Control-W>", lambda _e: self._on_close())
-        self.bind("<Control-n>", self.new_document)
-        self.bind("<Control-N>", self.new_document)
-        self.bind("<Control-o>", self.open_markdown_file)
-        self.bind("<Control-O>", self.open_markdown_file)
-        self.bind("<Control-f>", lambda _e: self._focus_search())
-        self.bind("<Control-F>", lambda _e: self._focus_search())
-        self.bind("<Control-h>", lambda _e: self.toggle_replace_bar())
-        self.bind("<Control-H>", lambda _e: self.toggle_replace_bar())
-        self.bind("<Control-g>", self.goto_line_dialog)
-        self.bind("<Control-G>", self.goto_line_dialog)
         self.bind("<F3>", lambda _e: (self.find_next(), "break")[1])
         self.bind("<Shift-F3>", lambda _e: (self.find_prev(), "break")[1])
-        self.bind("<Control-s>", self._on_save_shortcut)
-        self.bind("<Control-S>", self._on_save_shortcut)
-        self.bind("<Control-Shift-s>", self._on_save_as_shortcut)
-        self.bind("<Control-Shift-S>", self._on_save_as_shortcut)
-        self.bind("<Control-e>", self._on_toggle_edit_shortcut)
-        self.bind("<Control-E>", self._on_toggle_edit_shortcut)
-        self.bind("<Control-r>", self._on_reload_shortcut)
-        self.bind("<Control-R>", self._on_reload_shortcut)
-        self.bind("<Control-Shift-o>", lambda _e: (self.toggle_toc(), "break")[1])
-        self.bind("<Control-Shift-O>", lambda _e: (self.toggle_toc(), "break")[1])
-        self.bind("<Control-Shift-p>", lambda _e: self.toggle_split_preview())
-        self.bind("<Control-Shift-P>", lambda _e: self.toggle_split_preview())
-        self.bind("<Control-Shift-b>", lambda _e: (self.preview_in_browser(), "break")[1])
-        self.bind("<Control-Shift-B>", lambda _e: (self.preview_in_browser(), "break")[1])
-        self.bind("<Control-Shift-c>", self.copy_rich_for_word)
-        self.bind("<Control-Shift-C>", self.copy_rich_for_word)
-        self.bind("<Alt-z>", self.toggle_wrap)
-        self.bind("<Alt-Z>", self.toggle_wrap)
-        self.bind("<Control-plus>", lambda _e: (self.change_font_size(1), "break")[1])
-        self.bind("<Control-equal>", lambda _e: (self.change_font_size(1), "break")[1])
-        self.bind("<Control-KP_Add>", lambda _e: (self.change_font_size(1), "break")[1])
-        self.bind("<Control-minus>", lambda _e: (self.change_font_size(-1), "break")[1])
-        self.bind("<Control-KP_Subtract>", lambda _e: (self.change_font_size(-1), "break")[1])
-        self.bind("<Control-0>", self.reset_font_size)
-        self.bind("<Control-KP_0>", self.reset_font_size)
         self.bind("<Control-MouseWheel>", self._on_ctrl_mousewheel)
-        self.bind("<F1>", self.show_md_shortcuts_info)
         self.bind("<FocusIn>", self._on_window_focus_in)
+
+        _gbind(("<Control-w>", "<Control-W>"), "md.file.close", self._on_close)
+        _gbind(("<Control-n>", "<Control-N>"), "md.file.new", self.new_document)
+        _gbind(("<Control-o>", "<Control-O>"), "md.file.open", self.open_markdown_file)
+        _gbind(("<Control-f>", "<Control-F>"), "md.edit.find", lambda _e: self._focus_search())
+        _gbind(("<Control-h>", "<Control-H>"), "md.edit.replace", lambda _e: self.toggle_replace_bar())
+        _gbind(("<Control-g>", "<Control-G>"), "md.edit.goto_line", self.goto_line_dialog)
+        _gbind(("<Control-s>", "<Control-S>"), "md.file.save", self._on_save_shortcut)
+        _gbind(("<Control-Shift-s>", "<Control-Shift-S>"), "md.file.save_as", self._on_save_as_shortcut)
+        _gbind(("<Control-e>", "<Control-E>"), "md.file.toggle_mode", self._on_toggle_edit_shortcut)
+        _gbind(("<Control-r>", "<Control-R>"), "md.file.reload", self._on_reload_shortcut)
+        _gbind(("<Control-Shift-o>", "<Control-Shift-O>"), "md.view.toc", lambda _e: (self.toggle_toc(), "break")[1])
+        _gbind(("<Control-Shift-p>", "<Control-Shift-P>"), "md.view.split_preview", lambda _e: self.toggle_split_preview())
+        _gbind(("<Control-Shift-b>", "<Control-Shift-B>"), "md.file.preview_browser", lambda _e: (self.preview_in_browser(), "break")[1])
+        _gbind(("<Control-Shift-c>", "<Control-Shift-C>"), "md.edit.copy_rich", self.copy_rich_for_word)
+        _gbind(("<Alt-z>", "<Alt-Z>"), "md.view.wrap", self.toggle_wrap)
+        _gbind(("<Control-plus>", "<Control-equal>", "<Control-KP_Add>"), "md.view.font_inc", lambda _e: (self.change_font_size(1), "break")[1])
+        _gbind(("<Control-minus>", "<Control-KP_Subtract>"), "md.view.font_dec", lambda _e: (self.change_font_size(-1), "break")[1])
+        _gbind(("<Control-0>", "<Control-KP_0>"), "md.view.font_reset", self.reset_font_size)
+        _gbind("<F1>", "md.help.shortcuts", self.show_md_shortcuts_info)
 
     def _on_ctrl_mousewheel(self, event):
         """Ctrl + Fare tekerleği ile Markdown yazı tipi boyutunu büyütür veya küçültür."""
@@ -277,6 +267,7 @@ class MarkdownViewerDialog(
             command=self._on_close,
         )
         btn_close.pack(side="right", padx=(4, 10))
+        self.btn_close = btn_close
         self.folder_btn = ctk.CTkButton(
             toolbar, text="Klasör", width=74, height=28, fg_color="#455a64", command=self.open_containing_folder
         )
@@ -289,6 +280,7 @@ class MarkdownViewerDialog(
         self.export_btn.pack(side="right", padx=2)
         btn_copy = ctk.CTkButton(toolbar, text="Kopyala", width=80, height=28, fg_color="#1f538d", command=self.copy_all_markdown)
         btn_copy.pack(side="right", padx=2)
+        self.btn_copy = btn_copy
         self.browser_btn = ctk.CTkButton(
             toolbar, text="🌐 Tarayıcı", width=94, height=28, fg_color="#37474f", hover_color="#455a64",
             command=self.preview_in_browser,
@@ -585,32 +577,28 @@ class MarkdownViewerDialog(
         self._copy_full_text_to_clipboard("Markdown içeriğinin tamamı panoya kopyalandı.")
 
     def show_context_menu(self, event):
-        """Belge alanında sağ tıklandığında düzenleme, kaydetme, görünüm ve kopyalama bağlam menüsünü açar."""
-        extra = []
-        if not self.read_only:
-            extra.extend((
-                ("↩️ Geri Al (Ctrl+Z)", self.undo_edit),
-                ("↪️ Yinele (Ctrl+Y)", self.redo_edit),
-                ("✂️ Kes (Ctrl+X)", self.cut_selected_text),
-                ("📥 Yapıştır (Ctrl+V)", self.paste_from_clipboard),
-                ("💾 Kaydet (Ctrl+S)", self.save_document),
-                ("📄 Dosyaya Kaydet (Ctrl+Shift+S)", self.save_file_as),
-                ("👁️ Biçimli Önizleme (Ctrl+E)", self.on_edit_mode_button_click),
-            ))
-        else:
-            if not self.is_protected_context:
-                extra.append(("✏️ Düzenleme Moduna Geç (Ctrl+E)", self.on_edit_mode_button_click))
-            else:
-                extra.append(("🔒 Farklı Kaydet ve Düzenle", self.save_copy_and_edit))
-            extra.append(("📄 Dosyaya Kaydet (Ctrl+Shift+S)", self.save_file_as))
-            extra.append(("👁️ Biçimli / Ham Kaynak Geçişi", self.toggle_raw_mode))
-        extra.append(("🎨 Biçimli Kopyala (Word) (Ctrl+Shift+C)", self.copy_rich_for_word))
-        extra.append(("🌐 Tarayıcıda Önizle (Ctrl+Shift+B)", self.preview_in_browser))
-        extra.append(("📑 İçindekiler Panelini Aç/Kapat", self.toggle_toc))
+        """Belge alanında sağ tıklandığında aktif moda ve kullanım moduna göre MenuBuilder bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_editors import register_md_editor_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
 
-        self._show_standard_context_menu(
-            event,
-            copy_all_label="📑 Tüm Markdown Kaynağını Kopyala",
-            copy_all_cmd=self.copy_all_markdown,
-            extra_commands=tuple(extra),
+        has_sel = False
+        try:
+            has_sel = bool(self.doc_text.get("sel.first", "sel.last"))
+        except tk.TclError:
+            pass
+        mgr = self._get_menu_manager()
+        register_md_editor_catalog(mgr.catalog)
+        ctx = MenuContext(
+            read_only=bool(self.read_only),
+            is_protected=bool(self.is_protected_context),
+            source_context=str(getattr(self, "source_context", "")),
+            extra={"has_sel": has_sel},
         )
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "md_editor", "doc_ctx", ctx=ctx, theme_dict=get_theme()
+        )
+        if menu is not None:
+            self.context_menu = menu
+            self._popup_context_menu(event)

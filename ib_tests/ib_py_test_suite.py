@@ -79,8 +79,8 @@ class TestPyEditorFeatures(unittest.TestCase):
                     for i in range(end_idx + 1)
                     if ed.context_menu.type(i) == "command"
                 ]
-                for expected in ("↩️ Geri Al (Ctrl+Z)", "↪️ Yinele (Ctrl+Y)", "✂️ Kes (Ctrl+X)",
-                                 "📋 Kopyala (Ctrl+C)", "📥 Yapıştır (Ctrl+V)", "☑️ Tümünü Seç (Ctrl+A)"):
+                for expected in ("Geri Al (Ctrl+Z)", "Yinele (Ctrl+Y)", "Kes (Ctrl+X)",
+                                 "Kopyala (Ctrl+C)", "Yapıştır (Ctrl+V)", "Tümünü Seç (Ctrl+A)"):
                     self.assertIn(expected, edit_labels)
 
                 # Salt-okunur modda Undo/Kes/Yapıştır engellenir ve düzenleme menüleri gizlenir

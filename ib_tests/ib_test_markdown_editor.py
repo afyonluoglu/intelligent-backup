@@ -10,6 +10,7 @@ from ib_tests.ib_test_helpers import destroy_tk_root
 from ib_ui.viewers.ib_markdown_editor_mixin import detect_md_source_context
 from ib_ui.viewers.ib_markdown_renderer import render_markdown_to_text
 from ib_ui.viewers.ib_markdown_viewer_dialog import MarkdownViewerDialog
+from ib_ui.viewers.ib_md_productivity import convert_markdown_to_html
 from ib_ui.viewers.ib_md_tools_mixin import apply_raw_markdown_syntax_highlighting
 
 
@@ -330,6 +331,77 @@ class TestMarkdownEditorDialog(unittest.TestCase):
             dlg.destroy()
         finally:
             destroy_tk_root(root)
+
+    def test_inline_html_tags_bold_italic_code_br_and_nested_sub_render_cleanly(self):
+        """Satır içi HTML etiketlerinin (<b>, <strong>, <i>, <em>, <del>, <code>, <kbd>, <br/>, iç içe <sub>) hem ön izlemede hem HTML dışa aktarımda düzgün işlendiğini ve backtick içi HTML'in ham kod kaldığını doğrular."""
+        from PIL import Image
+
+        md_doc = (
+            '<div align="center">\n'
+            '  <img src="shot.png" width="92%" alt="Önizleme" /><br/>\n'
+            '  <b>Geniş Ön İzleme (<code>Ctrl+Shift+Q</code>) &amp; Test</b><br/>\n'
+            '  <sub>Alt satır (<i>italik</i> ve <code>F1</code>)</sub>\n'
+            '</div>\n\n'
+            '<strong>kalın</strong> <em>eğik</em> <del>silik</del> <kbd>Esc</kbd> '
+            '<code>_ib_versions</code> Satır 1<br/>Satır 2 `<b>ham</b>` `<br/>`\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            Image.new("RGB", (32, 16), color=(30, 120, 200)).save(os.path.join(tmp_dir, "shot.png"))
+            root = ctk.CTk()
+            root.withdraw()
+            try:
+                tb = ctk.CTkTextbox(root)
+                render_markdown_to_text(tb, md_doc, base_dir=tmp_dir, img_max_w=420)
+                inner_tb = tb._textbox
+                rendered = inner_tb.get("1.0", "end-1c")
+
+                def _tag_text(tag_name):
+                    rngs = inner_tb.tag_ranges(tag_name)
+                    return "".join(inner_tb.get(rngs[i], rngs[i + 1]) for i in range(0, len(rngs), 2))
+
+                self.assertGreaterEqual(len(inner_tb.image_names()), 1)
+                self.assertNotIn("<b>Geniş", rendered)
+                self.assertNotIn("<strong>", rendered)
+                self.assertNotIn("<em>", rendered)
+                self.assertNotIn("<del>", rendered)
+                self.assertNotIn("<code>", rendered)
+                self.assertNotIn("<kbd>", rendered)
+                self.assertNotIn("<sub>", rendered)
+                self.assertNotIn("&amp;", rendered)
+                self.assertIn("& Test", rendered)
+                self.assertIn("Satır 1\nSatır 2", rendered)
+
+                bold_txt = _tag_text("md_bold")
+                italic_txt = _tag_text("md_italic")
+                strike_txt = _tag_text("md_strike")
+                code_txt = _tag_text("md_code_inline")
+                sub_txt = _tag_text("md_sub")
+                center_txt = _tag_text("md_center")
+
+                self.assertIn("Geniş Ön İzleme", bold_txt)
+                self.assertIn("kalın", bold_txt)
+                self.assertIn("italik", italic_txt)
+                self.assertIn("eğik", italic_txt)
+                self.assertIn("silik", strike_txt)
+                self.assertIn("Ctrl+Shift+Q", code_txt)
+                self.assertIn("F1", code_txt)
+                self.assertIn("Esc", code_txt)
+                self.assertIn("_ib_versions", code_txt)
+                self.assertIn("<b>ham</b>", code_txt)
+                self.assertIn("<br/>", code_txt)
+                self.assertIn("Alt satır", sub_txt)
+                self.assertIn("Geniş Ön İzleme", center_txt)
+
+                html_out = convert_markdown_to_html(md_doc, title="Test", base_dir=tmp_dir)
+                self.assertIn("<b>", html_out)
+                self.assertIn("<code>Ctrl+Shift+Q</code>", html_out)
+                self.assertIn("<i>italik</i>", html_out)
+                self.assertIn("<code>_ib_versions</code>", html_out)
+                self.assertIn("<kbd>Esc</kbd>", html_out)
+                self.assertIn("<br>", html_out)
+                self.assertIn("<code>&lt;b&gt;ham&lt;/b&gt;</code>", html_out)
+            finally:
+                destroy_tk_root(root)
 
 
 if __name__ == "__main__":

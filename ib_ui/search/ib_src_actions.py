@@ -77,8 +77,31 @@ class SearchActionsMixin:
             open_local_file_with_os(self, it.full_path)
         return "break"
 
+    def _get_menu_manager(self):
+        """Gelişmiş Arama penceresi için bağlı MenuManager örneğini döndürür."""
+        from ib_core.ib_menu_manager import get_menu_manager
+
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None:
+            return mgr
+        app = getattr(self, "app", None)
+        mgr = getattr(app, "menu_manager", None)
+        if mgr is None:
+            mgr = get_menu_manager(db=getattr(app, "db", None) if app is not None else None)
+        self.menu_manager = mgr
+        return mgr
+
+    def _open_os_file(self, path):
+        """Seçili yerel dosyayı işletim sisteminin varsayılan uygulamasıyla açar."""
+        open_local_file_with_os(self, path)
+
     def _show_results_context_menu(self, event):
-        """Sonuç tablosunda sağ tıklanan satır(lar)a göre dinamik bağlam menüsünü açar."""
+        """Sonuç tablosunda sağ tıklanan satır(lar)a göre MenuBuilder dinamik bağlam menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_subscreens import register_subscreens_catalog
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         tree = self.results_panel.tree
         row_id = tree.identify_row(event.y)
         if row_id and row_id not in tree.selection():
@@ -88,90 +111,51 @@ class SearchActionsMixin:
         if not selected:
             return
 
-        self._ctx_menu.delete(0, "end")
         first = selected[0]
         sel_cnt = len(selected)
         has_archive = any(getattr(it, "is_archive_member", False) for it in selected)
+        is_single_archive = sel_cnt == 1 and bool(getattr(first, "is_archive_member", False))
+        is_single_local_file = sel_cnt == 1 and not first.is_folder and not is_single_archive
+        first_ln = first.match_lines[0].line_no if (is_single_local_file and getattr(first, "match_lines", None)) else None
 
-        if sel_cnt == 1 and getattr(first, "is_archive_member", False):
-            self._ctx_menu.add_command(label="Ön İzlemede Göster", command=lambda: self.action_preview_item(first))
-            self._ctx_menu.add_command(label="Arşivden Çıkar...", command=lambda: self.action_extract_zip_member(first))
-            self._ctx_menu.add_separator()
-            self._ctx_menu.add_command(label="Arşivin Konumuna Git", command=lambda: self.action_go_to_location(new_tab=False))
-            self._ctx_menu.add_command(label="Arşivi Gezginde Göster", command=self.action_reveal_in_explorer)
-            try:
-                self._ctx_menu.tk_popup(event.x_root, event.y_root)
-            finally:
-                self._ctx_menu.grab_release()
+        mgr = self._get_menu_manager()
+        register_subscreens_catalog(mgr.catalog)
+        ctx = MenuContext(
+            extra={
+                "first": first,
+                "sel_cnt": sel_cnt,
+                "has_archive": has_archive,
+                "has_folder": any(it.is_folder for it in selected),
+                "is_single_archive": is_single_archive,
+                "is_single_local_file": is_single_local_file,
+                "first_ln": first_ln,
+            }
+        )
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "advanced_search", "results_ctx", ctx=ctx, theme_dict=get_theme()
+        )
+        if menu is None:
             return
-
-        if sel_cnt == 1 and not first.is_folder:
-            first_ln = first.match_lines[0].line_no if getattr(first, "match_lines", None) else None
-            self._ctx_menu.add_command(label="Varsayılan Uygulamayla Aç", command=lambda p=first.full_path: open_local_file_with_os(self, p))
-            low = first.name.lower()
-            if low.endswith((".py", ".pyw", ".md", ".markdown", ".json", ".jsonl", ".ndjson")):
-                self._ctx_menu.add_command(
-                    label="Editörde Aç",
-                    command=lambda it=first, ln=first_ln: self.action_open_at_line(it, ln),
-                )
-            elif low.endswith(".docx"):
-                self._ctx_menu.add_command(
-                    label="Word Okuyucuda Aç",
-                    command=lambda it=first, ln=first_ln: self.action_open_at_line(it, ln),
-                )
-            elif os.path.splitext(low)[1] in TEXT_EXTS:
-                self._ctx_menu.add_command(
-                    label="Kod / Metin Görüntüleyicide Aç",
-                    command=lambda it=first, ln=first_ln: self._open_in_code_viewer(it, line_no=ln),
-                )
-            self._ctx_menu.add_command(
-                label="Yedek Versiyonlarını Göster",
-                command=lambda it=first: self.action_show_backup_versions(it),
-            )
-            self._ctx_menu.add_separator()
-
-        self._ctx_menu.add_command(label="Ana Pencerede Konuma Git", command=lambda: self.action_go_to_location(new_tab=False))
-        self._ctx_menu.add_command(label="Yeni Sekmede Konuma Git", command=lambda: self.action_go_to_location(new_tab=True))
-        self._ctx_menu.add_command(label="Windows Gezgini'nde Göster", command=self.action_reveal_in_explorer)
-        self._ctx_menu.add_separator()
-
-        self._ctx_menu.add_command(label=f"Seçilenleri Listeye Aktar ({sel_cnt})", command=lambda: self.action_feed_to_listbox(selected_only=True))
-        self._ctx_menu.add_command(label="Tüm Sonuçları Listeye Aktar", command=lambda: self.action_feed_to_listbox(selected_only=False))
-        self._ctx_menu.add_command(label=f"Seçilen Dosyaları Profile Ekle ({sel_cnt})...", command=self.action_add_selected_to_profile)
-        self._ctx_menu.add_separator()
-
-        self._ctx_copy_menu.delete(0, "end")
-        self._ctx_copy_menu.add_command(label="Tam Yol(lar)", command=lambda: self.action_copy_to_clipboard("full"))
-        self._ctx_copy_menu.add_command(label="Sadece Dosya Adı", command=lambda: self.action_copy_to_clipboard("name"))
-        self._ctx_copy_menu.add_command(label="Klasör Yolu", command=lambda: self.action_copy_to_clipboard("dir"))
-        self._ctx_menu.add_cascade(label="Panoya Kopyala", menu=self._ctx_copy_menu)
-
-        if not has_archive:
-            self._populate_file_ops_submenu(selected)
-            self._ctx_menu.add_cascade(label="Dosya İşlemleri", menu=self._ctx_ops_menu)
-
-        self._ctx_menu.add_separator()
-        self._ctx_menu.add_command(label="Özellikler", command=self.action_show_properties)
-
+        self._ctx_menu = menu
         try:
-            self._ctx_menu.tk_popup(event.x_root, event.y_root)
+            menu.tk_popup(event.x_root, event.y_root)
         finally:
-            self._ctx_menu.grab_release()
+            menu.grab_release()
 
-    def _populate_file_ops_submenu(self, selected):
-        """Seçili öğelere göre Dosya İşlemleri alt menüsünü doldurur."""
-        self._ctx_ops_menu.delete(0, "end")
-        has_folder = any(it.is_folder for it in selected)
-        if len(selected) == 1:
-            self._ctx_ops_menu.add_command(label="Yeniden Adlandır", command=self.action_rename_selected)
-        if not has_folder:
-            self._ctx_ops_menu.add_command(label="Kopyala...", command=lambda: self.action_copy_or_move(move=False))
-            self._ctx_ops_menu.add_command(label="Taşı...", command=lambda: self.action_copy_or_move(move=True))
-            self._ctx_ops_menu.add_command(label="Tek Klasöre Topla (Düz)...", command=lambda: self.action_collect_to_folder(preserve_tree=False))
-            self._ctx_ops_menu.add_command(label="Klasör Yapısını Koruyarak Kopyala...", command=lambda: self.action_collect_to_folder(preserve_tree=True))
-            self._ctx_ops_menu.add_command(label="Sil (Geri Dönüşüm)", command=self.action_delete_selected)
-            self._ctx_ops_menu.add_separator()
-        self._ctx_ops_menu.add_command(label="ZIP Sıkıştır...", command=self.action_compress_selected)
+    def _convert_docx_to_udf(self, docx_path):
+        """Arama sonuçlarından seçilen .docx dosyasını UDF (.udf) biçimine dönüştürür."""
+        from ib_ui.viewers.ib_udf_viewer_helpers import convert_docx_path_to_udf_ui
+
+        convert_docx_path_to_udf_ui(self, docx_path)
+
+    def _convert_udf_to_pdf(self, udf_path):
+        """Arama sonuçlarından seçilen .udf dosyasını doğrudan aranabilir PDF olarak kaydeder."""
+        from ib_ui.viewers.ib_udf_viewer_helpers import convert_udf_path_to_pdf_ui
+
+        target = convert_udf_path_to_pdf_ui(self, udf_path)
+        if target and hasattr(self, "set_footer_status"):
+            self.set_footer_status(f"📕 PDF olarak kaydedildi: {os.path.basename(target)}")
+        return target
 
     def _open_in_code_viewer(self, item, line_no=None, search_opts=None):
         """Düz metin/kod dosyasını yerleşik PyEditorDialog salt-okunur görünümünde açar ve arama kelimesini vurgular."""

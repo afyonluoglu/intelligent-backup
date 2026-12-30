@@ -111,6 +111,9 @@ class MarkdownToolbarMixin:
             self.save_btn.configure(text=f"{base_lbl} *", width=106, fg_color="#1f538d", hover_color="#2a67ad")
         else:
             self.save_btn.configure(text=base_lbl, width=96, fg_color="#37474f", hover_color="#455a64")
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None and hasattr(self, "_is_md_toolbar_item_visible"):
+            mgr.toolbar_binder.apply_to_window(self, self._is_md_toolbar_item_visible)
 
     def _refresh_mode_ui(self):
         """Mod düğmeleri, biçimlendirme çubuğu, dosya düğmesi ve pencere başlığını aktif duruma göre yeniler."""
@@ -160,4 +163,7 @@ class MarkdownToolbarMixin:
                 self.folder_btn.pack_forget()
         if hasattr(self, "_build_md_menubar"):
             self._build_md_menubar()
+        mgr = getattr(self, "menu_manager", None)
+        if mgr is not None and hasattr(self, "_is_md_toolbar_item_visible"):
+            mgr.toolbar_binder.apply_to_window(self, self._is_md_toolbar_item_visible)
         self._update_header_and_status()

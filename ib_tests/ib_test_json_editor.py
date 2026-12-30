@@ -587,6 +587,7 @@ class TestJsonEditorPhase1(unittest.TestCase):
                         self.current_folder_object = types.SimpleNamespace(Self=types.SimpleNamespace(Path=tmp_dir))
                         self.current_device = {"type": "DISK", "name": "C:", "path": tmp_dir}
                         self.current_folder_parts = ["C:"]
+                        self.double_click_own_viewer_enabled = True
 
                     def open_file_with_default_app(self, file_name):
                         opened_default.append(file_name)

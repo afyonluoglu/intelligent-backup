@@ -7,7 +7,14 @@ from ib_core.ib_src_engine import get_local_non_mtp_drives
 from ib_core.ib_src_mask_parser import FILE_TYPE_GROUPS, adapt_mask_for_type_group, detect_mask_type_conflict
 from ib_ui.explorer.ib_window_utils import attach_tooltip
 
+SEKME_PASIF_RENK = "#4D556C"
+
 _BUILTIN_PREFIX = "⭐ "
+_DOC_SEARCH_PREF_KEYS = (
+    ("search_in_docx_var", "adv_search_in_docx"),
+    ("search_in_udf_var", "adv_search_in_udf"),
+    ("search_in_pdf_var", "adv_search_in_pdf"),
+)
 
 BUILTIN_SEARCH_PRESETS = {
     "Son 7 Günde Değişen Python Dosyaları": {
@@ -41,16 +48,58 @@ BUILTIN_SEARCH_PRESETS = {
 class SearchExtraTabsMixin:
     """SearchFiltersPanel için içerik arama, ZIP içi tarama, şablonlar ve çoklu sürücü seçimi Mixin'i."""
 
+    def _read_doc_search_pref(self, setting_key, default=True):
+        """Veritabanından belge içi arama onay kutusu tercihini okur."""
+        db = getattr(self.app, "db", None)
+        if db is None or not hasattr(db, "get_setting"):
+            return bool(default)
+        raw = db.get_setting(setting_key, "1" if default else "0")
+        return str(raw).strip().lower() not in ("0", "false", "no", "off")
+
+    def _save_doc_search_pref(self, setting_key, var):
+        """Belge içi arama onay kutusu değişikliğini veritabanına kaydeder."""
+        if getattr(self, "_loading_doc_search_prefs", False) or getattr(self, "_applying_preset_state", False):
+            return
+        db = getattr(self.app, "db", None)
+        if db is None or not hasattr(db, "set_setting"):
+            return
+        db.set_setting(setting_key, "1" if var.get() else "0")
+
+    def save_doc_search_prefs(self):
+        """DOCX, UDF ve PDF içi arama onay kutularının güncel konumlarını veritabanına kaydeder."""
+        db = getattr(self.app, "db", None)
+        if db is None or not hasattr(db, "set_setting"):
+            return
+        for attr_name, setting_key in _DOC_SEARCH_PREF_KEYS:
+            var = getattr(self, attr_name, None)
+            if var is not None:
+                db.set_setting(setting_key, "1" if var.get() else "0")
+
     def _init_extra_vars(self):
         """Dosya içi metin arama, ZIP tarama ve şablon seçimi değişkenlerini başlatır."""
         self.content_query_var = ctk.StringVar(value="")
-        self.content_regex_var = ctk.BooleanVar(value=False)
         self.content_case_var = ctk.BooleanVar(value=False)
         self.content_whole_word_var = ctk.BooleanVar(value=False)
         self.content_invert_var = ctk.BooleanVar(value=False)
         self.content_max_mb_var = ctk.StringVar(value="40")
         self.search_in_zip_var = ctk.BooleanVar(value=False)
-        self.search_in_docx_var = ctk.BooleanVar(value=True)
+        self._loading_doc_search_prefs = True
+        try:
+            self.search_in_docx_var = ctk.BooleanVar(value=self._read_doc_search_pref("adv_search_in_docx", True))
+            self.search_in_udf_var = ctk.BooleanVar(value=self._read_doc_search_pref("adv_search_in_udf", True))
+            self.search_in_pdf_var = ctk.BooleanVar(value=self._read_doc_search_pref("adv_search_in_pdf", True))
+        finally:
+            self._loading_doc_search_prefs = False
+        def _make_doc_pref_trace(sk, v):
+            """Belirli bir belge içi arama değişkeni için kayıt geri çağırısı üretir."""
+            def _on_change(*_args):
+                """Değişken güncellendiğinde yeni tercihi veritabanına yazar."""
+                self._save_doc_search_pref(sk, v)
+            return _on_change
+
+        for attr_name, setting_key in _DOC_SEARCH_PREF_KEYS:
+            var = getattr(self, attr_name)
+            var.trace_add("write", _make_doc_pref_trace(setting_key, var))
         self.preset_var = ctk.StringVar(value="")
         self._preset_display_map = {}
         self._loaded_preset_state = None
@@ -67,32 +116,56 @@ class SearchExtraTabsMixin:
         self.content_entry = ctk.CTkEntry(
             r1,
             textvariable=self.content_query_var,
-            width=290,
+            width=400,
             height=28,
-            placeholder_text="Kelime, mantıksal ifade (önceki AND hariç) veya Regex...",
+            placeholder_text="Kelime veya mantıksal ifade (önceki AND hariç)...",
         )
-        self.content_entry.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        self.content_entry.pack(side="left",  padx=(0, 10))
         attach_tooltip(
             self.content_entry,
             "Dosya İçi Metin (Grep) ve Mantıksal Arama",
-            "Word (.docx), metin/kod ve .zip içi dosyalarda AND / OR / NOT, parantez (...) ve tırnaklı \"tam ifade\" arar (farklı paragraflar arası çalışır).",
+            "Word (.docx), UDF (.udf), metin/kod ve .zip içi dosyalarda AND / OR / NOT, parantez (...) ve tırnaklı \"tam ifade\" arar (farklı paragraflar arası çalışır).",
             example="(önceki OR sonraki) AND NOT taslak",
         )
 
+        CHKBOX_WIDTH = 60
         ctk.CTkLabel(r1, text="Maks MB:").pack(side="left", padx=(0, 4))
-        ctk.CTkEntry(r1, textvariable=self.content_max_mb_var, width=54, height=28, justify="center").pack(side="left", padx=(0, 10))
-        ctk.CTkCheckBox(r1, text=".zip içinde ara", variable=self.search_in_zip_var).pack(side="left")
-        self.docx_search_chk = ctk.CTkCheckBox(r1, text=".docx içinde ara", variable=self.search_in_docx_var)
+        ctk.CTkEntry(r1, textvariable=self.content_max_mb_var, width=54, height=28, justify="center").pack(side="left", padx=(10, 20))
+        
+        self.zip_search_chk = ctk.CTkCheckBox(r1, text=".zip", variable=self.search_in_zip_var, width=CHKBOX_WIDTH)
+        self.zip_search_chk.pack(side="left", padx=(50, 0))
+        attach_tooltip(
+            self.zip_search_chk,
+            "ZIP İçi Metin Arama",
+            ".zip içindeki dosyalardaki metinleri tarar; bozuk veya şifreli zip dosyalarını güvenli biçimde atlar.",
+        )
+
+        self.docx_search_chk = ctk.CTkCheckBox(r1, text=".docx", variable=self.search_in_docx_var, width=CHKBOX_WIDTH)
         self.docx_search_chk.pack(side="left", padx=(8, 0))
         attach_tooltip(
             self.docx_search_chk,
             "Word (.docx) İçi Metin Arama",
-            "Ek kütüphane gerektirmeden .docx belgelerindeki paragraf, tablo, üst/alt bilgi metinlerini tarar; bozuk veya şifreli dosyaları güvenli biçimde atlar.",
+            ".docx belgelerindeki paragraf, tablo, üst/alt bilgi metinlerini tarar; bozuk veya şifreli dosyaları güvenli biçimde atlar.",
+        )
+
+        self.udf_search_chk = ctk.CTkCheckBox(r1, text=".udf", variable=self.search_in_udf_var, width=CHKBOX_WIDTH)
+        self.udf_search_chk.pack(side="left", padx=(8, 0))
+        attach_tooltip(
+            self.udf_search_chk,
+            "UDF (.udf) İçi Metin Arama",
+            "UDF (.udf) belgelerinin metnini salt okunur tarar; e-imza bütünlüğüne dokunmaz ve bozuk veyaşifreli dosyaları atlar.",
+        )
+        
+        self.pdf_search_chk = ctk.CTkCheckBox(r1, text=".pdf", variable=self.search_in_pdf_var, width=CHKBOX_WIDTH)
+        self.pdf_search_chk.pack(side="left", padx=(8, 0))
+        attach_tooltip(
+            self.pdf_search_chk,
+            "PDF (.pdf) İçi Metin Arama",
+            "PDF belgelerinde sayfa bazlı metin/Boolean araması yapar; şifreli veya bozuk dosyaları atlar.",
         )
 
         r2 = ctk.CTkFrame(tab_frame, fg_color="transparent")
         r2.pack(fill="x", padx=4, pady=(2, 2))
-        ctk.CTkCheckBox(r2, text="Regex", variable=self.content_regex_var, width=74).pack(side="left", padx=(0, 10))
         ctk.CTkCheckBox(r2, text="Aa (Büyük/Küçük)", variable=self.content_case_var, width=136).pack(side="left", padx=(0, 10))
         ctk.CTkCheckBox(r2, text="Tam Kelime (\\b)", variable=self.content_whole_word_var, width=130).pack(side="left", padx=(0, 10))
         ctk.CTkCheckBox(r2, text="Bu metni İÇERMEYENLER (Ters)", variable=self.content_invert_var).pack(side="left")
@@ -108,15 +181,33 @@ class SearchExtraTabsMixin:
         )
         self.preset_combo.pack(side="left", fill="x", expand=True, padx=(0, 8))
 
-        ctk.CTkButton(
+        self.load_preset_btn = ctk.CTkButton(
             r1, text="📂 Yükle", width=86, height=28, fg_color="#1f538d", hover_color="#14375e", command=self.load_selected_preset
-        ).pack(side="left", padx=3)
-        ctk.CTkButton(
+        )
+        self.load_preset_btn.pack(side="left", padx=3)
+        attach_tooltip(
+            self.load_preset_btn,
+            "Şablonu Yükle",
+            "Seçili kayıtlı arama şablonunun tüm filtre ayarlarını uygular.",
+        )
+        self.save_preset_btn = ctk.CTkButton(
             r1, text="💾 Mevcut Ayarı Kaydet", width=155, height=28, fg_color="#2e7d32", hover_color="#1b5e20", command=self.save_current_as_preset
-        ).pack(side="left", padx=3)
-        ctk.CTkButton(
+        )
+        self.save_preset_btn.pack(side="left", padx=3)
+        attach_tooltip(
+            self.save_preset_btn,
+            "Mevcut Ayarları Şablon Olarak Kaydet",
+            "Geçerli maske, boyut, tarih ve içerik filtrelerini yeniden kullanmak üzere şablon olarak kaydeder.",
+        )
+        self.delete_preset_btn = ctk.CTkButton(
             r1, text="🗑️ Sil", width=68, height=28, fg_color="#b71c1c", hover_color="#7f0000", command=self.delete_selected_preset
-        ).pack(side="left", padx=(3, 0))
+        )
+        self.delete_preset_btn.pack(side="left", padx=(3, 0))
+        attach_tooltip(
+            self.delete_preset_btn,
+            "Seçili Şablonu Sil",
+            "Seçili kullanıcı şablonunu veritabanından siler (yerleşik ⭐ şablonlar silinemez).",
+        )
         self.reset_filters_btn = ctk.CTkButton(
             r1, text="🔄 Filtreleri Sıfırla", width=136, height=28, fg_color="#455a64", hover_color="#37474f", command=self.reset_filters_to_defaults
         )
@@ -134,6 +225,57 @@ class SearchExtraTabsMixin:
             text_color="#90a4ae",
             anchor="w",
         ).pack(fill="x", padx=6, pady=(2, 0))
+
+    def _attach_filter_panel_tooltips(self):
+        """Arama üst çubuğu, tür çipleri, gelişmiş sekmeler ve boyut kısayol düğmelerine ipucu bağlar."""
+        from ib_core.ib_src_mask_parser import FILE_TYPE_GROUPS
+
+        direct_specs = (
+            ("search_btn", "Aramayı Başlat / Durdur", "Seçili klasör ve filtre kriterlerine göre aramayı başlatır; tarama sürerken kırmızı 'Durdur' düğmesine dönüşür.", "Enter"),
+            ("browse_btn", "Klasör Seç", "Arama yapılacak başlangıç klasörünü klasör seçici penceresinden seçer.", ""),
+            ("adv_toggle_btn", "Gelişmiş Filtreler Paneli", "İsim/dışlama, boyut/tarih/öznitelik, dosya içi metin ve şablon filtrelerini açar veya kapatır.", ""),
+        )
+        for attr_name, title, desc, sc in direct_specs:
+            btn = getattr(self, attr_name, None)
+            if btn is not None:
+                attach_tooltip(btn, title, description=desc, shortcut=sc)
+
+        for g_key, (g_label, g_exts) in FILE_TYPE_GROUPS.items():
+            btn = getattr(self, "_type_buttons", {}).get(g_key)
+            if btn is None:
+                continue
+            if g_key == "all":
+                desc = "Tüm dosya türlerini aramaya dahil eder."
+            else:
+                ext_list = list(g_exts)
+                sample = ", ".join(ext_list[:10])
+                suffix = " ..." if len(ext_list) > 10 else ""
+                desc = f"Yalnızca şu uzantıları filtreler: {sample}{suffix}"
+            attach_tooltip(btn, f"Tür Filtresi: {g_label}", desc)
+
+        tab_descs = {
+            "İsim & Dışlama": "Hariç tutma maskeleri, klasör dışlama, Türkçe duyarsız arama ve hedef türü ayarları.",
+            "Boyut, Tarih & Öznitelik": "Dosya boyutu aralığı, değiştirme/oluşturma tarihi ve Gizli/Sistem/Salt Okunur öznitelik filtreleri.",
+            "Dosya İçi Metin & ZIP": "Dosya içi metin (Grep/Boolean) araması ile .zip, .docx, .udf ve .pdf içi tarama ayarları.",
+            "Şablonlar": "Hazır ve kullanıcı tanımlı arama şablonlarını yükleme, kaydetme, silme ve filtre sıfırlama araçları.",
+        }
+        for name, desc in tab_descs.items():
+            btn = getattr(self, "_adv_tab_buttons", {}).get(name)
+            if btn is not None:
+                attach_tooltip(btn, name, desc)
+
+        size_descs = {
+            "0 B": "Boyut filtresini yalnızca boş (0 bayt) dosyaları bulacak şekilde ayarlar.",
+            "< 1 MB": "Boyutu en fazla 1 MB olan küçük dosyaları filtreler.",
+            "1–100 MB": "Boyutu 1 MB ile 100 MB arasındaki dosyaları filtreler.",
+            "> 100 MB": "Boyutu 100 MB üzerindeki büyük dosyaları filtreler.",
+            "> 1 GB": "Boyutu 1 GB üzerindeki çok büyük dosyaları filtreler.",
+            "Sıfırla": "En az ve en çok dosya boyutu filtre alanlarını temizler.",
+        }
+        for lbl, desc in size_descs.items():
+            btn = getattr(self, "_size_preset_buttons", {}).get(lbl)
+            if btn is not None:
+                attach_tooltip(btn, f"Boyut Kısayolu: {lbl}", desc)
 
     def refresh_presets_dropdown(self):
         """Yerleşik şablonları ve DB'deki kullanıcı şablonlarını açılır kutuya doldurur."""
@@ -173,11 +315,8 @@ class SearchExtraTabsMixin:
             "exclude_folders": self.exclude_folders_var.get().strip(),
             "skip_noise": bool(self.skip_noise_var.get()),
             "include_subfolders": bool(self.include_subfolders_var.get()),
-            "max_depth": self.max_depth_var.get().strip() or "0",
-            "follow_symlinks": bool(self.follow_symlinks_var.get()),
             "file_type_group": self.active_type_group,
             "target_kind": self.target_kind_var.get(),
-            "use_regex": bool(self.use_regex_var.get()),
             "case_sensitive": bool(self.case_sensitive_var.get()),
             "turkish_insensitive": bool(self.turkish_ins_var.get()),
             "auto_contains": bool(self.auto_contains_var.get()),
@@ -196,13 +335,14 @@ class SearchExtraTabsMixin:
             "attr_readonly": self.attr_readonly_var.get(),
             "attr_archive": self.attr_archive_var.get(),
             "content_query": self.content_query_var.get(),
-            "content_regex": bool(self.content_regex_var.get()),
             "content_case": bool(self.content_case_var.get()),
             "content_whole_word": bool(self.content_whole_word_var.get()),
             "content_invert": bool(self.content_invert_var.get()),
             "content_max_mb": self.content_max_mb_var.get().strip() or "20",
             "search_in_zip": bool(self.search_in_zip_var.get()),
             "search_in_docx": bool(self.search_in_docx_var.get()),
+            "search_in_udf": bool(self.search_in_udf_var.get()),
+            "search_in_pdf": bool(self.search_in_pdf_var.get()),
         }
 
     def apply_filter_state(self, cfg):
@@ -218,12 +358,8 @@ class SearchExtraTabsMixin:
             self.exclude_folders_var.set(str(cfg.get("exclude_folders", "")))
             self.skip_noise_var.set(bool(cfg.get("skip_noise", True)))
             self.include_subfolders_var.set(bool(cfg.get("include_subfolders", True)))
-            self._on_subfolders_toggle()
-            self.max_depth_var.set(str(cfg.get("max_depth", "0")))
-            self.follow_symlinks_var.set(bool(cfg.get("follow_symlinks", False)))
             self.select_type_group(str(cfg.get("file_type_group", "all")))
             self.target_kind_var.set(str(cfg.get("target_kind", "Yalnızca Dosyalar")))
-            self.use_regex_var.set(bool(cfg.get("use_regex", False)))
             self.case_sensitive_var.set(bool(cfg.get("case_sensitive", False)))
             self.turkish_ins_var.set(bool(cfg.get("turkish_insensitive", True)))
             self.auto_contains_var.set(bool(cfg.get("auto_contains", True)))
@@ -244,13 +380,14 @@ class SearchExtraTabsMixin:
             self.attr_readonly_var.set(str(cfg.get("attr_readonly", "Fark Etmez")))
             self.attr_archive_var.set(str(cfg.get("attr_archive", "Fark Etmez")))
             self.content_query_var.set(str(cfg.get("content_query", "")))
-            self.content_regex_var.set(bool(cfg.get("content_regex", False)))
             self.content_case_var.set(bool(cfg.get("content_case", False)))
             self.content_whole_word_var.set(bool(cfg.get("content_whole_word", False)))
             self.content_invert_var.set(bool(cfg.get("content_invert", False)))
             self.content_max_mb_var.set(str(cfg.get("content_max_mb", "20")))
             self.search_in_zip_var.set(bool(cfg.get("search_in_zip", False)))
             self.search_in_docx_var.set(bool(cfg.get("search_in_docx", True)))
+            self.search_in_udf_var.set(bool(cfg.get("search_in_udf", True)))
+            self.search_in_pdf_var.set(bool(cfg.get("search_in_pdf", True)))
         finally:
             self._applying_preset_state = False
 
@@ -258,17 +395,17 @@ class SearchExtraTabsMixin:
         """Yüklü şablonun sonradan değiştirildiğini algılamak için filtre değişkenlerine izleyici bağlar."""
         tracked_vars = (
             self.mask_var, self.exclude_mask_var, self.exclude_folders_var,
-            self.skip_noise_var, self.include_subfolders_var, self.max_depth_var,
-            self.follow_symlinks_var, self.target_kind_var, self.use_regex_var,
+            self.skip_noise_var, self.include_subfolders_var,
+            self.target_kind_var,
             self.case_sensitive_var, self.turkish_ins_var, self.auto_contains_var,
             self.match_full_path_var, self.min_size_var, self.min_unit_var,
             self.max_size_var, self.max_unit_var, self.date_field_var,
             self.date_preset_var, self.older_days_var, self.custom_from_var,
             self.custom_to_var, self.attr_hidden_var, self.attr_system_var,
             self.attr_readonly_var, self.attr_archive_var, self.content_query_var,
-            self.content_regex_var, self.content_case_var, self.content_whole_word_var,
+            self.content_case_var, self.content_whole_word_var,
             self.content_invert_var, self.content_max_mb_var, self.search_in_zip_var,
-            self.search_in_docx_var,
+            self.search_in_docx_var, self.search_in_udf_var, self.search_in_pdf_var,
         )
         for var in tracked_vars:
             var.trace_add("write", lambda *_: self._on_filter_value_changed())
@@ -296,7 +433,7 @@ class SearchExtraTabsMixin:
             return
         is_sel = getattr(self, "_active_adv_tab", "") == "Şablonlar"
         btn.configure(
-            fg_color="#1f538d" if is_sel else "#2b303b",
+            fg_color="#1f538d" if is_sel else SEKME_PASIF_RENK,
             hover_color="#2a67ad",
             font=ctk.CTkFont(size=12, weight="bold" if is_sel else "normal"),
         )
@@ -397,14 +534,14 @@ class SearchExtraTabsMixin:
             cur_mask,
             file_type_group=group_key,
             target_kind=eff_target,
-            use_regex=bool(self.use_regex_var.get()),
+            use_regex=False,
             auto_contains=bool(self.auto_contains_var.get()),
         )
         if conflict is not None and conflict["kind"] in ("mask_ext", "folder_ext"):
             adapted = adapt_mask_for_type_group(
                 cur_mask,
                 file_type_group=group_key,
-                use_regex=bool(self.use_regex_var.get()),
+                use_regex=False,
                 auto_contains=bool(self.auto_contains_var.get()),
             )
             self.mask_var.set(adapted)
@@ -418,3 +555,77 @@ class SearchExtraTabsMixin:
                 cb(notice)
             return notice
         return ""
+
+    def _delete_mask_history_value(self, value, delete_method_name, refresh_fn, var, default_value="", protected_values=()):
+        """Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür."""
+        prev_menu = getattr(self, "_history_ctx_menu", None)
+        if prev_menu is not None:
+            self._history_ctx_menu = None
+            try:
+                prev_menu.unpost()
+            except Exception:
+                pass
+        clean = str(value or "").strip()
+        if not clean or clean in protected_values:
+            return False
+        db = getattr(self.app, "db", None)
+        del_fn = getattr(db, delete_method_name, None) if db is not None else None
+        deleted = bool(del_fn(clean)) if callable(del_fn) else False
+        if callable(refresh_fn):
+            refresh_fn()
+        if var is not None and str(var.get() or "").strip() == clean:
+            var.set(default_value)
+        return deleted
+
+    def _show_mask_history_context_menu(self, event, delete_method_name, refresh_fn, var, default_value="", protected_values=()):
+        """Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar."""
+        prev_menu = getattr(self, "_history_ctx_menu", None)
+        if prev_menu is not None:
+            self._history_ctx_menu = None
+            try:
+                prev_menu.unpost()
+            except Exception:
+                pass
+        val = str(var.get() or "").strip() if var is not None else ""
+        if not val or val in protected_values:
+            return None
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_subscreens import register_subscreens_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
+        mgr = get_menu_manager()
+        register_subscreens_catalog(mgr.catalog)
+        ctx = MenuContext(
+            extra={
+                "value": val,
+                "on_delete": lambda v=val: self._delete_mask_history_value(
+                    v, delete_method_name, refresh_fn, var, default_value=default_value, protected_values=protected_values
+                ),
+            }
+        )
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "advanced_search", "mask_history_ctx", ctx=ctx, theme_dict=get_theme()
+        )
+        if menu is None:
+            return None
+        self._history_ctx_menu = menu
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+        return menu
+
+    def _bind_mask_history_context_menu(self, combo, delete_method_name, refresh_fn, var, default_value="", protected_values=()):
+        """Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar."""
+        if combo is None:
+            return
+
+        def _handler(e):
+            self._show_mask_history_context_menu(
+                e, delete_method_name, refresh_fn, var, default_value=default_value, protected_values=protected_values
+            )
+            return "break"
+
+        combo.bind("<Button-3>", _handler)

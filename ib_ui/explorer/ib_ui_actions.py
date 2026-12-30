@@ -3,7 +3,8 @@ import re
 import webbrowser
 from pathlib import Path
 from fnmatch import fnmatchcase
-from tkinter import filedialog, messagebox
+# from tkinter import filedialog, messagebox
+from tkinter import messagebox
 import customtkinter as ctk
 from ib_core.ib_format_utils import sort_file_list_items
 from ib_core.ib_mtp_service import MTPService
@@ -17,17 +18,23 @@ from ib_ui.dialogs.ib_shortcuts_dialog import ShortcutsDialog
 from ib_ui.dialogs.ib_analysis_list_dialog import AnalysisCategoryDialog
 from ib_ui.explorer.ib_breadcrumb_bar import render_breadcrumb_bar
 from ib_ui.explorer.ib_theme import APP_TITLE, __version__, apply_theme_to_app, get_color
+from ib_ui.explorer.ib_menu_actions_mixin import MobileExplorerMenuActionsMixin
 from ib_ui.explorer.ib_usb_actions_mixin import MobileExplorerUsbMixin
+from ib_ui.explorer.ib_wide_preview_mixin import MobileExplorerWidePreviewMixin
 from ib_core.ib_version_manager import VersionManager
 
 MANUAL_PROFILE_LABEL = "-- Anlık Seçim Modu (Manuel) --"
 
 
-class MobileExplorerActionsMixin(MobileExplorerUsbMixin):
+class MobileExplorerActionsMixin(MobileExplorerMenuActionsMixin, MobileExplorerUsbMixin, MobileExplorerWidePreviewMixin):
     """Ana ekranın profil, hedef dizin, maskeli seçim ve tablo sıralama etkileşimlerini yöneten Mixin sınıfı."""
 
     def load_saved_state(self):
-        """Veritabanındaki son seçili profili, temayı, yer imi çubuğunu ve gezinti sekmelerini arayüze yükler."""
+        """Veritabanındaki son seçili profili, temayı, tablo font boyutunu, yer imi çubuğunu ve gezinti sekmelerini arayüze yükler."""
+        from ib_ui.explorer.ib_file_type_colors import load_and_apply_file_type_rules
+        from ib_ui.explorer.ib_table_style import load_and_apply_table_font_size
+        load_and_apply_table_font_size(self.db)
+        load_and_apply_file_type_rules(self.db)
         saved_theme = self.db.get_setting("ui_theme", "dark")
         self.apply_ui_theme(saved_theme, save=False)
 
@@ -41,6 +48,17 @@ class MobileExplorerActionsMixin(MobileExplorerUsbMixin):
         if hasattr(self, "tabs_bar"):
             self.tabs_bar.load_saved_tabs()
 
+        if hasattr(self, "preview_pane") and hasattr(self.preview_pane, "reload_saved_widths"):
+            self.preview_pane.reload_saved_widths()
+
+        self._init_menu_manager_state()
+        self.double_click_own_viewer_enabled = (
+            self.db.get_setting("double_click_open_own_viewer", "0") == "1"
+        )
+
+        if hasattr(self, "restore_media_session_on_startup"):
+            self.after(200, self.restore_media_session_on_startup)
+
     def apply_ui_theme(self, theme_key, save=True):
         """Seçilen temayı (dark, light, nord, dracula) canlı uygular ve isteğe bağlı veritabanına kaydeder."""
         theme = apply_theme_to_app(self, theme_key)
@@ -49,6 +67,16 @@ class MobileExplorerActionsMixin(MobileExplorerUsbMixin):
         adv_dlg = getattr(self, "_adv_search_dialog", None)
         if adv_dlg is not None and adv_dlg.winfo_exists():
             adv_dlg.apply_theme(theme["key"])
+        media_ind = getattr(self, "_media_indicator", None)
+        if media_ind is not None:
+            media_ind.apply_theme(theme["key"])
+        media_dlg = getattr(self, "_media_player_dialog", None)
+        if media_dlg is not None:
+            try:
+                if media_dlg.winfo_exists():
+                    media_dlg.apply_theme(theme["key"])
+            except Exception:
+                pass
         if save and hasattr(self, "db"):
             self.db.set_setting("ui_theme", theme["key"])
             if hasattr(self, "set_status_text"):
@@ -70,6 +98,11 @@ class MobileExplorerActionsMixin(MobileExplorerUsbMixin):
         """Boş bir JSON editör penceresini düzenleme modunda açar."""
         from ib_ui.viewers.ib_json_viewer_dialog import JsonViewerDialog
         return JsonViewerDialog(self, file_path="", read_only=False)
+
+    def open_html_editor_dialog(self):
+        """Boş bir HTML editör penceresini iki bölmeli düzenleme modunda açar."""
+        from ib_editor.ib_html_editor_dialog import HtmlEditorDialog
+        return HtmlEditorDialog(self, file_path="", read_only=False)
 
     def open_advanced_search_dialog(self):
         """Disk ve USB ortamları için bağımsız Gelişmiş Arama penceresini açar veya öne getirir."""
@@ -284,7 +317,7 @@ class MobileExplorerActionsMixin(MobileExplorerUsbMixin):
         if not prof:
             messagebox.showinfo(
                 "Bilgi",
-                "Düzenlemek için lütfen sağ üstteki 'Profili' listesinden kayıtlı bir profil seçin veya '➕ Yeni' butonuna tıklayın."
+                "Düzenlemek için lütfen sağ üstteki 'Profil' listesinden kayıtlı bir profil seçin veya sağ tıklayıp 'Yeni Yedekleme Profili...' seçeneğini kullanın."
             )
             return
         ProfileDialog(
@@ -509,88 +542,109 @@ class MobileExplorerActionsMixin(MobileExplorerUsbMixin):
             parent=self
         )
 
-    def export_profiles_json_action(self):
-        """Kayıtlı yedekleme profillerini kullanıcının seçtiği JSON dosyasına dışa aktarır."""
-        out_path = filedialog.asksaveasfilename(
-            title="Yedekleme Profillerini Dışa Aktar",
-            defaultextension=".json",
-            initialfile="ib_profiller.json",
-            filetypes=[("JSON Dosyası", "*.json")],
-            parent=self,
-        )
-        if not out_path:
-            return
-        try:
-            count = self.db.export_profiles_to_json(out_path)
-            messagebox.showinfo("Dışa Aktarım Tamamlandı", f"✅ {count} profil başarıyla dışa aktarıldı:\n{out_path}", parent=self)
-        except Exception as exc:
-            messagebox.showerror("Dışa Aktarım Hatası", f"Profiller dışa aktarılamadı:\n{exc}", parent=self)
+    # def export_profiles_json_action(self):
+    #     """Kayıtlı yedekleme profillerini kullanıcının seçtiği JSON dosyasına dışa aktarır."""
+    #     out_path = filedialog.asksaveasfilename(
+    #         title="Yedekleme Profillerini Dışa Aktar",
+    #         defaultextension=".json",
+    #         initialfile="ib_profiller.json",
+    #         filetypes=[("JSON Dosyası", "*.json")],
+    #         parent=self,
+    #     )
+    #     if not out_path:
+    #         return
+    #     try:
+    #         count = self.db.export_profiles_to_json(out_path)
+    #         messagebox.showinfo("Dışa Aktarım Tamamlandı", f"✅ {count} profil başarıyla dışa aktarıldı:\n{out_path}", parent=self)
+    #     except Exception as exc:
+    #         messagebox.showerror("Dışa Aktarım Hatası", f"Profiller dışa aktarılamadı:\n{exc}", parent=self)
 
-    def import_profiles_json_action(self):
-        """JSON dosyasındaki yedekleme profillerini onay alarak veritabanına içe aktarır."""
-        in_path = filedialog.askopenfilename(
-            title="Yedekleme Profillerini İçe Aktar",
-            filetypes=[("JSON Dosyası", "*.json")],
-            parent=self,
-        )
-        if not in_path:
-            return
-        overwrite = messagebox.askyesno(
-            "Çakışma Politikası",
-            "Aynı ada sahip mevcut profiller varsa JSON dosyasındaki ayarlarla güncellensin mi?\n\n"
-            "(Hayır derseniz mevcut profiller korunup yalnızca yeni profiller eklenir.)",
-            parent=self,
-        )
-        try:
-            from ib_core.ib_template_engine import inspect_profiles_json_python_rules
-            py_rule_profiles = inspect_profiles_json_python_rules(in_path)
-            allow_py = True
-            if py_rule_profiles:
-                listed = "\n".join(f"• {p}" for p in py_rule_profiles[:8])
-                allow_py = bool(messagebox.askyesno(
-                    "Güvenlik Uyarısı — Python Hedef Kuralı",
-                    "İçe aktarılan JSON dosyasında dinamik Python kuralı içeren profiller bulundu:\n\n"
-                    f"{listed}\n\n"
-                    "Bu profillerin Python kurallarını etkin tutmak istiyor musunuz?\n"
-                    "(Hayır derseniz profiller güvenli olarak Python kuralları devre dışı bırakılarak aktarılır.)",
-                    icon="warning",
-                    parent=self,
-                ))
-            imported, skipped = self.db.import_profiles_from_json(
-                in_path, overwrite=overwrite, allow_python_rules=allow_py
-            )
-            self.refresh_profiles_combo(show_warning=False)
-            messagebox.showinfo(
-                "İçe Aktarım Tamamlandı",
-                f"✅ İçe aktarılan profil: {imported}\n⚪ Atlanan profil: {skipped}",
-                parent=self,
-            )
-        except Exception as exc:
-            messagebox.showerror("İçe Aktarım Hatası", f"Profiller içe aktarılamadı:\n{exc}", parent=self)
+    # def import_profiles_json_action(self):
+    #     """JSON dosyasındaki yedekleme profillerini onay alarak veritabanına içe aktarır."""
+    #     in_path = filedialog.askopenfilename(
+    #         title="Yedekleme Profillerini İçe Aktar",
+    #         filetypes=[("JSON Dosyası", "*.json")],
+    #         parent=self,
+    #     )
+    #     if not in_path:
+    #         return
+    #     overwrite = messagebox.askyesno(
+    #         "Çakışma Politikası",
+    #         "Aynı ada sahip mevcut profiller varsa JSON dosyasındaki ayarlarla güncellensin mi?\n\n"
+    #         "(Hayır derseniz mevcut profiller korunup yalnızca yeni profiller eklenir.)",
+    #         parent=self,
+    #     )
+    #     try:
+    #         from ib_core.ib_template_engine import inspect_profiles_json_python_rules
+    #         py_rule_profiles = inspect_profiles_json_python_rules(in_path)
+    #         allow_py = True
+    #         if py_rule_profiles:
+    #             listed = "\n".join(f"• {p}" for p in py_rule_profiles[:8])
+    #             allow_py = bool(messagebox.askyesno(
+    #                 "Güvenlik Uyarısı — Python Hedef Kuralı",
+    #                 "İçe aktarılan JSON dosyasında dinamik Python kuralı içeren profiller bulundu:\n\n"
+    #                 f"{listed}\n\n"
+    #                 "Bu profillerin Python kurallarını etkin tutmak istiyor musunuz?\n"
+    #                 "(Hayır derseniz profiller güvenli olarak Python kuralları devre dışı bırakılarak aktarılır.)",
+    #                 icon="warning",
+    #                 parent=self,
+    #             ))
+    #         imported, skipped = self.db.import_profiles_from_json(
+    #             in_path, overwrite=overwrite, allow_python_rules=allow_py
+    #         )
+    #         self.refresh_profiles_combo(show_warning=False)
+    #         messagebox.showinfo(
+    #             "İçe Aktarım Tamamlandı",
+    #             f"✅ İçe aktarılan profil: {imported}\n⚪ Atlanan profil: {skipped}",
+    #             parent=self,
+    #         )
+    #     except Exception as exc:
+    #         messagebox.showerror("İçe Aktarım Hatası", f"Profiller içe aktarılamadı:\n{exc}", parent=self)
 
     def toggle_bookmarks_bar(self):
         """Hızlı Yer İmleri çubuğunu gösterir veya gizler ve tercihi kaydeder."""
         if hasattr(self, "db") and hasattr(self, "show_bookmarks_var"):
             self.db.set_setting("show_bookmarks_bar", "1" if self.show_bookmarks_var.get() else "0")
+        if getattr(self, "_wide_preview_active", False):
+            if getattr(self, "_wide_preview_prev_state", None) is not None and hasattr(self, "show_bookmarks_var"):
+                self._wide_preview_prev_state["bookmarks_visible"] = bool(self.show_bookmarks_var.get())
+            return
         if hasattr(self, "bookmarks_bar"):
             if self.show_bookmarks_var.get():
                 self.bookmarks_bar.pack(fill="x", padx=6, pady=(0, 4), before=self.explorer_frame)
             else:
                 self.bookmarks_bar.pack_forget()
+        if hasattr(self, "sync_media_indicator_placement"):
+            self.sync_media_indicator_placement()
 
-    def _toggle_preview_shortcut(self):
+    def _toggle_preview_shortcut(self, event=None):
         """Ctrl+Q kısayolu ile ön izleme onay değişkenini tersine çevirip paneli açar/kapatır."""
+        if event is not None and (getattr(event, "state", 0) & 0x0001):
+            return None
+        if getattr(self, "_wide_preview_active", False):
+            if getattr(self, "_wide_preview_prev_state", None) is not None:
+                self._wide_preview_prev_state["preview_open"] = False
+            self.toggle_wide_preview_mode(force_state=False)
+            return "break"
         if hasattr(self, "show_preview_var"):
             self.show_preview_var.set(not self.show_preview_var.get())
             self.toggle_preview_pane()
+        return "break"
 
     def toggle_preview_pane(self):
         """Sağ kenardaki Hızlı Ön İzleme bölmesini açar veya kapatır (Ctrl+Q)."""
         is_open = bool(getattr(self, "show_preview_var", None) and self.show_preview_var.get())
+        if getattr(self, "_wide_preview_active", False) and not is_open:
+            if getattr(self, "_wide_preview_prev_state", None) is not None:
+                self._wide_preview_prev_state["preview_open"] = False
+            self.toggle_wide_preview_mode(force_state=False)
+            return
         if hasattr(self, "preview_toggle_btn"):
             self.preview_toggle_btn.configure(fg_color="#1f538d" if is_open else "#37474f")
         if hasattr(self, "preview_pane"):
             if is_open:
+                if hasattr(self.preview_pane, "set_wide_mode") and not getattr(self, "_wide_preview_active", False):
+                    self.preview_pane.set_wide_mode(False)
                 self.preview_pane.pack(side="right", fill="y", padx=(5, 0), before=self.file_list_frame)
                 self.after(30, self.preview_pane.update_preview_now)
                 if hasattr(self, "file_list"):

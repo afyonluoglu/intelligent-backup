@@ -1,3 +1,4 @@
+import atexit
 import hashlib
 import logging
 from logging.handlers import RotatingFileHandler
@@ -8,6 +9,25 @@ import threading
 _LOGGER_LOCK = threading.Lock()
 _ROOT_LOGGERS = {}
 _CONFIGURED_LOGGERS = {}
+
+
+class _DurableRotatingFileHandler(RotatingFileHandler):
+    """Her log kaydından sonra flush ve os.fsync ile verinin diske yazılmasını garanti eden handler."""
+
+    def _sync_to_disk(self) -> None:
+        """Aktif log akışını tamponlardan boşaltıp işletim sistemi düzeyinde diske yazar."""
+        try:
+            self.flush()
+            stream = getattr(self, "stream", None)
+            if stream is not None and not getattr(stream, "closed", True):
+                os.fsync(stream.fileno())
+        except (OSError, ValueError, AttributeError):
+            pass
+
+    def emit(self, record) -> None:
+        """Log kaydını yazar ve hemen ardından diske senkronlar."""
+        super().emit(record)
+        self._sync_to_disk()
 
 
 def _is_dir_writable(dir_path):
@@ -65,7 +85,7 @@ def _get_or_create_root_logger(target_path, is_default=False):
     if not root_logger.handlers:
         try:
             os.makedirs(os.path.dirname(target_path), exist_ok=True)
-            handler = RotatingFileHandler(
+            handler = _DurableRotatingFileHandler(
                 target_path,
                 maxBytes=2 * 1024 * 1024,
                 backupCount=3,
@@ -103,6 +123,25 @@ def get_logger(name="intelligent_backup", log_path=None):
 
         _CONFIGURED_LOGGERS[cache_key] = logger
         return logger
+
+
+def flush_all_loggers() -> None:
+    """Açık tüm kök logger handler tamponlarını diske boşaltıp senkronlar."""
+    with _LOGGER_LOCK:
+        loggers = list(_ROOT_LOGGERS.values())
+    for root_logger in loggers:
+        for h in list(root_logger.handlers):
+            try:
+                sync_fn = getattr(h, "_sync_to_disk", None)
+                if callable(sync_fn):
+                    sync_fn()
+                else:
+                    h.flush()
+            except Exception:
+                pass
+
+
+atexit.register(flush_all_loggers)
 
 
 def close_logger_handlers(log_path=None):

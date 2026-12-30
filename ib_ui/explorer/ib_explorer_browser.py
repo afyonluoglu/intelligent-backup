@@ -248,16 +248,16 @@ class MobileExplorerBrowserMixin(MobileExplorerNavigationMixin):
         """Sol TreeView'de klasör seçildiğinde sağ panelde klasör içeriğini ve dosya boyutlarını listeler."""
         selected = self.folder_tree.selection()
         if not selected:
-            return
+            return False
 
         item_id = selected[0]
         if event is not None and getattr(self, "_ignore_next_tree_select_node", None) == item_id:
             self._ignore_next_tree_select_node = None
-            return
+            return None
         self._ignore_next_tree_select_node = None
 
         folder_path = self.get_folder_path_from_tree(item_id)
-        self._load_folder_by_parts(folder_path)
+        return self._load_folder_by_parts(folder_path)
 
     def get_folder_path_from_tree(self, item_id):
         """TreeView düğümünden tam klasör yolunu liste olarak oluşturur."""
@@ -272,11 +272,47 @@ class MobileExplorerBrowserMixin(MobileExplorerNavigationMixin):
             current = self.folder_tree.parent(current)
         return path_parts
 
+    def _resolve_local_shell_fallback(self, path_parts):
+        """Yerelleştirilmiş klasör adı ve noktalı/gizli alt klasör birleşimlerinde yerel COM klasör nesnesini disk üzerinden çözümler."""
+        if not path_parts or not getattr(self, "shell", None):
+            return None
+        drive_letter = MTPService.extract_drive_letter(path_parts[0])
+        if not drive_letter:
+            return None
+
+        sub_parts = [str(p) for p in path_parts[1:] if p]
+        cur_dir = f"{drive_letter.upper()}:\\"
+        folder_obj = self.shell.Namespace(cur_dir)
+        for idx, part in enumerate(sub_parts):
+            if not folder_obj:
+                return None
+            cur_path = getattr(getattr(folder_obj, "Self", None), "Path", "") or cur_dir
+            if cur_path and os.path.isdir(cur_path):
+                cand_full = os.path.normpath(os.path.join(cur_path, *sub_parts[idx:]))
+                if os.path.isdir(cand_full):
+                    direct_ns = self.shell.Namespace(cand_full)
+                    if direct_ns:
+                        return direct_ns
+                cand_step = os.path.normpath(os.path.join(cur_path, part))
+                if os.path.isdir(cand_step):
+                    folder_obj = self.shell.Namespace(cand_step)
+                    cur_dir = cand_step
+                    continue
+            next_obj = MTPService._find_child_folder(folder_obj, part)
+            if not next_obj:
+                return None
+            folder_obj = next_obj
+            cur_dir = getattr(getattr(folder_obj, "Self", None), "Path", "") or cur_dir
+        return folder_obj
+
     def get_folder_object(self, path_parts):
         """Klasör yolundan COM folder objesi alır."""
         if not self.shell:
             self.shell = win32com.client.Dispatch("Shell.Application")
-        return MTPService.resolve_folder_object(self.shell, self.current_device, path_parts)
+        folder_obj = MTPService.resolve_folder_object(self.shell, self.current_device, path_parts)
+        if folder_obj is None:
+            folder_obj = self._resolve_local_shell_fallback(path_parts)
+        return folder_obj
 
     def load_folder_contents(self, folder):
         """Klasör içeriğini ve her dosyanın boyutunu sağ paneldeki tabloda gösterir."""
@@ -340,12 +376,9 @@ class MobileExplorerBrowserMixin(MobileExplorerNavigationMixin):
             "parent_up" if item.get("is_parent_nav")
             else ("folder" if item.get("is_folder") else IconProvider.get_icon_key_for_filename(item.get("name", "")))
         )
-        row_tags = {
-            "python": ("row_python",),
-            "markdown": ("row_markdown",),
-            "json": ("row_json",),
-            "word": ("row_word",),
-        }.get(ik, ())
+        from ib_ui.explorer.ib_file_type_colors import get_tags_for_filename
+        is_dir_or_nav = bool(item.get("is_folder") or item.get("is_parent_nav"))
+        row_tags = get_tags_for_filename(item.get("name", ""), is_folder=is_dir_or_nav)
         row_id = self.file_list.insert(
             "",
             "end",

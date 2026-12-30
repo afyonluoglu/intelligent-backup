@@ -3,7 +3,7 @@
 from datetime import datetime
 import html
 import re
-from ib_ui.viewers.ib_markdown_renderer import ALERT_STYLES, EMOJI_MAP, _slugify
+from ib_core.ib_md_constants import ALERT_STYLES, EMOJI_MAP, _slugify
 from ib_ui.viewers.ib_md_html_helpers import (
     collect_html_p_block,
     github_slugify,
@@ -303,6 +303,12 @@ def _render_inline_html(text, base_dir=""):
     # Satır içi <code> ve izinli güvenli HTML etiketlerini (* / _ işleminden önce) koru
     raw = re.sub(r"`([^`]+)`", lambda m: _stash_protected(f"<code>{html.escape(m.group(1), quote=False)}</code>"), raw)
     raw = re.sub(
+        r"<(code|kbd)>(.*?)</\1>",
+        lambda m: _stash_protected(f"<{m.group(1).lower()}>{html.escape(m.group(2), quote=False)}</{m.group(1).lower()}>"),
+        raw,
+        flags=re.I | re.S,
+    )
+    raw = re.sub(
         r"<span\s+style=([\"'])(color\s*:\s*#[0-9a-fA-F]{3,6}|color\s*:\s*[a-zA-Z]+)\1\s*>(.*?)</span>",
         lambda m: _stash_protected(f'<span style="{m.group(2)}">{html.escape(m.group(3), quote=False)}</span>'),
         raw,
@@ -319,8 +325,9 @@ def _render_inline_html(text, base_dir=""):
     for sc, glyph in EMOJI_MAP.items():
         if sc in escaped:
             escaped = escaped.replace(sc, glyph)
-    # İzinli güvenli HTML biçim etiketlerini geri aç (<u>, <sub>, <sup>)
-    escaped = re.sub(r"&lt;(/?(?:u|sub|sup))&gt;", r"<\1>", escaped, flags=re.I)
+    # İzinli güvenli HTML biçim etiketlerini ve satır sonlarını geri aç
+    escaped = re.sub(r"&lt;(/?(?:u|sub|sup|b|strong|i|em|del|s))&gt;", r"<\1>", escaped, flags=re.I)
+    escaped = re.sub(r"&lt;br\s*/?&gt;", "<br>", escaped, flags=re.I)
 
     def _md_img_repl(match):
         alt_t = html.escape(match.group(1), quote=True)

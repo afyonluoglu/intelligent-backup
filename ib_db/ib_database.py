@@ -3,6 +3,7 @@ import json
 import sqlite3
 from datetime import datetime
 from ib_db.ib_db_profiles import DatabaseProfilesMixin
+from ib_db.ib_db_menu_modes import DatabaseMenuModesMixin
 from ib_db.ib_db_usb import DatabaseUsbMixin
 from ib_db.ib_src_db import DatabaseSearchMixin
 from ib_core.ib_logger import get_app_data_dir
@@ -20,10 +21,10 @@ class _ClosingConnection(sqlite3.Connection):
             self.close()
 
 
-class BackupDatabase(DatabaseProfilesMixin, DatabaseUsbMixin, DatabaseSearchMixin):
+class BackupDatabase(DatabaseProfilesMixin, DatabaseMenuModesMixin, DatabaseUsbMixin, DatabaseSearchMixin):
     """Yedekleme profillerini, kuralları, kayıtlı USB kimliklerini ve kopyalama geçmişini SQLite veritabanında yöneten sınıf."""
 
-    SCHEMA_VERSION = 9
+    SCHEMA_VERSION = 10
 
     def __init__(self, db_path=None):
         """Veritabanı bağlantısını başlatır ve tabloları oluşturur."""
@@ -158,6 +159,7 @@ class BackupDatabase(DatabaseProfilesMixin, DatabaseUsbMixin, DatabaseSearchMixi
             self._backfill_missing_rule_names(cursor)
             self._init_usb_schema(cursor)
             self._init_search_schema(cursor)
+            self._init_menu_modes_schema(cursor)
 
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS backup_sessions (

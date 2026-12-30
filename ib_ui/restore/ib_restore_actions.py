@@ -15,21 +15,28 @@ class RestoreActionsMixin:
     """Geri Dön penceresinde eski versiyon silme, geri yükleme ve oturum açıklaması aksiyonlarını yöneten Mixin sınıfı."""
 
     def show_sessions_context_menu(self, event):
-        """Geri Dön tarih tablosunda sağ tıklandığında 'Yedek için Açıklama Hazırla' menüsünü açar."""
+        """Geri Dön tarih tablosunda sağ tıklandığında MenuBuilder üzerinden oturum menüsünü açar."""
+        from ib_core.ib_menu_catalog import MenuContext
+        from ib_core.ib_menu_catalog_subscreens import register_subscreens_catalog
+        from ib_core.ib_menu_manager import get_menu_manager
+        from ib_ui.explorer.ib_menu_builder import MenuBuilder
+        from ib_ui.explorer.ib_theme import get_theme
+
         rid = self.sessions_tree.identify_row(event.y)
         if not rid or rid not in self.session_row_map:
             return
         if rid not in self.sessions_tree.selection():
             self.sessions_tree.selection_set(rid)
             self.on_session_selected(None)
-        menu = Menu(
-            self, tearoff=0, background="#232730", foreground="#e6edf3",
-            activebackground="#1f538d", activeforeground="#ffffff", font=("Segoe UI", 11),
+        mgr = getattr(self, "menu_manager", None) or getattr(
+            getattr(self, "master", None), "menu_manager", None
+        ) or get_menu_manager(db=getattr(self, "db", None))
+        register_subscreens_catalog(mgr.catalog)
+        menu = MenuBuilder(manager=mgr, catalog=mgr.catalog).build_context_menu(
+            self, "restore_dialog", "sessions_ctx", ctx=MenuContext(extra={"rid": rid}), theme_dict=get_theme()
         )
-        menu.add_command(
-            label="📝 Yedek için Açıklama Hazırla",
-            command=lambda target_rid=rid: self.open_selected_session_notes_dialog(target_rid),
-        )
+        if menu is None:
+            return
         self.sessions_context_menu = menu
         try:
             menu.tk_popup(event.x_root, event.y_root)

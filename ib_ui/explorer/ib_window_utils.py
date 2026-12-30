@@ -400,6 +400,10 @@ class WidgetTooltip:
         self._watch_id = None
         self._tip_win = None
         self._bind_targets()
+        try:
+            widget._ib_tooltip = self
+        except Exception:
+            pass
 
     def _bind_targets(self):
         """CTkButton gibi bileşik widget'larda iç kanvas/etiket geçişlerinde kırpışmayı önlemek için tüm alt öğeleri bağlar."""
@@ -440,6 +444,9 @@ class WidgetTooltip:
 
     def _on_enter(self, _event=None):
         """Fare widget üzerine geldiğinde varsa başka açık/bekleyen ipuçlarını kapatıp yenisini zamanlar."""
+        dd = getattr(self.widget, "_dropdown_menu", None)
+        if dd is not None and dd.winfo_exists() and dd.winfo_ismapped():
+            return
         pending = WidgetTooltip._pending_tooltip
         if pending is not None and pending is not self:
             pending._cancel_timers()
@@ -483,6 +490,9 @@ class WidgetTooltip:
         self._after_id = None
         if WidgetTooltip._pending_tooltip is self:
             WidgetTooltip._pending_tooltip = None
+        dd = getattr(self.widget, "_dropdown_menu", None)
+        if dd is not None and dd.winfo_exists() and dd.winfo_ismapped():
+            return
         if not self._is_pointer_inside_widget():
             return
         self.show_now(start_watchdog=True)
