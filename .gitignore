@@ -24,6 +24,10 @@ build/
 *.exe
 *.bak
 
+# Batch and Backup files 
+*.bat
+*.zip
+
 # Ignore original install package and "required libraries" list
 # !intelligent_backup_install.exe < Bu dosya RELEASES bölümüne manuel ekleniyor
 !requirements.txt
@@ -33,10 +37,6 @@ build/
 *.py[cod]
 *$py.class
 *.so
-
-# Batch and Backup files 
-*.bat
-*.zip
 
 # Temporary dir, subdirs and its files, other project files 
 TEMP/
