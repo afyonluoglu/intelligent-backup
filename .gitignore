@@ -27,7 +27,7 @@ build/
 # Ignore original install package and "required libraries" list
 # !intelligent_backup_install.exe < Bu dosya RELEASES bölümüne manuel ekleniyor
 !requirements.txt
-!ibc.*
+!ibc.bat
 
 # Python bytecode files
 *.py[cod]
