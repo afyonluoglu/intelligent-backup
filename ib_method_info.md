@@ -471,6 +471,19 @@ Uygulama tüm kalıcı ayarlarını, profillerini, USB donanım kimliklerini, ar
 
 ## MODÜL VE YÖNTEM DETAYLARI
 
+### [ib_cli_main.py](ib_cli_main.py)
+
+**Modül Tanımı:** Intelligent Backup GUI'siz dosya dönüştürme CLI giriş noktası (ibc.bat / ibc.exe).
+
+#### Bağımsız Fonksiyonlar
+
+* **`main(argv)`**
+  * **İşlevi:** Komut satırı argümanlarını tkinter/SingleInstanceLock yüklemeden convert motoruna iletir.
+  * **Parametreler:**
+    * `argv`: argv parametre işlevi. Komut satırı argümanlarını tkinter/SingleInstanceLock yüklemeden convert motoruna iletir.
+
+---
+
 ### [__init__.py](__init__.py)
 
 **Modül Tanımı:** Alt paket dizinlerinin (ib_core, ib_db, ib_editor, ib_tests, ib_ui vb.) Python paketi olarak tanınmasını sağlayan paket başlatıcı modülüdür.
@@ -710,6 +723,8 @@ Toplu yedekleme sonunda her profil için özet tabloya işlenen durum kaydı.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_build_usb_snapshot_from_devices(device_list)`**
   * **İşlevi:** Cihaz listesindeki usb_identity kayıtlarından bağlı USB haritası oluşturur.
   * **Parametreler:**
@@ -881,6 +896,705 @@ Toplu yedekleme sonunda her profil için özet tabloya işlenen durum kaydı.
 
 ---
 
+### [ib_converter_batch.py](ib_converter_batch.py)
+
+**Modül Tanımı:** Toplu (batch) dosya çevrimi, wildcard genişletme, hiyerarşi koruma, çoktan-teke birleştirme ve çakışma yönetimi.
+
+#### `PlannedOperation` (Sınıf)
+
+Çalıştırılmaya veya --dry-run ile önizlenmeye hazır tekil/çoktan-teke dönüşüm planı.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
+* **`_same_abs_path(path_a, path_b)`**
+  * **İşlevi:** İki yolun aynı fiziksel dosyayı gösterip göstermediğini kontrol eder.
+  * **Parametreler:**
+    * `path_a`: path_a parametre işlevi. İki yolun aynı fiziksel dosyayı gösterip göstermediğini kontrol eder.
+    * `path_b`: path_b parametre işlevi. İki yolun aynı fiziksel dosyayı gösterip göstermediğini kontrol eder.
+
+* **`_is_dir_like_target(raw_target)`**
+  * **İşlevi:** Hedef dizenin bir klasör yolunu ifade edip etmediğini uzantı ve ayraçlardan belirler.
+  * **Parametreler:**
+    * `raw_target`: raw_target parametre işlevi. Hedef dizenin bir klasör yolunu ifade edip etmediğini uzantı ve ayraçlardan belirler.
+
+* **`_parse_from_filter(from_ext)`**
+  * **İşlevi:** from filtresindeki tek veya virgülle ayrılmış uzantıları normalize edilmiş kümeye dönüştürür.
+  * **Parametreler:**
+    * `from_ext`: from_ext parametre işlevi. --from filtresindeki tek veya virgülle ayrılmış uzantıları normalize edilmiş kümeye dönüştürür.
+
+* **`_wildcard_base_root(pattern)`**
+  * **İşlevi:** Joker karakter içeren bir yol deseninin sabit üst klasör kökünü döndürür.
+  * **Parametreler:**
+    * `pattern`: pattern parametre işlevi. Joker karakter içeren bir yol deseninin sabit üst klasör kökünü döndürür.
+
+* **`split_cli_paths_and_target(paths, output_arg, to_ext)`**
+  * **İşlevi:** Konumsal CLI yol listesini (kaynak_girdileri, hedef_argümanı) ikilisine ayrıştırır.
+  * **Parametreler:**
+    * `paths`: paths parametre işlevi. Konumsal CLI yol listesini (kaynak_girdileri, hedef_argümanı) ikilisine ayrıştırır.
+    * `output_arg`: output_arg parametre işlevi. Konumsal CLI yol listesini (kaynak_girdileri, hedef_argümanı) ikilisine ayrıştırır.
+    * `to_ext`: to_ext parametre işlevi. Konumsal CLI yol listesini (kaynak_girdileri, hedef_argümanı) ikilisine ayrıştırır.
+
+* **`expand_source_inputs(raw_sources, from_ext, recursive, registry, target_ext, options)`**
+  * **İşlevi:** Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+  * **Parametreler:**
+    * `raw_sources`: raw_sources parametre işlevi. Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+    * `from_ext`: from_ext parametre işlevi. Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+    * `recursive`: recursive parametre işlevi. Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+    * `registry`: registry parametre işlevi. Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+    * `target_ext`: target_ext parametre işlevi. Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+    * `options`: options parametre işlevi. Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
+
+* **`resolve_conflict_path(dest_path, on_conflict, reserved_paths)`**
+  * **İşlevi:** Hedef dosya çakışmasını rename/skip/overwrite politikasına göre çözer.
+  * **Parametreler:**
+    * `dest_path`: dest_path parametre işlevi. Hedef dosya çakışmasını rename/skip/overwrite politikasına göre çözer.
+    * `on_conflict`: on_conflict parametre işlevi. Hedef dosya çakışmasını rename/skip/overwrite politikasına göre çözer.
+    * `reserved_paths`: reserved_paths parametre işlevi. Hedef dosya çakışmasını rename/skip/overwrite politikasına göre çözer.
+
+* **`plan_batch_operations(raw_sources, target_arg, to_ext, from_ext, recursive, on_conflict, registry, options)`**
+  * **İşlevi:** Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+  * **Parametreler:**
+    * `raw_sources`: raw_sources parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `target_arg`: target_arg parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `to_ext`: to_ext parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `from_ext`: from_ext parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `recursive`: recursive parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `on_conflict`: on_conflict parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `registry`: registry parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+    * `options`: options parametre işlevi. Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
+
+* **`_run_many_to_one(op, options)`**
+  * **İşlevi:** Çoklu görsel veya çoklu PDF dosyalarını tek hedef PDF'te (gerekirse atomik) birleştirir.
+  * **Parametreler:**
+    * `op`: op parametre işlevi. Çoklu görsel veya çoklu PDF dosyalarını tek hedef PDF'te (gerekirse atomik) birleştirir.
+    * `options`: options parametre işlevi. Çoklu görsel veya çoklu PDF dosyalarını tek hedef PDF'te (gerekirse atomik) birleştirir.
+
+* **`_run_single_with_atomic_guard(op, options, reg)`**
+  * **İşlevi:** Tekli dönüşümü çalıştırır; kaynak=hedef OVERWRITE durumunda geçici dosya ile atomik değiştirir.
+  * **Parametreler:**
+    * `op`: op parametre işlevi. Tekli dönüşümü çalıştırır; kaynak=hedef OVERWRITE durumunda geçici dosya ile atomik değiştirir.
+    * `options`: options parametre işlevi. Tekli dönüşümü çalıştırır; kaynak=hedef OVERWRITE durumunda geçici dosya ile atomik değiştirir.
+    * `reg`: reg parametre işlevi. Tekli dönüşümü çalıştırır; kaynak=hedef OVERWRITE durumunda geçici dosya ile atomik değiştirir.
+
+* **`_needs_serial_lock(op, options)`**
+  * **İşlevi:** Windows WinRT OCR veya iş parçacığına duyarlı görevler için seri kilit gerekip gerekmediğini döndürür.
+  * **Parametreler:**
+    * `op`: op parametre işlevi. Windows WinRT OCR veya iş parçacığına duyarlı görevler için seri kilit gerekip gerekmediğini döndürür.
+    * `options`: options parametre işlevi. Windows WinRT OCR veya iş parçacığına duyarlı görevler için seri kilit gerekip gerekmediğini döndürür.
+
+* **`_execute_single_operation(op, options, reg)`**
+  * **İşlevi:** Tek bir planlanmış dönüşüm görevini hata izolasyonu ve OCR seri kilidiyle çalıştırır.
+  * **Parametreler:**
+    * `op`: op parametre işlevi. Tek bir planlanmış dönüşüm görevini hata izolasyonu ve OCR seri kilidiyle çalıştırır.
+    * `options`: options parametre işlevi. Tek bir planlanmış dönüşüm görevini hata izolasyonu ve OCR seri kilidiyle çalıştırır.
+    * `reg`: reg parametre işlevi. Tek bir planlanmış dönüşüm görevini hata izolasyonu ve OCR seri kilidiyle çalıştırır.
+
+* **`_tally_result(summary, res)`**
+  * **İşlevi:** Tekil dönüşüm sonucunu BatchSummary sayaçlarına işler.
+  * **Parametreler:**
+    * `summary`: summary parametre işlevi. Tekil dönüşüm sonucunu BatchSummary sayaçlarına işler.
+    * `res`: res parametre işlevi. Tekil dönüşüm sonucunu BatchSummary sayaçlarına işler.
+
+* **`execute_batch_operations(operations, options, registry, on_progress)`**
+  * **İşlevi:** Planlanan dönüşüm/birleştirme işlemlerini (--dry-run ve çakışma aksiyonlarına uyarak) yürütür.
+  * **Parametreler:**
+    * `operations`: operations parametre işlevi. Planlanan dönüşüm/birleştirme işlemlerini (--workers paralel ve OCR korumalı) yürütür.
+    * `options`: options parametre işlevi. Planlanan dönüşüm/birleştirme işlemlerini (--workers paralel ve OCR korumalı) yürütür.
+    * `registry`: registry parametre işlevi. Planlanan dönüşüm/birleştirme işlemlerini (--workers paralel ve OCR korumalı) yürütür.
+    * `on_progress`: on_progress parametre işlevi. Planlanan dönüşüm/birleştirme işlemlerini (--workers paralel ve OCR korumalı) yürütür.
+
+---
+
+### [ib_converter_cli.py](ib_converter_cli.py)
+
+**Modül Tanımı:** Intelligent Backup tekli ve toplu CLI dosya dönüştürme komutu ('convert') ayrıştırıcısı ve çalıştırıcısı.
+
+#### Bağımsız Fonksiyonlar
+
+* **`parse_resize_arg(raw)`**
+  * **İşlevi:** '--resize WxH' değerini (genişlik, yükseklik) tuple'ına çevirir; boşsa None döndürür.
+  * **Parametreler:**
+    * `raw`: raw parametre işlevi. '--resize WxH' değerini (genişlik, yükseklik) tuple'ına çevirir; boşsa None döndürür.
+
+* **`parse_convert_args(argv)`**
+  * **İşlevi:** 'convert' alt komutu argümanlarını (tekli, toplu, zincirli ve format-özel bayraklar) ayrıştırır.
+  * **Parametreler:**
+    * `argv`: argv parametre işlevi. 'convert' alt komutu argümanlarını (tekli, toplu, zincirli ve format-özel bayraklar) ayrıştırır.
+
+* **`resolve_single_target_path(src_path, target_arg, to_ext)`**
+  * **İşlevi:** Kaynak dosya, opsiyonel hedef yol ve --to uzantısından kesin (hedef_yol, hedef_uzantı) çiftini üretir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Kaynak dosya, opsiyonel hedef yol ve --to uzantısından kesin (hedef_yol, hedef_uzantı) çiftini üretir.
+    * `target_arg`: target_arg parametre işlevi. Kaynak dosya, opsiyonel hedef yol ve --to uzantısından kesin (hedef_yol, hedef_uzantı) çiftini üretir.
+    * `to_ext`: to_ext parametre işlevi. Kaynak dosya, opsiyonel hedef yol ve --to uzantısından kesin (hedef_yol, hedef_uzantı) çiftini üretir.
+
+* **`_format_outputs_desc(outputs)`**
+  * **İşlevi:** Çıktı dosya listesini konsolda okunaklı kısa metne çevirir.
+  * **Parametreler:**
+    * `outputs`: outputs parametre işlevi. Çıktı dosya listesini konsolda okunaklı kısa metne çevirir.
+
+* **`_parse_redact_custom(raw_list)`**
+  * **İşlevi:** redact-custom değerlerini virgül/noktalı virgülle ayırıp tekilleştirilmiş tuple döndürür.
+  * **Parametreler:**
+    * `raw_list`: raw_list parametre işlevi. --redact-custom değerlerini virgül/noktalı virgülle ayırıp tekilleştirilmiş tuple döndürür.
+
+* **`format_supported_formats_table(info)`**
+  * **İşlevi:** Desteklenen doğrudan/zincirli dönüşüm rotalarını ve bayrakları okunaklı Türkçe tablo olarak biçimlendirir.
+  * **Parametreler:**
+    * `info`: info parametre işlevi. Desteklenen doğrudan/zincirli dönüşüm rotalarını ve bayrakları okunaklı Türkçe tablo olarak biçimlendirir.
+
+* **`build_json_report_payload(summary, exit_code, options, errors)`**
+  * **İşlevi:** Toplu dönüşüm sonucu ve çıkış kodundan otomasyon dostu JSON rapor sözlüğü üretir.
+  * **Parametreler:**
+    * `summary`: summary parametre işlevi. Toplu dönüşüm sonucu ve çıkış kodundan otomasyon dostu JSON rapor sözlüğü üretir.
+    * `exit_code`: exit_code parametre işlevi. Toplu dönüşüm sonucu ve çıkış kodundan otomasyon dostu JSON rapor sözlüğü üretir.
+    * `options`: options parametre işlevi. Toplu dönüşüm sonucu ve çıkış kodundan otomasyon dostu JSON rapor sözlüğü üretir.
+    * `errors`: errors parametre işlevi. Toplu dönüşüm sonucu ve çıkış kodundan otomasyon dostu JSON rapor sözlüğü üretir.
+
+* **`emit_json_report(payload, target)`**
+  * **İşlevi:** JSON rapor sözlüğünü stdout'a ('-') veya UTF-8 dosyaya yazar; hata olursa metnini döndürür.
+  * **Parametreler:**
+    * `payload`: payload parametre işlevi. JSON rapor sözlüğünü stdout'a ('-') veya UTF-8 dosyaya yazar; hata olursa metnini döndürür.
+    * `target`: target parametre işlevi. JSON rapor sözlüğünü stdout'a ('-') veya UTF-8 dosyaya yazar; hata olursa metnini döndürür.
+
+* **`_print_progress_line(done, total, res, quiet, verbose)`**
+  * **İşlevi:** Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
+  * **Parametreler:**
+    * `done`: done parametre işlevi. Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
+    * `total`: total parametre işlevi. Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
+    * `res`: res parametre işlevi. Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
+    * `quiet`: quiet parametre işlevi. Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
+    * `verbose`: verbose parametre işlevi. Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
+
+* **`_build_options_from_args(args)`**
+  * **İşlevi:** Ayrıştırılmış CLI argümanlarını doğrulayarak ConvertOptions nesnesine dönüştürür.
+  * **Parametreler:**
+    * `args`: Fonksiyona aktarılan ek konfigürasyon argümanları demeti.
+
+* **`_handle_list_formats(args, registry)`**
+  * **İşlevi:** list-formats (ve isteğe bağlı --from filtresi) komutunu çalıştırır.
+  * **Parametreler:**
+    * `args`: Fonksiyona aktarılan ek konfigürasyon argümanları demeti.
+    * `registry`: registry parametre işlevi. --list-formats (ve isteğe bağlı --from filtresi) komutunu çalıştırır.
+
+* **`run_convert_cli(argv)`**
+  * **İşlevi:** 'convert' CLI komutunu UI ve kilit yüklemeden çalıştırır ve standart çıkış kodu (0/1/2) döndürür.
+  * **Parametreler:**
+    * `argv`: argv parametre işlevi. 'convert' CLI komutunu UI ve kilit yüklemeden çalıştırır ve standart çıkış kodu (0/1/2) döndürür.
+
+---
+
+### [ib_converter_handlers_data.py](ib_converter_handlers_data.py)
+
+**Modül Tanımı:** UI'sız saf Python veri/görsel dönüştürücü sarmalayıcıları (JSON, JSONL/NDJSON, Görseller).
+
+#### Bağımsız Fonksiyonlar
+
+* **`_ok(src, outputs, route_desc, message)`**
+  * **İşlevi:** Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+  * **Parametreler:**
+    * `src`: src parametre işlevi. Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+    * `outputs`: outputs parametre işlevi. Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+    * `route_desc`: route_desc parametre işlevi. Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+    * `message`: Kullanıcıya gösterilecek durum veya bildirim iletisi.
+
+* **`_fail(src, route_desc, error)`**
+  * **İşlevi:** Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+  * **Parametreler:**
+    * `src`: src parametre işlevi. Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+    * `route_desc`: route_desc parametre işlevi. Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+    * `error`: error parametre işlevi. Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+
+* **`_read_json_or_jsonl(src_path, repair)`**
+  * **İşlevi:** JSON veya JSONL/NDJSON dosyasını ayrıştırıp Python nesnesi olarak döndürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. JSON veya JSONL/NDJSON dosyasını ayrıştırıp Python nesnesi olarak döndürür.
+    * `repair`: repair parametre işlevi. JSON veya JSONL/NDJSON dosyasını ayrıştırıp Python nesnesi olarak döndürür.
+
+* **`_resolve_json_subpath(data, path_expr)`**
+  * **İşlevi:** Nokta/indeks ayrımlı basit yolu (ör. profiles.0.rules) JSON verisi içinde çözümler.
+  * **Parametreler:**
+    * `data`: İşlenecek veya analiz edilecek veri kümesi veya nesnesi.
+    * `path_expr`: path_expr parametre işlevi. Nokta/indeks ayrımlı basit yolu (ör. profiles.0.rules) JSON verisi içinde çözümler.
+
+* **`handle_json_to_csv(src_path, dest_path, options)`**
+  * **İşlevi:** JSON/JSONL/NDJSON içindeki nesne dizisini Excel uyumlu UTF-8 BOM CSV dosyasına dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. JSON/JSONL/NDJSON içindeki nesne dizisini Excel uyumlu UTF-8 BOM CSV dosyasına dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. JSON/JSONL/NDJSON içindeki nesne dizisini Excel uyumlu UTF-8 BOM CSV dosyasına dönüştürür.
+    * `options`: options parametre işlevi. JSON/JSONL/NDJSON içindeki nesne dizisini Excel uyumlu UTF-8 BOM CSV dosyasına dönüştürür.
+
+* **`handle_json_to_json(src_path, dest_path, options)`**
+  * **İşlevi:** JSON/JSONL dosyasını biçimlendirir, sıkıştırır veya onararak atomik biçimde kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. JSON/JSONL dosyasını biçimlendirir, sıkıştırır veya onararak atomik biçimde kaydeder.
+    * `dest_path`: dest_path parametre işlevi. JSON/JSONL dosyasını biçimlendirir, sıkıştırır veya onararak atomik biçimde kaydeder.
+    * `options`: options parametre işlevi. JSON/JSONL dosyasını biçimlendirir, sıkıştırır veya onararak atomik biçimde kaydeder.
+
+* **`handle_image_to_image(src_path, dest_path, options)`**
+  * **İşlevi:** Görsel dosyasını hedef görsel biçimine dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Görsel dosyasını hedef görsel biçimine dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. Görsel dosyasını hedef görsel biçimine dönüştürür.
+    * `options`: options parametre işlevi. Görsel dosyasını hedef görsel biçimine dönüştürür.
+
+* **`handle_image_to_pdf(src_path, dest_path, options)`**
+  * **İşlevi:** Tek bir görsel dosyasını tek sayfa A4 (veya özgün boyut) PDF dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Tek bir görsel dosyasını tek sayfa A4 (veya özgün boyut) PDF dosyasına çevirir.
+    * `dest_path`: dest_path parametre işlevi. Tek bir görsel dosyasını tek sayfa A4 (veya özgün boyut) PDF dosyasına çevirir.
+    * `options`: options parametre işlevi. Tek bir görsel dosyasını tek sayfa A4 (veya özgün boyut) PDF dosyasına çevirir.
+
+* **`handle_image_to_txt(src_path, dest_path, options)`**
+  * **İşlevi:** Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile UTF-8 .txt dosyasına aktarır.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile UTF-8 .txt dosyasına aktarır.
+    * `dest_path`: dest_path parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile UTF-8 .txt dosyasına aktarır.
+    * `options`: options parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile UTF-8 .txt dosyasına aktarır.
+
+---
+
+### [ib_converter_handlers_doc.py](ib_converter_handlers_doc.py)
+
+**Modül Tanımı:** UI'sız saf Python belge dönüştürücü sarmalayıcıları (DOCX, UDF, PDF, Markdown, HTML).
+
+#### `_HtmlToTextParser` (Sınıf)
+
+script/style etiketlerini atlayarak HTML içeriğinden temiz düz metin çıkaran stdlib ayrıştırıcı.
+
+  * **`__init__(self)`**
+    * **İşlevi:** Ayrıştırıcıyı boş metin tamponu ve atlama sayacıyla başlatır.
+
+  * **`handle_starttag(self, tag, attrs)`**
+    * **İşlevi:** Blok veya script/style açılış etiketlerini işler.
+    * **Parametreler:**
+      * `tag`: tag parametre işlevi. Blok veya script/style açılış etiketlerini işler.
+      * `attrs`: attrs parametre işlevi. Blok veya script/style açılış etiketlerini işler.
+
+  * **`handle_endtag(self, tag)`**
+    * **İşlevi:** Blok veya script/style kapanış etiketlerini işler.
+    * **Parametreler:**
+      * `tag`: tag parametre işlevi. Blok veya script/style kapanış etiketlerini işler.
+
+  * **`handle_data(self, data)`**
+    * **İşlevi:** Görünür metin verilerini tampona ekler.
+    * **Parametreler:**
+      * `data`: İşlenecek veya analiz edilecek veri kümesi veya nesnesi.
+
+  * **`get_text(self)`**
+    * **İşlevi:** Toplanan düz metni fazla boş satırlardan arındırarak döndürür.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_ok(src, outputs, route_desc, message)`**
+  * **İşlevi:** Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+  * **Parametreler:**
+    * `src`: src parametre işlevi. Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+    * `outputs`: outputs parametre işlevi. Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+    * `route_desc`: route_desc parametre işlevi. Başarılı dönüşüm için standart ConversionResult nesnesi üretir.
+    * `message`: Kullanıcıya gösterilecek durum veya bildirim iletisi.
+
+* **`_fail(src, route_desc, error)`**
+  * **İşlevi:** Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+  * **Parametreler:**
+    * `src`: src parametre işlevi. Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+    * `route_desc`: route_desc parametre işlevi. Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+    * `error`: error parametre işlevi. Başarısız dönüşüm için standart ConversionResult nesnesi üretir.
+
+* **`_ensure_parent_dir(file_path)`**
+  * **İşlevi:** Hedef dosya yolunun üst klasörünü yoksa oluşturur.
+  * **Parametreler:**
+    * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+
+* **`_write_utf8_text(dest_path, content)`**
+  * **İşlevi:** Verilen metni UTF-8 olarak hedef dosyaya yazar.
+  * **Parametreler:**
+    * `dest_path`: dest_path parametre işlevi. Verilen metni UTF-8 olarak hedef dosyaya yazar.
+    * `content`: content parametre işlevi. Verilen metni UTF-8 olarak hedef dosyaya yazar.
+
+* **`_numbered_csv_path(dest_path, suffix)`**
+  * **İşlevi:** Çoklu tablo çıktısı için temel CSV yoluna sonek ekleyerek benzersiz dosya adı üretir.
+  * **Parametreler:**
+    * `dest_path`: dest_path parametre işlevi. Çoklu tablo çıktısı için temel CSV yoluna sonek ekleyerek benzersiz dosya adı üretir.
+    * `suffix`: suffix parametre işlevi. Çoklu tablo çıktısı için temel CSV yoluna sonek ekleyerek benzersiz dosya adı üretir.
+
+* **`_select_tables(tables, table_index)`**
+  * **İşlevi:** table_index ('all' veya 1-tabanlı numara) değerine göre dışa aktarılacak tabloları seçer.
+  * **Parametreler:**
+    * `tables`: tables parametre işlevi. table_index ('all' veya 1-tabanlı numara) değerine göre dışa aktarılacak tabloları seçer.
+    * `table_index`: table_index parametre işlevi. table_index ('all' veya 1-tabanlı numara) değerine göre dışa aktarılacak tabloları seçer.
+
+* **`_resolve_pdf_page_indices(eng, pages_spec)`**
+  * **İşlevi:** PDF sayfa aralığı dizesini 0-tabanlı indeks listesine çevirir; boşsa tüm sayfaları döndürür.
+  * **Parametreler:**
+    * `eng`: eng parametre işlevi. PDF sayfa aralığı dizesini 0-tabanlı indeks listesine çevirir; boşsa tüm sayfaları döndürür.
+    * `pages_spec`: pages_spec parametre işlevi. PDF sayfa aralığı dizesini 0-tabanlı indeks listesine çevirir; boşsa tüm sayfaları döndürür.
+
+* **`_should_use_pdf_ocr(eng, options)`**
+  * **İşlevi:** ocr veya --ocr-auto (taralı PDF algılama) seçeneğine göre OCR gerekip gerekmediğini döndürür.
+  * **Parametreler:**
+    * `eng`: eng parametre işlevi. --ocr veya --ocr-auto (taralı PDF algılama) seçeneğine göre OCR gerekip gerekmediğini döndürür.
+    * `options`: options parametre işlevi. --ocr veya --ocr-auto (taralı PDF algılama) seçeneğine göre OCR gerekip gerekmediğini döndürür.
+
+* **`_ocr_pdf_pages_to_sections(eng, indices, dpi, lang)`**
+  * **İşlevi:** Belirtilen PDF sayfalarına Windows yerleşik OCR uygulayıp (sayfa_no, metin) listesi döndürür.
+  * **Parametreler:**
+    * `eng`: eng parametre işlevi. Belirtilen PDF sayfalarına Windows yerleşik OCR uygulayıp (sayfa_no, metin) listesi döndürür.
+    * `indices`: indices parametre işlevi. Belirtilen PDF sayfalarına Windows yerleşik OCR uygulayıp (sayfa_no, metin) listesi döndürür.
+    * `dpi`: dpi parametre işlevi. Belirtilen PDF sayfalarına Windows yerleşik OCR uygulayıp (sayfa_no, metin) listesi döndürür.
+    * `lang`: lang parametre işlevi. Belirtilen PDF sayfalarına Windows yerleşik OCR uygulayıp (sayfa_no, metin) listesi döndürür.
+
+* **`_cell_plain_text(cell)`**
+  * **İşlevi:** DocxRichCell içindeki paragraf ve alt tablo metinlerini tek satırlık temiz metne çevirir.
+  * **Parametreler:**
+    * `cell`: cell parametre işlevi. DocxRichCell içindeki paragraf ve alt tablo metinlerini tek satırlık temiz metne çevirir.
+
+* **`_collect_docx_tables(elements)`**
+  * **İşlevi:** DOCX öğe listesindeki tüm üst düzey ve iç içe tabloları sırayla toplar.
+  * **Parametreler:**
+    * `elements`: elements parametre işlevi. DOCX öğe listesindeki tüm üst düzey ve iç içe tabloları sırayla toplar.
+
+* **`_docx_table_to_matrix(tbl)`**
+  * **İşlevi:** DocxRichTable nesnesini gridSpan uyumlu satır×sütun metin matrisine çevirir.
+  * **Parametreler:**
+    * `tbl`: tbl parametre işlevi. DocxRichTable nesnesini gridSpan uyumlu satır×sütun metin matrisine çevirir.
+
+* **`handle_docx_to_pdf(src_path, dest_path, _options)`**
+  * **İşlevi:** Word (.docx) belgesini MS Word olmadan aranabilir A4 PDF dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Word (.docx) belgesini MS Word olmadan aranabilir A4 PDF dosyasına çevirir.
+    * `dest_path`: dest_path parametre işlevi. Word (.docx) belgesini MS Word olmadan aranabilir A4 PDF dosyasına çevirir.
+    * `_options`: _options parametre işlevi. Word (.docx) belgesini MS Word olmadan aranabilir A4 PDF dosyasına çevirir.
+
+* **`handle_docx_to_udf(src_path, dest_path, _options)`**
+  * **İşlevi:** Word (.docx) belgesini imzasız UDF (.udf) dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Word (.docx) belgesini imzasız UDF (.udf) dosyasına çevirir.
+    * `dest_path`: dest_path parametre işlevi. Word (.docx) belgesini imzasız UDF (.udf) dosyasına çevirir.
+    * `_options`: _options parametre işlevi. Word (.docx) belgesini imzasız UDF (.udf) dosyasına çevirir.
+
+* **`handle_docx_to_html(src_path, dest_path, _options)`**
+  * **İşlevi:** Word (.docx) belgesini gömülü base64 görselli tek HTML dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Word (.docx) belgesini gömülü base64 görselli tek HTML dosyasına çevirir.
+    * `dest_path`: dest_path parametre işlevi. Word (.docx) belgesini gömülü base64 görselli tek HTML dosyasına çevirir.
+    * `_options`: _options parametre işlevi. Word (.docx) belgesini gömülü base64 görselli tek HTML dosyasına çevirir.
+
+* **`handle_docx_to_md(src_path, dest_path, _options)`**
+  * **İşlevi:** Word (.docx) belgesini Markdown (.md) dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Word (.docx) belgesini Markdown (.md) dosyasına çevirir.
+    * `dest_path`: dest_path parametre işlevi. Word (.docx) belgesini Markdown (.md) dosyasına çevirir.
+    * `_options`: _options parametre işlevi. Word (.docx) belgesini Markdown (.md) dosyasına çevirir.
+
+* **`handle_docx_to_txt(src_path, dest_path, _options)`**
+  * **İşlevi:** Word (.docx) belgesinin paragraf ve tablo düz metinlerini UTF-8 .txt olarak kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Word (.docx) belgesinin paragraf ve tablo düz metinlerini UTF-8 .txt olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Word (.docx) belgesinin paragraf ve tablo düz metinlerini UTF-8 .txt olarak kaydeder.
+    * `_options`: _options parametre işlevi. Word (.docx) belgesinin paragraf ve tablo düz metinlerini UTF-8 .txt olarak kaydeder.
+
+* **`handle_docx_to_csv(src_path, dest_path, options)`**
+  * **İşlevi:** Word (.docx) içindeki tabloları UTF-8 BOM CSV dosyalarına (tek/numaralı) aktarır.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Word (.docx) içindeki tabloları (--table-index destekli) UTF-8 BOM CSV dosyalarına aktarır.
+    * `dest_path`: dest_path parametre işlevi. Word (.docx) içindeki tabloları (--table-index destekli) UTF-8 BOM CSV dosyalarına aktarır.
+    * `options`: options parametre işlevi. Word (.docx) içindeki tabloları (--table-index destekli) UTF-8 BOM CSV dosyalarına aktarır.
+
+* **`build_redaction_options(options)`**
+  * **İşlevi:** ConvertOptions içindeki KVKK ayarlarından RedactionOptions nesnesi oluşturur.
+  * **Parametreler:**
+    * `options`: options parametre işlevi. ConvertOptions içindeki KVKK ayarlarından RedactionOptions nesnesi oluşturur.
+
+* **`_load_udf_doc(src_path, include_rich, options)`**
+  * **İşlevi:** UDF belgesini ayrıştırır; --kvkk-mask aktifse redakte edilmiş kopyayı ve maskeleme sayısını döndürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF belgesini ayrıştırır; --kvkk-mask aktifse redakte edilmiş kopyayı ve maskeleme sayısını döndürür.
+    * `include_rich`: include_rich parametre işlevi. UDF belgesini ayrıştırır; --kvkk-mask aktifse redakte edilmiş kopyayı ve maskeleme sayısını döndürür.
+    * `options`: options parametre işlevi. UDF belgesini ayrıştırır; --kvkk-mask aktifse redakte edilmiş kopyayı ve maskeleme sayısını döndürür.
+
+* **`_kvkk_msg(base_msg, options, count)`**
+  * **İşlevi:** KVKK maskeleme aktifse sonuç mesajına maskeleme sayısını ekler.
+  * **Parametreler:**
+    * `base_msg`: base_msg parametre işlevi. KVKK maskeleme aktifse sonuç mesajına maskeleme sayısını ekler.
+    * `options`: options parametre işlevi. KVKK maskeleme aktifse sonuç mesajına maskeleme sayısını ekler.
+    * `count`: count parametre işlevi. KVKK maskeleme aktifse sonuç mesajına maskeleme sayısını ekler.
+
+* **`_kvkk_route(base_route, options)`**
+  * **İşlevi:** KVKK maskeleme aktifse rota etiketine '(KVKK)' ekler.
+  * **Parametreler:**
+    * `base_route`: base_route parametre işlevi. KVKK maskeleme aktifse rota etiketine '(KVKK)' ekler.
+    * `options`: options parametre işlevi. KVKK maskeleme aktifse rota etiketine '(KVKK)' ekler.
+
+* **`handle_udf_to_pdf(src_path, dest_path, options)`**
+  * **İşlevi:** UDF (.udf) belgesini doğrudan aranabilir A4 PDF dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF (.udf) belgesini doğrudan aranabilir A4 PDF dosyasına (--kvkk-mask destekli) çevirir.
+    * `dest_path`: dest_path parametre işlevi. UDF (.udf) belgesini doğrudan aranabilir A4 PDF dosyasına (--kvkk-mask destekli) çevirir.
+    * `options`: options parametre işlevi. UDF (.udf) belgesini doğrudan aranabilir A4 PDF dosyasına (--kvkk-mask destekli) çevirir.
+
+* **`handle_udf_to_docx(src_path, dest_path, options)`**
+  * **İşlevi:** UDF (.udf) belgesini saf stdlib OOXML ile Word (.docx) dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF (.udf) belgesini saf stdlib OOXML ile Word (.docx) dosyasına (--kvkk-mask destekli) çevirir.
+    * `dest_path`: dest_path parametre işlevi. UDF (.udf) belgesini saf stdlib OOXML ile Word (.docx) dosyasına (--kvkk-mask destekli) çevirir.
+    * `options`: options parametre işlevi. UDF (.udf) belgesini saf stdlib OOXML ile Word (.docx) dosyasına (--kvkk-mask destekli) çevirir.
+
+* **`handle_udf_to_html(src_path, dest_path, options)`**
+  * **İşlevi:** UDF (.udf) belgesini A4 baskı CSS'li HTML dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF (.udf) belgesini A4 baskı CSS'li HTML dosyasına (--kvkk-mask destekli) çevirir.
+    * `dest_path`: dest_path parametre işlevi. UDF (.udf) belgesini A4 baskı CSS'li HTML dosyasına (--kvkk-mask destekli) çevirir.
+    * `options`: options parametre işlevi. UDF (.udf) belgesini A4 baskı CSS'li HTML dosyasına (--kvkk-mask destekli) çevirir.
+
+* **`handle_udf_to_md(src_path, dest_path, options)`**
+  * **İşlevi:** UDF (.udf) belgesini Markdown (.md) dosyasına çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF (.udf) belgesini Markdown (.md) dosyasına (--kvkk-mask destekli) çevirir.
+    * `dest_path`: dest_path parametre işlevi. UDF (.udf) belgesini Markdown (.md) dosyasına (--kvkk-mask destekli) çevirir.
+    * `options`: options parametre işlevi. UDF (.udf) belgesini Markdown (.md) dosyasına (--kvkk-mask destekli) çevirir.
+
+* **`handle_udf_to_txt(src_path, dest_path, options)`**
+  * **İşlevi:** UDF (.udf) belgesinin düz metnini UTF-8 .txt dosyasına kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF (.udf) belgesinin düz metnini (--kvkk-mask destekli) UTF-8 .txt dosyasına kaydeder.
+    * `dest_path`: dest_path parametre işlevi. UDF (.udf) belgesinin düz metnini (--kvkk-mask destekli) UTF-8 .txt dosyasına kaydeder.
+    * `options`: options parametre işlevi. UDF (.udf) belgesinin düz metnini (--kvkk-mask destekli) UTF-8 .txt dosyasına kaydeder.
+
+* **`handle_udf_to_csv(src_path, dest_path, options)`**
+  * **İşlevi:** UDF (.udf) içindeki tabloları UTF-8 BOM CSV dosyalarına (tek/numaralı) aktarır.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. UDF (.udf) içindeki tabloları (--table-index destekli) UTF-8 BOM CSV dosyalarına aktarır.
+    * `dest_path`: dest_path parametre işlevi. UDF (.udf) içindeki tabloları (--table-index destekli) UTF-8 BOM CSV dosyalarına aktarır.
+    * `options`: options parametre işlevi. UDF (.udf) içindeki tabloları (--table-index destekli) UTF-8 BOM CSV dosyalarına aktarır.
+
+* **`handle_pdf_to_txt(src_path, dest_path, options)`**
+  * **İşlevi:** PDF belgesinin metin içeriğini (--pages, --ocr, --ocr-auto destekli) UTF-8 .txt olarak kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. PDF belgesinin metin içeriğini (--pages, --ocr, --ocr-auto destekli) UTF-8 .txt olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. PDF belgesinin metin içeriğini (--pages, --ocr, --ocr-auto destekli) UTF-8 .txt olarak kaydeder.
+    * `options`: options parametre işlevi. PDF belgesinin metin içeriğini (--pages, --ocr, --ocr-auto destekli) UTF-8 .txt olarak kaydeder.
+
+* **`handle_pdf_to_md(src_path, dest_path, options)`**
+  * **İşlevi:** PDF belgesini (--pages, --ocr, --ocr-auto destekli) Markdown (.md) dosyasına kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. PDF belgesini (--pages, --ocr, --ocr-auto destekli) Markdown (.md) dosyasına kaydeder.
+    * `dest_path`: dest_path parametre işlevi. PDF belgesini (--pages, --ocr, --ocr-auto destekli) Markdown (.md) dosyasına kaydeder.
+    * `options`: options parametre işlevi. PDF belgesini (--pages, --ocr, --ocr-auto destekli) Markdown (.md) dosyasına kaydeder.
+
+* **`handle_pdf_to_images(src_path, dest_path, options)`**
+  * **İşlevi:** PDF sayfalarını (--pages, --dpi destekli) PNG/JPEG görsellerine (<ad>_s001.<ext>) dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. PDF sayfalarını (--pages, --dpi destekli) PNG/JPEG görsellerine (<ad>_s001.<ext>) dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. PDF sayfalarını (--pages, --dpi destekli) PNG/JPEG görsellerine (<ad>_s001.<ext>) dönüştürür.
+    * `options`: options parametre işlevi. PDF sayfalarını (--pages, --dpi destekli) PNG/JPEG görsellerine (<ad>_s001.<ext>) dönüştürür.
+
+* **`handle_pdf_to_csv(src_path, dest_path, options)`**
+  * **İşlevi:** PDF sayfalarındaki tabloları (--pages, --table-index destekli) UTF-8 BOM CSV'ye aktarır.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. PDF sayfalarındaki tabloları (--pages, --table-index destekli) UTF-8 BOM CSV'ye aktarır.
+    * `dest_path`: dest_path parametre işlevi. PDF sayfalarındaki tabloları (--pages, --table-index destekli) UTF-8 BOM CSV'ye aktarır.
+    * `options`: options parametre işlevi. PDF sayfalarındaki tabloları (--pages, --table-index destekli) UTF-8 BOM CSV'ye aktarır.
+
+* **`handle_pdf_to_pdf(src_path, dest_path, options)`**
+  * **İşlevi:** PDF sayfa bölme (--pages) ve/veya fiziksel KVKK maskeleme (--kvkk-mask) işlemini uygular.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. PDF sayfa bölme (--pages) ve/veya fiziksel KVKK maskeleme (--kvkk-mask) işlemini uygular.
+    * `dest_path`: dest_path parametre işlevi. PDF sayfa bölme (--pages) ve/veya fiziksel KVKK maskeleme (--kvkk-mask) işlemini uygular.
+    * `options`: options parametre işlevi. PDF sayfa bölme (--pages) ve/veya fiziksel KVKK maskeleme (--kvkk-mask) işlemini uygular.
+
+* **`_strip_markdown_to_plain(md_text)`**
+  * **İşlevi:** Markdown sözdizimi işaretlerini ve HTML etiketlerini temizleyip okunaklı düz metin üretir.
+  * **Parametreler:**
+    * `md_text`: md_text parametre işlevi. Markdown sözdizimi işaretlerini ve HTML etiketlerini temizleyip okunaklı düz metin üretir.
+
+* **`handle_md_to_pdf(src_path, dest_path, _options)`**
+  * **İşlevi:** Markdown (.md/.markdown) dosyasını açık tema baskı CSS'iyle A4 PDF'e dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Markdown (.md/.markdown) dosyasını açık tema baskı CSS'iyle A4 PDF'e dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. Markdown (.md/.markdown) dosyasını açık tema baskı CSS'iyle A4 PDF'e dönüştürür.
+    * `_options`: _options parametre işlevi. Markdown (.md/.markdown) dosyasını açık tema baskı CSS'iyle A4 PDF'e dönüştürür.
+
+* **`handle_md_to_html(src_path, dest_path, _options)`**
+  * **İşlevi:** Markdown (.md/.markdown) dosyasını tek HTML5 belgesine dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Markdown (.md/.markdown) dosyasını tek HTML5 belgesine dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. Markdown (.md/.markdown) dosyasını tek HTML5 belgesine dönüştürür.
+    * `_options`: _options parametre işlevi. Markdown (.md/.markdown) dosyasını tek HTML5 belgesine dönüştürür.
+
+* **`handle_md_to_txt(src_path, dest_path, _options)`**
+  * **İşlevi:** Markdown dosyasını biçim işaretlerini temizleyerek UTF-8 .txt olarak kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Markdown dosyasını biçim işaretlerini temizleyerek UTF-8 .txt olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Markdown dosyasını biçim işaretlerini temizleyerek UTF-8 .txt olarak kaydeder.
+    * `_options`: _options parametre işlevi. Markdown dosyasını biçim işaretlerini temizleyerek UTF-8 .txt olarak kaydeder.
+
+* **`handle_html_to_pdf(src_path, dest_path, _options)`**
+  * **İşlevi:** HTML (.html/.htm) dosyasını base64 ve yerel görselleriyle A4 PDF'e dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. HTML (.html/.htm) dosyasını base64 ve yerel görselleriyle A4 PDF'e dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. HTML (.html/.htm) dosyasını base64 ve yerel görselleriyle A4 PDF'e dönüştürür.
+    * `_options`: _options parametre işlevi. HTML (.html/.htm) dosyasını base64 ve yerel görselleriyle A4 PDF'e dönüştürür.
+
+* **`handle_html_to_txt(src_path, dest_path, _options)`**
+  * **İşlevi:** HTML dosyasının görünür metnini UTF-8 .txt olarak kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. HTML dosyasının görünür metnini UTF-8 .txt olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. HTML dosyasının görünür metnini UTF-8 .txt olarak kaydeder.
+    * `_options`: _options parametre işlevi. HTML dosyasının görünür metnini UTF-8 .txt olarak kaydeder.
+
+* **`handle_txt_to_md(src_path, dest_path, _options)`**
+  * **İşlevi:** Düz metin (veya OCR .txt) dosyasını başlıklı temiz Markdown (.md) belgesine dönüştürür.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Düz metin (veya OCR .txt) dosyasını başlıklı temiz Markdown (.md) belgesine dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. Düz metin (veya OCR .txt) dosyasını başlıklı temiz Markdown (.md) belgesine dönüştürür.
+    * `_options`: _options parametre işlevi. Düz metin (veya OCR .txt) dosyasını başlıklı temiz Markdown (.md) belgesine dönüştürür.
+
+---
+
+### [ib_converter_models.py](ib_converter_models.py)
+
+**Modül Tanımı:** CLI dosya dönüştürme sistemi için veri modelleri ve standart çıkış kodu sabitleri.
+
+#### `ConvertOptions` (Sınıf)
+
+Tekli ve toplu CLI dönüşümleri için ortak çalışma seçeneklerini taşır.
+
+#### `ConversionRoute` (Sınıf)
+
+Kaynak ve hedef uzantı arasındaki dönüşüm rotasını (tek veya çok adımlı) tanımlar.
+
+#### `ConversionTask` (Sınıf)
+
+Çalıştırılmaya hazır tek bir dönüşüm veya birleştirme görevini temsil eder.
+
+#### `ConversionResult` (Sınıf)
+
+Tek bir dönüşüm görevinin başarı durumunu, üretilen dosyalarını ve süre bilgisini taşır.
+
+#### `BatchSummary` (Sınıf)
+
+Toplu CLI dönüşüm çalıştırmasının toplulaştırılmış sonuç özetini taşır.
+
+
+
+
+
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
+* **`normalize_ext(ext_or_path)`**
+  * **İşlevi:** Uzantı ('pdf', '.PDF') veya dosya yolunu küçük harfli noktalı uzantıya ('.pdf') normalize eder.
+  * **Parametreler:**
+    * `ext_or_path`: ext_or_path parametre işlevi. Uzantı ('pdf', '.PDF') veya dosya yolunu küçük harfli noktalı uzantıya ('.pdf') normalize eder.
+
+---
+
+### [ib_converter_registry.py](ib_converter_registry.py)
+
+**Modül Tanımı:** Merkezi (kaynak_uzantı, hedef_uzantı) CLI dönüşüm kayıt defteri ve tekli çevrim yönlendiricisi.
+
+#### `ConverterEntry` (Sınıf)
+
+Kayıtlı tek bir (src_ext, dst_ext) dönüştürücü tanımını tutar.
+
+#### `ConverterRegistry` (Sınıf)
+
+Desteklenen tüm dosya dönüşüm çiftlerini yönetir ve uzantıya göre doğru motoru çağırır.
+
+  * **`__init__(self)`**
+    * **İşlevi:** Boş bir dönüşüm kayıt defteri başlatır.
+
+  * **`register(self, src_exts, dst_exts, handler, description, is_multi_output)`**
+    * **İşlevi:** Verilen kaynak ve hedef uzantı kombinasyonları için dönüştürücü işleyici kaydeder.
+    * **Parametreler:**
+      * `src_exts`: src_exts parametre işlevi. Verilen kaynak ve hedef uzantı kombinasyonları için dönüştürücü işleyici kaydeder.
+      * `dst_exts`: dst_exts parametre işlevi. Verilen kaynak ve hedef uzantı kombinasyonları için dönüştürücü işleyici kaydeder.
+      * `handler`: handler parametre işlevi. Verilen kaynak ve hedef uzantı kombinasyonları için dönüştürücü işleyici kaydeder.
+      * `description`: Kategori, görev veya öğenin ayrıntılı açıklama metni.
+      * `is_multi_output`: is_multi_output parametre işlevi. Verilen kaynak ve hedef uzantı kombinasyonları için dönüştürücü işleyici kaydeder.
+
+  * **`get_entry(self, src_ext, dst_ext)`**
+    * **İşlevi:** Belirtilen uzantı çifti için kayıtlı ConverterEntry nesnesini döndürür.
+    * **Parametreler:**
+      * `src_ext`: src_ext parametre işlevi. Belirtilen uzantı çifti için kayıtlı ConverterEntry nesnesini döndürür.
+      * `dst_ext`: dst_ext parametre işlevi. Belirtilen uzantı çifti için kayıtlı ConverterEntry nesnesini döndürür.
+
+  * **`get_supported_sources(self)`**
+    * **İşlevi:** Kayıtlı tüm kaynak uzantılarını alfabetik sıralı döndürür.
+
+  * **`get_supported_targets(self, src_ext, include_chained)`**
+    * **İşlevi:** Verilen kaynak uzantı için doğrudan (ve istenirse BFS zincirli) hedef uzantıları döndürür.
+    * **Parametreler:**
+      * `src_ext`: src_ext parametre işlevi. Verilen kaynak uzantı için doğrudan (ve istenirse BFS zincirli) hedef uzantıları döndürür.
+      * `include_chained`: include_chained parametre işlevi. Verilen kaynak uzantı için doğrudan (ve istenirse BFS zincirli) hedef uzantıları döndürür.
+
+  * **`describe_formats(self, from_exts)`**
+    * **İşlevi:** Doğrudan, zincirli, çoktan-teke dönüşüm rotalarını ve özel CLI bayraklarını sözlük olarak döndürür.
+    * **Parametreler:**
+      * `from_exts`: from_exts parametre işlevi. Doğrudan, zincirli, çoktan-teke dönüşüm rotalarını ve özel CLI bayraklarını sözlük olarak döndürür.
+
+  * **`resolve_route(self, src_ext, dst_ext, options, max_hops)`**
+    * **İşlevi:** Kaynak ve hedef uzantı arasında doğrudan veya BFS tabanlı en kısa dönüşüm rotasını çözer.
+    * **Parametreler:**
+      * `src_ext`: src_ext parametre işlevi. Kaynak ve hedef uzantı arasında doğrudan veya BFS tabanlı en kısa dönüşüm rotasını çözer.
+      * `dst_ext`: dst_ext parametre işlevi. Kaynak ve hedef uzantı arasında doğrudan veya BFS tabanlı en kısa dönüşüm rotasını çözer.
+      * `options`: options parametre işlevi. Kaynak ve hedef uzantı arasında doğrudan veya BFS tabanlı en kısa dönüşüm rotasını çözer.
+      * `max_hops`: max_hops parametre işlevi. Kaynak ve hedef uzantı arasında doğrudan veya BFS tabanlı en kısa dönüşüm rotasını çözer.
+
+  * **`describe_unsupported_error(self, src_ext, dst_ext)`**
+    * **İşlevi:** Desteklenmeyen dönüşüm çifti için geçerli hedef veya kaynak önerili Türkçe hata mesajı üretir.
+    * **Parametreler:**
+      * `src_ext`: src_ext parametre işlevi. Desteklenmeyen dönüşüm çifti için geçerli hedef veya kaynak önerili Türkçe hata mesajı üretir.
+      * `dst_ext`: dst_ext parametre işlevi. Desteklenmeyen dönüşüm çifti için geçerli hedef veya kaynak önerili Türkçe hata mesajı üretir.
+
+  * **`convert_with_route(self, src_path, dest_path, route, options)`**
+    * **İşlevi:** Çözümlenmiş tek veya çok adımlı dönüşüm rotasını geçici ara klasör temizliğiyle yürütür.
+    * **Parametreler:**
+      * `src_path`: src_path parametre işlevi. Çözümlenmiş tek veya çok adımlı dönüşüm rotasını geçici ara klasör temizliğiyle yürütür.
+      * `dest_path`: dest_path parametre işlevi. Çözümlenmiş tek veya çok adımlı dönüşüm rotasını geçici ara klasör temizliğiyle yürütür.
+      * `route`: route parametre işlevi. Çözümlenmiş tek veya çok adımlı dönüşüm rotasını geçici ara klasör temizliğiyle yürütür.
+      * `options`: options parametre işlevi. Çözümlenmiş tek veya çok adımlı dönüşüm rotasını geçici ara klasör temizliğiyle yürütür.
+
+  * **`convert_single(self, src_path, dest_path, options)`**
+    * **İşlevi:** Kaynak ve hedef uzantılarına göre en uygun rotayı (doğrudan veya zincirli) çözüp çalıştırır.
+    * **Parametreler:**
+      * `src_path`: src_path parametre işlevi. Kaynak ve hedef uzantılarına göre en uygun rotayı (doğrudan veya zincirli) çözüp çalıştırır.
+      * `dest_path`: dest_path parametre işlevi. Kaynak ve hedef uzantılarına göre en uygun rotayı (doğrudan veya zincirli) çözüp çalıştırır.
+      * `options`: options parametre işlevi. Kaynak ve hedef uzantılarına göre en uygun rotayı (doğrudan veya zincirli) çözüp çalıştırır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_fmt_ext(ext)`**
+  * **İşlevi:** Uzantıyı rota gösterimi için büyük harfli kısa etikete (.pdf -> PDF) çevirir.
+  * **Parametreler:**
+    * `ext`: ext parametre işlevi. Uzantıyı rota gösterimi için büyük harfli kısa etikete (.pdf -> PDF) çevirir.
+
+* **`_describe_direct_route(src_ext, dst_ext, options)`**
+  * **İşlevi:** Doğrudan dönüşüm adımının kullanıcı dostu rota açıklamasını üretir.
+  * **Parametreler:**
+    * `src_ext`: src_ext parametre işlevi. Doğrudan dönüşüm adımının kullanıcı dostu rota açıklamasını üretir.
+    * `dst_ext`: dst_ext parametre işlevi. Doğrudan dönüşüm adımının kullanıcı dostu rota açıklamasını üretir.
+    * `options`: options parametre işlevi. Doğrudan dönüşüm adımının kullanıcı dostu rota açıklamasını üretir.
+
+* **`_describe_multi_route(steps, options)`**
+  * **İşlevi:** Çok adımlı rota tuple'ından okunaklı zincir metni (ör. PNG -> [OCR] -> TXT -> MD) üretir.
+  * **Parametreler:**
+    * `steps`: steps parametre işlevi. Çok adımlı rota tuple'ından okunaklı zincir metni (ör. PNG -> [OCR] -> TXT -> MD) üretir.
+    * `options`: options parametre işlevi. Çok adımlı rota tuple'ından okunaklı zincir metni (ör. PNG -> [OCR] -> TXT -> MD) üretir.
+
+* **`build_default_registry()`**
+  * **İşlevi:** Projenin tüm doğrudan (Bölüm 1-A + 1-B) dönüştürücüleriyle dolu varsayılan kayıt defterini üretir.
+
+* **`get_default_registry()`**
+  * **İşlevi:** Tekil varsayılan ConverterRegistry örneğini döndürür.
+
+---
+
 ### [ib_copy_engine.py](ib_copy_engine.py)
 
 **Modül Tanımı:** Arayüzden bağımsız (headless) dosya kopyalama, versiyonlama ve yeniden deneme motoru.
@@ -929,6 +1643,162 @@ Analiz görevlerini yerel/USB (atomik) veya MTP (Shell COM) üzerinden arayüzde
 
 ---
 
+### [ib_doc_pdf_export.py](ib_doc_pdf_export.py)
+
+**Modül Tanımı:** Ek kütüphanesiz (PyMuPDF Story) yüksek sadakatli DOCX, HTML ve Markdown -> A4 PDF dönüştürücü motoru.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_norm_hex(raw)`**
+  * **İşlevi:** RRGGBB veya #RGB renk değerini doğrular; geçersizse boş dize döndürür.
+  * **Parametreler:**
+    * `raw`: raw parametre işlevi. #RRGGBB veya #RGB renk değerini doğrular; geçersizse boş dize döndürür.
+
+* **`_map_font_family(family_name, available_families)`**
+  * **İşlevi:** Belge font ailesini kayıtlı Türkçe TrueType @font-face adına eşler.
+  * **Parametreler:**
+    * `family_name`: family_name parametre işlevi. Belge font ailesini kayıtlı Türkçe TrueType @font-face adına eşler.
+    * `available_families`: available_families parametre işlevi. Belge font ailesini kayıtlı Türkçe TrueType @font-face adına eşler.
+
+* **`_build_font_archive(default_family)`**
+  * **İşlevi:** Windows TrueType Türkçe fontlarını fitz.Archive nesnesine ve @font-face CSS dizgesine yükler.
+  * **Parametreler:**
+    * `default_family`: default_family parametre işlevi. Windows TrueType Türkçe fontlarını fitz.Archive nesnesine ve @font-face CSS dizgesine yükler.
+
+* **`_escape_story_text(text)`**
+  * **İşlevi:** Metni HTML'e kaçışlar ve fitz.Story sekme sorununu önlemek için sekmeleri boşluğa çevirir.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+
+* **`_safe_href(url)`**
+  * **İşlevi:** Yalnızca güvenli bağlantı şemalarına (http, https, mailto) izin verir.
+  * **Parametreler:**
+    * `url`: Web tarayıcısında açılacak veya bağlantıya atanacak hedef web adresi.
+
+* **`_normalize_image_bytes_for_story(raw, ext_hint)`**
+  * **İşlevi:** Görsel baytlarını PyMuPDF Story ile tam uyumlu PNG veya JPEG formatına normalize eder.
+  * **Parametreler:**
+    * `raw`: raw parametre işlevi. Görsel baytlarını PyMuPDF Story ile tam uyumlu PNG veya JPEG formatına normalize eder.
+    * `ext_hint`: ext_hint parametre işlevi. Görsel baytlarını PyMuPDF Story ile tam uyumlu PNG veya JPEG formatına normalize eder.
+
+* **`_pack_html_images_for_story(html_str, arch, base_dir)`**
+  * **İşlevi:** HTML içindeki data-URI base64 ve yerel görsel yollarını fitz.Archive içine paketler.
+  * **Parametreler:**
+    * `html_str`: html_str parametre işlevi. HTML içindeki data-URI base64 ve yerel görsel yollarını fitz.Archive içine paketler.
+    * `arch`: arch parametre işlevi. HTML içindeki data-URI base64 ve yerel görsel yollarını fitz.Archive içine paketler.
+    * `base_dir`: base_dir parametre işlevi. HTML içindeki data-URI base64 ve yerel görsel yollarını fitz.Archive içine paketler.
+
+* **`_render_story_to_pdf(html_pages, css_str, arch, dest_path, title, creator, margins_pt)`**
+  * **İşlevi:** Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+  * **Parametreler:**
+    * `html_pages`: html_pages parametre işlevi. Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+    * `css_str`: css_str parametre işlevi. Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+    * `arch`: arch parametre işlevi. Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+    * `creator`: creator parametre işlevi. Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+    * `margins_pt`: margins_pt parametre işlevi. Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
+
+* **`_build_docx_pdf_css(font_css)`**
+  * **İşlevi:** DOCX -> A4 PDF dönüşümü için baskıya uygun Word benzeri temel CSS tanımlarını döndürür.
+  * **Parametreler:**
+    * `font_css`: font_css parametre işlevi. DOCX -> A4 PDF dönüşümü için baskıya uygun Word benzeri temel CSS tanımlarını döndürür.
+
+* **`_is_manual_page_break(run)`**
+  * **İşlevi:** Run öğesinin Word'ün geçici ipucu değil, gerçek (manuel) sayfa sonu olup olmadığını döndürür.
+  * **Parametreler:**
+    * `run`: run parametre işlevi. Run öğesinin Word'ün geçici ipucu değil, gerçek (manuel) sayfa sonu olup olmadığını döndürür.
+
+* **`_render_docx_run_for_pdf(run, docx_path, arch, available_families, img_counter)`**
+  * **İşlevi:** Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
+  * **Parametreler:**
+    * `run`: run parametre işlevi. Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
+    * `docx_path`: docx_path parametre işlevi. Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
+    * `arch`: arch parametre işlevi. Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
+    * `available_families`: available_families parametre işlevi. Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
+    * `img_counter`: img_counter parametre işlevi. Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
+
+* **`_render_docx_para_for_pdf(para, docx_path, arch, available_families, img_counter, runs_override, include_prefix)`**
+  * **İşlevi:** DocxRichParagraph öğesini hizalama, girinti, aralık, kenarlık ve sayfa sonu ile HTML'e çevirir.
+  * **Parametreler:**
+    * `para`: para parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+    * `docx_path`: docx_path parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+    * `arch`: arch parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+    * `available_families`: available_families parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+    * `img_counter`: img_counter parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+    * `runs_override`: runs_override parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+    * `include_prefix`: include_prefix parametre işlevi. DocxRichParagraph öğesini hizalama, girinti, aralık ve kenarlık ile Story HTML'e çevirir.
+
+* **`_cell_border_css(tbl, cell, has_borders)`**
+  * **İşlevi:** Tablo hücresinin gerçek kenarlık ve arka plan rengi CSS bildirimlerini üretir.
+  * **Parametreler:**
+    * `tbl`: tbl parametre işlevi. Tablo hücresinin gerçek kenarlık ve arka plan rengi CSS bildirimlerini üretir.
+    * `cell`: cell parametre işlevi. Tablo hücresinin gerçek kenarlık ve arka plan rengi CSS bildirimlerini üretir.
+    * `has_borders`: has_borders parametre işlevi. Tablo hücresinin gerçek kenarlık ve arka plan rengi CSS bildirimlerini üretir.
+
+* **`_render_docx_table_for_pdf(tbl, docx_path, arch, available_families, img_counter)`**
+  * **İşlevi:** DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
+  * **Parametreler:**
+    * `tbl`: tbl parametre işlevi. DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
+    * `docx_path`: docx_path parametre işlevi. DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
+    * `arch`: arch parametre işlevi. DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
+    * `available_families`: available_families parametre işlevi. DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
+    * `img_counter`: img_counter parametre işlevi. DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
+
+* **`_build_docx_story_pages(rich_doc, docx_path, arch, available_families)`**
+  * **İşlevi:** DocxRichDocument nesnesini sayfa sonlarına göre bölünmüş Story HTML sayfaları listesine çevirir.
+  * **Parametreler:**
+    * `rich_doc`: rich_doc parametre işlevi. DocxRichDocument nesnesini yalnızca gerçek manuel sayfa sonlarından bölerek Story HTML listesi üretir.
+    * `docx_path`: docx_path parametre işlevi. DocxRichDocument nesnesini yalnızca gerçek manuel sayfa sonlarından bölerek Story HTML listesi üretir.
+    * `arch`: arch parametre işlevi. DocxRichDocument nesnesini yalnızca gerçek manuel sayfa sonlarından bölerek Story HTML listesi üretir.
+    * `available_families`: available_families parametre işlevi. DocxRichDocument nesnesini yalnızca gerçek manuel sayfa sonlarından bölerek Story HTML listesi üretir.
+
+* **`export_docx_to_pdf_file(docx_path, dest_pdf_path, rich_doc, title)`**
+  * **İşlevi:** Word (.docx) belgesini MS Word olmadan PyMuPDF Story ile yüksek sadakatli aranabilir A4 PDF'e çevirir.
+  * **Parametreler:**
+    * `docx_path`: docx_path parametre işlevi. Word (.docx) belgesini MS Word olmadan PyMuPDF Story ile yüksek sadakatli aranabilir A4 PDF'e çevirir.
+    * `dest_pdf_path`: dest_pdf_path parametre işlevi. Word (.docx) belgesini MS Word olmadan PyMuPDF Story ile yüksek sadakatli aranabilir A4 PDF'e çevirir.
+    * `rich_doc`: rich_doc parametre işlevi. Word (.docx) belgesini MS Word olmadan PyMuPDF Story ile yüksek sadakatli aranabilir A4 PDF'e çevirir.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+
+* **`_build_light_print_css(font_css)`**
+  * **İşlevi:** HTML ve Markdown belgelerini koyu tema yerine temiz açık zeminli A4 PDF'e dökmek için CSS üretir.
+  * **Parametreler:**
+    * `font_css`: font_css parametre işlevi. HTML ve Markdown belgelerini koyu tema yerine temiz açık zeminli A4 PDF'e dökmek için CSS üretir.
+
+* **`export_html_to_pdf(html_str, dest_pdf_path, title, base_dir, force_light_print_css)`**
+  * **İşlevi:** HTML metnini gömülü base64 veya yerel görselleriyle birlikte aranabilir A4 PDF olarak kaydeder.
+  * **Parametreler:**
+    * `html_str`: html_str parametre işlevi. HTML metnini gömülü base64 veya yerel görselleriyle birlikte aranabilir A4 PDF olarak kaydeder.
+    * `dest_pdf_path`: dest_pdf_path parametre işlevi. HTML metnini gömülü base64 veya yerel görselleriyle birlikte aranabilir A4 PDF olarak kaydeder.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+    * `base_dir`: base_dir parametre işlevi. HTML metnini gömülü base64 veya yerel görselleriyle birlikte aranabilir A4 PDF olarak kaydeder.
+    * `force_light_print_css`: force_light_print_css parametre işlevi. HTML metnini gömülü base64 veya yerel görselleriyle birlikte aranabilir A4 PDF olarak kaydeder.
+
+* **`export_html_file_to_pdf(html_path, dest_pdf_path, title)`**
+  * **İşlevi:** Diskteki bir .html/.htm dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
+  * **Parametreler:**
+    * `html_path`: html_path parametre işlevi. Diskteki bir .html/.htm dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
+    * `dest_pdf_path`: dest_pdf_path parametre işlevi. Diskteki bir .html/.htm dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+
+* **`export_markdown_text_to_pdf(md_text, dest_pdf_path, title, base_dir)`**
+  * **İşlevi:** Markdown metnini açık tema baskı CSS'iyle aranabilir A4 PDF dosyasına dönüştürür.
+  * **Parametreler:**
+    * `md_text`: md_text parametre işlevi. Markdown metnini açık tema baskı CSS'iyle aranabilir A4 PDF dosyasına dönüştürür.
+    * `dest_pdf_path`: dest_pdf_path parametre işlevi. Markdown metnini açık tema baskı CSS'iyle aranabilir A4 PDF dosyasına dönüştürür.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+    * `base_dir`: base_dir parametre işlevi. Markdown metnini açık tema baskı CSS'iyle aranabilir A4 PDF dosyasına dönüştürür.
+
+* **`export_markdown_file_to_pdf(md_path, dest_pdf_path, title)`**
+  * **İşlevi:** Diskteki bir .md/.markdown dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
+  * **Parametreler:**
+    * `md_path`: md_path parametre işlevi. Diskteki bir .md/.markdown dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
+    * `dest_pdf_path`: dest_pdf_path parametre işlevi. Diskteki bir .md/.markdown dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+
+---
+
 ### [ib_docx_diff.py](ib_docx_diff.py)
 
 **Modül Tanımı:** İki Word (.docx) sürümü için yapısal blok, kelime içi ve medya tabanlı fark motoru.
@@ -944,6 +1814,8 @@ Karşılaştırma sonucunda tek bir eşleşmiş, eklenmiş, silinmiş veya deği
 #### `DocxDiffResult` (Sınıf)
 
 İki Word (.docx) sürümü arasındaki tüm yapısal, kelime ve medya fark özetini taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -1204,6 +2076,8 @@ Belge Özellikleri ve Teknik Denetçi penceresinin tüm OOXML, güvenlik ve font
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_compute_file_sha256(file_path)`**
   * **İşlevi:** Dosyanın SHA-256 özetini 64 KB parçalar halinde belleği yormadan hesaplar.
   * **Parametreler:**
@@ -1264,6 +2138,8 @@ Word belgesinin yazar, başlık, kelime/paragraf/tablo sayıları, sayfa kutusu 
 #### `DocxDocument` (Sınıf)
 
 Ayrıştırılmış Word (.docx) belgesinin bloklarını, medya listesini, meta verisini ve varsa hatasını taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -1381,6 +2257,8 @@ Düzleştirilmiş zengin Word paragrafını yön bazlı tablo kenarlıkları, bo
 #### `DocxRichDiffResult` (Sınıf)
 
 Zengin Word karşılaştırmasının tüm satırlarını, medya farklarını ve özet istatistiklerini taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -1925,6 +2803,86 @@ Yerel klasörlerde boyut + kısmi/tam SHA-256 hash ile çift (duplicate) dosyala
 
 ---
 
+### [ib_image_converter.py](ib_image_converter.py)
+
+**Modül Tanımı:** Görseller arası biçim dönüşümü, tek/çoklu görsel -> PDF birleştirme ve görsel -> OCR (.txt) motoru.
+
+#### Bağımsız Fonksiyonlar
+
+* **`is_multipage_document_image(img)`**
+  * **İşlevi:** Görselin animasyon yerine çok sayfalı belge (TIFF) olup olmadığını döndürür.
+  * **Parametreler:**
+    * `img`: img parametre işlevi. Görselin animasyon yerine çok sayfalı belge (TIFF) olup olmadığını döndürür.
+
+* **`iter_image_pages(raw_img)`**
+  * **İşlevi:** Çok sayfalı TIFF'in tüm sayfalarını (veya tekil görselin tek karesini) EXIF düzeltmeli liste olarak döndürür.
+  * **Parametreler:**
+    * `raw_img`: raw_img parametre işlevi. Çok sayfalı TIFF'in tüm sayfalarını (veya tekil görselin tek karesini) EXIF düzeltmeli liste olarak döndürür.
+
+* **`_same_path(path_a, path_b)`**
+  * **İşlevi:** İki dosya yolunun aynı fiziksel konuma işaret edip etmediğini doğrular.
+  * **Parametreler:**
+    * `path_a`: path_a parametre işlevi. İki dosya yolunun aynı fiziksel konuma işaret edip etmediğini doğrular.
+    * `path_b`: path_b parametre işlevi. İki dosya yolunun aynı fiziksel konuma işaret edip etmediğini doğrular.
+
+* **`prepare_pil_image_for_format(img, target_fmt, bg_color)`**
+  * **İşlevi:** Hedef görsel biçiminin renk/alfa desteğine göre Pillow görüntüsünü güvenli moda dönüştürür.
+  * **Parametreler:**
+    * `img`: img parametre işlevi. Hedef görsel biçiminin renk/alfa desteğine göre Pillow görüntüsünü güvenli moda dönüştürür.
+    * `target_fmt`: target_fmt parametre işlevi. Hedef görsel biçiminin renk/alfa desteğine göre Pillow görüntüsünü güvenli moda dönüştürür.
+    * `bg_color`: bg_color parametre işlevi. Hedef görsel biçiminin renk/alfa desteğine göre Pillow görüntüsünü güvenli moda dönüştürür.
+
+* **`_pil_to_pdf_bytes(img, fit_page, margin_pt)`**
+  * **İşlevi:** Tek bir Pillow görselini PyMuPDF ile PDF baytlarına (A4 orantılı veya özgün boyut) dönüştürür.
+  * **Parametreler:**
+    * `img`: img parametre işlevi. Tek bir Pillow görselini PyMuPDF ile PDF baytlarına (A4 orantılı veya özgün boyut) dönüştürür.
+    * `fit_page`: fit_page parametre işlevi. Tek bir Pillow görselini PyMuPDF ile PDF baytlarına (A4 orantılı veya özgün boyut) dönüştürür.
+    * `margin_pt`: margin_pt parametre işlevi. Tek bir Pillow görselini PyMuPDF ile PDF baytlarına (A4 orantılı veya özgün boyut) dönüştürür.
+
+* **`_insert_pil_page_into_pdf(pdf_doc, img, fit_page, margin_pt)`**
+  * **İşlevi:** Tek bir Pillow görselini açık PyMuPDF belgesine yeni bir sayfa olarak ekler.
+  * **Parametreler:**
+    * `pdf_doc`: pdf_doc parametre işlevi. Tek bir Pillow görselini açık PyMuPDF belgesine yeni bir sayfa olarak ekler.
+    * `img`: img parametre işlevi. Tek bir Pillow görselini açık PyMuPDF belgesine yeni bir sayfa olarak ekler.
+    * `fit_page`: fit_page parametre işlevi. Tek bir Pillow görselini açık PyMuPDF belgesine yeni bir sayfa olarak ekler.
+    * `margin_pt`: margin_pt parametre işlevi. Tek bir Pillow görselini açık PyMuPDF belgesine yeni bir sayfa olarak ekler.
+
+* **`save_pil_image_to_path(img, dest_path, quality, max_size)`**
+  * **İşlevi:** Bellekteki Pillow görüntüsünü uzantıya göre görsel dosyası veya tek sayfa A4 PDF olarak kaydeder.
+  * **Parametreler:**
+    * `img`: img parametre işlevi. Bellekteki Pillow görüntüsünü uzantıya göre görsel dosyası veya tek sayfa A4 PDF olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Bellekteki Pillow görüntüsünü uzantıya göre görsel dosyası veya tek sayfa A4 PDF olarak kaydeder.
+    * `quality`: quality parametre işlevi. Bellekteki Pillow görüntüsünü uzantıya göre görsel dosyası veya tek sayfa A4 PDF olarak kaydeder.
+    * `max_size`: max_size parametre işlevi. Bellekteki Pillow görüntüsünü uzantıya göre görsel dosyası veya tek sayfa A4 PDF olarak kaydeder.
+
+* **`convert_image_file(src_path, dest_path, quality, max_size)`**
+  * **İşlevi:** Diskteki bir görseli EXIF yönelimini düzelterek hedef görsel biçimine veya tek sayfa PDF'e çevirir.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Diskteki bir görseli EXIF yönelimini düzelterek hedef görsel biçimine veya tek sayfa PDF'e çevirir.
+    * `dest_path`: dest_path parametre işlevi. Diskteki bir görseli EXIF yönelimini düzelterek hedef görsel biçimine veya tek sayfa PDF'e çevirir.
+    * `quality`: quality parametre işlevi. Diskteki bir görseli EXIF yönelimini düzelterek hedef görsel biçimine veya tek sayfa PDF'e çevirir.
+    * `max_size`: max_size parametre işlevi. Diskteki bir görseli EXIF yönelimini düzelterek hedef görsel biçimine veya tek sayfa PDF'e çevirir.
+
+* **`convert_images_to_pdf(image_paths, dest_pdf_path, fit_page, margin_pt, title, max_size)`**
+  * **İşlevi:** Bir veya daha fazla görsel dosyasını verilen sırada tek bir PDF dosyasında birleştirir.
+  * **Parametreler:**
+    * `image_paths`: image_paths parametre işlevi. Bir veya daha fazla görseli (çok sayfalı TIFF dahil) verilen sırada tek bir PDF dosyasında birleştirir.
+    * `dest_pdf_path`: dest_pdf_path parametre işlevi. Bir veya daha fazla görseli (çok sayfalı TIFF dahil) verilen sırada tek bir PDF dosyasında birleştirir.
+    * `fit_page`: fit_page parametre işlevi. Bir veya daha fazla görseli (çok sayfalı TIFF dahil) verilen sırada tek bir PDF dosyasında birleştirir.
+    * `margin_pt`: margin_pt parametre işlevi. Bir veya daha fazla görseli (çok sayfalı TIFF dahil) verilen sırada tek bir PDF dosyasında birleştirir.
+    * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+    * `max_size`: max_size parametre işlevi. Bir veya daha fazla görseli (çok sayfalı TIFF dahil) verilen sırada tek bir PDF dosyasında birleştirir.
+
+* **`export_image_ocr_to_text(src_path, dest_txt_path, preferred_lang, pil_image)`**
+  * **İşlevi:** Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile okuyup UTF-8 .txt dosyasına kaydeder.
+  * **Parametreler:**
+    * `src_path`: src_path parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile okuyup UTF-8 .txt dosyasına kaydeder.
+    * `dest_txt_path`: dest_txt_path parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile okuyup UTF-8 .txt dosyasına kaydeder.
+    * `preferred_lang`: preferred_lang parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile okuyup UTF-8 .txt dosyasına kaydeder.
+    * `pil_image`: pil_image parametre işlevi. Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile okuyup UTF-8 .txt dosyasına kaydeder.
+
+---
+
 ### [ib_logger.py](ib_logger.py)
 
 **Modül Tanımı:** ib_logger.py modülü işlevsel görevleri yerine getirir.
@@ -1980,6 +2938,19 @@ Her log kaydından sonra flush ve os.fsync ile verinin diske yazılmasını gara
   * **İşlevi:** Belirtilen log dosyasına bağlı kök RotatingFileHandler tanıtıcılarını güvenle kapatır ve serbest bırakır.
   * **Parametreler:**
     * `log_path`: Oluşturulacak veya işleyicileri kapatılacak günlük (`.log`) dosyasının yolu.
+
+---
+
+### [ib_md_constants.py](ib_md_constants.py)
+
+**Modül Tanımı:** UI ve Tkinter bağımlılığı olmadan Markdown sabitleri (emoji haritası, uyarı stilleri ve başlık slugify).
+
+#### Bağımsız Fonksiyonlar
+
+* **`slugify_md_heading(text)`**
+  * **İşlevi:** Başlık metnini Markdown iç bağlantı (#anchor) kimliğine dönüştürür.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
 
 ---
 
@@ -3205,6 +4176,31 @@ Tüm ekranların menü ve bağlam menüsü tanımlarını tek merkezde tutan kay
 
 ---
 
+### [ib_menu_catalog_html.py](ib_menu_catalog_html.py)
+
+**Modül Tanımı:** HTML Editör için merkezi bildirimsel üst menü ve sağ tık bağlam menüsü katalog kayıtları.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_not_ro(win, _ctx)`**
+  * **İşlevi:** Pencere düzenleme modundaysa True döndürür.
+  * **Parametreler:**
+    * `win`: win parametre işlevi. Pencere düzenleme modundaysa True döndürür.
+    * `_ctx`: _ctx parametre işlevi. Pencere düzenleme modundaysa True döndürür.
+
+* **`_has_sel_state(_win, ctx)`**
+  * **İşlevi:** Seçili metin varsa 'normal', yoksa 'disabled' döndürür.
+  * **Parametreler:**
+    * `_win`: _win parametre işlevi. Seçili metin varsa 'normal', yoksa 'disabled' döndürür.
+    * `ctx`: ctx parametre işlevi. Seçili metin varsa 'normal', yoksa 'disabled' döndürür.
+
+* **`register_html_editor_catalog(catalog)`**
+  * **İşlevi:** HTML Editör üst menü ve sağ tık bağlam menülerini verilen kataloğa idempotent olarak kaydeder.
+  * **Parametreler:**
+    * `catalog`: catalog parametre işlevi. HTML Editör üst menü ve sağ tık bağlam menülerini verilen kataloğa idempotent olarak kaydeder.
+
+---
+
 ### [ib_menu_catalog_main.py](ib_menu_catalog_main.py)
 
 **Modül Tanımı:** Ana Ekran (MobileFileExplorer) için üst menü ve sağ tık bağlam menüsü bildirimsel katalog kayıtları.
@@ -3241,6 +4237,24 @@ Tüm ekranların menü ve bağlam menüsü tanımlarını tek merkezde tutan kay
     * `_win`: Kullanılmayan pencere referansı.
     * `ctx`: Anlık seçim bilgisini taşıyan `MenuContext` nesnesi.
 
+* **`_is_single_html_file(_win, ctx)`**
+  * **İşlevi:** Seçili öğe tek bir HTML dosyasıysa True döndürür.
+  * **Parametreler:**
+    * `_win`: _win parametre işlevi. Seçili öğe tek bir HTML dosyasıysa True döndürür.
+    * `ctx`: ctx parametre işlevi. Seçili öğe tek bir HTML dosyasıysa True döndürür.
+
+* **`_is_multi_image_files(_win, ctx)`**
+  * **İşlevi:** Birden fazla öğe seçiliyse ve tümü görüntü dosyasıysa True döndürür.
+  * **Parametreler:**
+    * `_win`: _win parametre işlevi. Birden fazla öğe seçiliyse ve tümü görüntü dosyasıysa True döndürür.
+    * `ctx`: ctx parametre işlevi. Birden fazla öğe seçiliyse ve tümü görüntü dosyasıysa True döndürür.
+
+* **`_is_multi_pdf_files(_win, ctx)`**
+  * **İşlevi:** Birden fazla öğe seçiliyse ve tümü PDF dosyasıysa True döndürür.
+  * **Parametreler:**
+    * `_win`: _win parametre işlevi. Birden fazla öğe seçiliyse ve tümü PDF dosyasıysa True döndürür.
+    * `ctx`: ctx parametre işlevi. Birden fazla öğe seçiliyse ve tümü PDF dosyasıysa True döndürür.
+
 * **`_is_single_audio_file(_win, ctx)`**
   * **İşlevi:** Seçili öğe tek bir ses dosyasıysa True döndürür.
   * **Parametreler:**
@@ -3263,24 +4277,6 @@ Tüm ekranların menü ve bağlam menüsü tanımlarını tek merkezde tutan kay
   * **İşlevi:** Ana Ekran üst menüleri ve profil seçimi dahil tüm sağ tık bağlam menülerini verilen kataloğa kaydeder.
   * **Parametreler:**
     * `catalog`: Menü ve ekran tanımlarının kayıtlı olduğu `MenuCatalog` nesnesi.
-
-* **`_is_single_html_file(_win, ctx)`**
-  * **İşlevi:** Seçili öğe tek bir HTML dosyasıysa True döndürür.
-  * **Parametreler:**
-    * `_win`: _win parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ctx`: ctx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_is_multi_image_files(_win, ctx)`**
-  * **İşlevi:** Birden fazla öğe seçiliyse ve tümü görüntü dosyasıysa True döndürür.
-  * **Parametreler:**
-    * `_win`: _win parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ctx`: ctx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_is_multi_pdf_files(_win, ctx)`**
-  * **İşlevi:** Birden fazla öğe seçiliyse ve tümü PDF dosyasıysa True döndürür.
-  * **Parametreler:**
-    * `_win`: _win parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ctx`: ctx parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -3544,7 +4540,7 @@ JSON menü modu içe aktarımı sırasında doğrulama hatasını hata koduyla t
     * `file_path`: İşlenecek dosyanın yolu.
     * `catalog`: Menü ve ekran tanımlarının kayıtlı olduğu `MenuCatalog` nesnesi.
     * `verify_checksum`: SHA-256 bütünlük doğrulamasının yapılıp yapılmayacağı.
-    * `allow_reserved_names`: allow_reserved_names parametre işlevi. [AÇIKLAMA BEKLİYOR]
+    * `allow_reserved_names`: allow_reserved_names parametre işlevi. JSON dosyasını kimlik imzası, şema sürümü ve bütünlük özetiyle doğrulayıp ayrıştırır.
 
 ---
 
@@ -3571,10 +4567,17 @@ Tüm ekranların açılır menü ve sağ tık menülerinde kullanılan ortak gö
 
 Aktif kullanım modunu, ortak menü görünümünü ve açık pencere bildirimlerini yöneten merkezi sınıf.
 
+  * **`__init__(self, catalog, db, presets_dirs)`**
+    * **İşlevi:** MenuManager örneğini verilen katalog ve isteğe bağlı veritabanı bağlantısıyla başlatır.
+    * **Parametreler:**
+      * `catalog`: Kullanılacak `MenuCatalog` menü kataloğu nesnesi.
+      * `db`: Ayarların okunup yazılacağı isteğe bağlı `BackupDatabase` nesnesi.
+      * `presets_dirs`: presets_dirs parametre işlevi. MenuManager örneğini verilen katalog, veritabanı ve isteğe bağlı paket dizinleriyle başlatır.
+
   * **`get_preset_registry(self, reload)`**
     * **İşlevi:** Yerleşik menü paketleri (ib_menu_presets/) kayıt yöneticisini döndürür; reload=True ise yeniden tarar.
     * **Parametreler:**
-      * `reload`: reload parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `reload`: reload parametre işlevi. Yerleşik ön ayar paketleri (ib_presets/) kayıt yöneticisini döndürür; reload=True ise yeniden tarar.
 
   * **`is_simple_mode(self)`**
     * **İşlevi:** Aktif kullanım modunun yerleşik Sade Kullanım olup olmadığını döndürür.
@@ -3594,17 +4597,7 @@ Aktif kullanım modunu, ortak menü görünümünü ve açık pencere bildirimle
   * **`resolve_mode_definition(self, mode_key)`**
     * **İşlevi:** Verilen mod anahtarı için (disabled_item_ids, görünen_ad, geçerli_mi) üçlüsünü çözümler.
     * **Parametreler:**
-      * `mode_key`: mode_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
-
-#### Bağımsız Fonksiyonlar
-
-  * **`__init__(self, catalog, db)`**
-    * **İşlevi:** MenuManager örneğini verilen katalog ve isteğe bağlı veritabanı bağlantısıyla başlatır.
-    * **Parametreler:**
-      * `catalog`: Kullanılacak `MenuCatalog` menü kataloğu nesnesi.
-      * `db`: Ayarların okunup yazılacağı isteğe bağlı `BackupDatabase` nesnesi.
+      * `mode_key`: mode_key parametre işlevi. Verilen mod anahtarı için (disabled_item_ids, görünen_ad, geçerli_mi) üçlüsünü çözümler.
 
   * **`is_reserved_mode_name(name)`**
     * **İşlevi:** Verilen mod adının sistem tarafından ayrılmış (Gelişmiş/Sade Kullanım) olup olmadığını döndürür.
@@ -3769,6 +4762,82 @@ Aktif kullanım modunu, ortak menü görünümünü ve açık pencere bildirimle
 
 * **`reset_default_menu_manager()`**
   * **İşlevi:** Varsayılan MenuManager singleton örneğini sıfırlar (özellikle izole testler için).
+
+---
+
+### [ib_menu_presets.py](ib_menu_presets.py)
+
+**Modül Tanımı:** Kurulum paketiyle dağıtılan yerleşik menü kullanım paketlerini (ib_menu_presets/) tarayan ve doğrulayan modül.
+
+#### `BundledMenuPreset` (Sınıf)
+
+ib_menu_presets klasöründen yüklenmiş, SHA-256 doğrulamalı tek bir kullanım paketi tanımı.
+
+  * **`mode_key(self)`**
+    * **İşlevi:** Veritabanı ve MenuManager tarafından kullanılan benzersiz mod anahtarını döndürür.
+
+  * **`resolve_disabled_ids(self, catalog)`**
+    * **İşlevi:** Politika türüne (blacklist/whitelist) ve kilitli öğelere göre kapatılacak menü kimliklerini hesaplar.
+    * **Parametreler:**
+      * `catalog`: catalog parametre işlevi. Politika türüne (blacklist/whitelist) ve kilitli öğelere göre kapatılacak menü kimliklerini hesaplar.
+
+#### `MenuPresetRegistry` (Sınıf)
+
+Yerleşik kullanım paketlerini tarayıp bellek içinde önbellekleyen kayıt yöneticisi.
+
+
+#### Bağımsız Fonksiyonlar
+
+  * **`__init__(self, catalog, search_dirs)`**
+    * **İşlevi:** Kayıt yöneticisini başlatır ve mevcut dizinlerden tüm geçerli paketleri yükler.
+    * **Parametreler:**
+      * `catalog`: catalog parametre işlevi. `` sınıf örneğini başlatır.
+      * `search_dirs`: search_dirs parametre işlevi. `` sınıf örneğini başlatır.
+
+  * **`reload(self, catalog)`**
+    * **İşlevi:** Dizinlerdeki *.json paket dosyalarını yeniden tarar ve doğrulayarak yükler.
+    * **Parametreler:**
+      * `catalog`: catalog parametre işlevi. `reload` işlemini gerçekleştirir.
+
+  * **`get_simple_preset(self)`**
+    * **İşlevi:** Yerleşik 'Sade Kullanım' paketi tanımlıysa döndürür, yoksa None.
+
+  * **`has_simple_preset(self)`**
+    * **İşlevi:** Geçerli bir yerleşik 'Sade Kullanım' paketinin yüklü olup olmadığını döndürür.
+
+  * **`list_other_presets(self)`**
+    * **İşlevi:** 'Diğer Kullanımlar' listesinde gösterilecek ek paketleri sıralı döndürür.
+
+  * **`list_all_presets(self)`**
+    * **İşlevi:** Önce Sade Kullanım (varsa), ardından tüm diğer yerleşik paketleri döndürür.
+
+  * **`get_preset_by_id(self, preset_id)`**
+    * **İşlevi:** Belirtilen preset_id değerine sahip yerleşik paketi döndürür.
+    * **Parametreler:**
+      * `preset_id`: preset_id parametre işlevi. `get preset by id` işlemini gerçekleştirir.
+
+  * **`get_preset_by_mode_key(self, mode_key)`**
+    * **İşlevi:** Mod anahtarına ('simple' veya 'preset:<id>') karşılık gelen yerleşik paketi döndürür.
+    * **Parametreler:**
+      * `mode_key`: mode_key parametre işlevi. `get preset by mode key` işlemini gerçekleştirir.
+
+  * **`get_preset_by_name(self, mode_name)`**
+    * **İşlevi:** Türkçe duyarsız görünen ada göre yerleşik paketi arayıp döndürür.
+    * **Parametreler:**
+      * `mode_name`: mode_name parametre işlevi. `get preset by name` işlemini gerçekleştirir.
+
+#### Bağımsız Fonksiyonlar
+
+* **`get_bundled_presets_dirs(extra_dirs)`**
+  * **İşlevi:** Yerleşik menü paketlerinin aranacağı mevcut dizinleri öncelik sırasıyla (tekrarsız) döndürür.
+  * **Parametreler:**
+    * `extra_dirs`: extra_dirs parametre işlevi. Yerleşik menü paketlerinin aranacağı mevcut dizinleri öncelik sırasıyla (tekrarsız) döndürür.
+
+* **`load_bundled_presets(catalog, search_dirs)`**
+  * **İşlevi:** Belirtilen katalog ve dizinler için yeni bir MenuPresetRegistry örneği yükleyip döndürür.
+  * **Parametreler:**
+    * `catalog`: catalog parametre işlevi. Belirtilen katalog ve dizinler için yeni bir MenuPresetRegistry örneği yükleyip döndürür.
+    * `search_dirs`: search_dirs parametre işlevi. Belirtilen katalog ve dizinler için yeni bir MenuPresetRegistry örneği yükleyip döndürür.
 
 ---
 
@@ -3993,6 +5062,8 @@ PDF belgesindeki gömülü görsel varlığını temsil eder.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_format_pdf_mod_date(raw_date)`**
   * **İşlevi:** PDF tarih dizgesini (D:YYYYMMDDHHmmSS...) okunabilir DD.MM.YYYY HH:MM biçimine çevirir.
   * **Parametreler:**
@@ -4079,6 +5150,8 @@ Metin karşılaştırma tablosundaki tek bir satır farkı kaydını temsil eder
 #### `PdfVisualPageDiff` (Sınıf)
 
 İki PDF sürümünün tek bir sayfası için piksel tabanlı görsel fark sonucunu taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -4406,6 +5479,8 @@ PDF dosyasının 4 sekmeli teknik denetim raporunu taşır.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_format_pdf_date(raw)`**
   * **İşlevi:** PDF tarih dizgesini (D:YYYYMMDDHHmmSS...) okunabilir DD.MM.YYYY HH:MM biçimine çevirir.
   * **Parametreler:**
@@ -4421,6 +5496,29 @@ PDF dosyasının 4 sekmeli teknik denetim raporunu taşır.
   * **İşlevi:** PDF kataloğu ve xref nesnelerinde JavaScript, Launch, OpenAction ve AA eylemlerini tarar.
   * **Parametreler:**
     * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+
+* **`_is_suspicious_open_action(doc, obj_txt)`**
+  * **İşlevi:** /OpenAction hedefinin masum sayfa yönlendirmesi mi yoksa şüpheli otomatik eylem mi olduğunu belirler.
+  * **Parametreler:**
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+    * `obj_txt`: obj_txt parametre işlevi. /OpenAction hedefinin masum sayfa yönlendirmesi mi yoksa şüpheli otomatik eylem mi olduğunu belirler.
+
+* **`scan_pdf_doc_active_risks(doc)`**
+  * **İşlevi:** Açık PyMuPDF belgesinde script ve açılışta çalışan riskli eylemleri yanlış alarmları eleyerek tarar.
+  * **Parametreler:**
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+
+* **`scan_pdf_engine_active_risks(engine)`**
+  * **İşlevi:** PdfEngineDocument örneğinde sayfa çizmeden önce aktif kod ve otomatik eylem risklerini tarar.
+  * **Parametreler:**
+    * `engine`: engine parametre işlevi. PdfEngineDocument örneğinde sayfa çizmeden önce aktif kod ve otomatik eylem risklerini tarar.
+
+* **`quick_scan_pdf_risks(source, engine, password)`**
+  * **İşlevi:** Verilen PDF kaynağı veya motoru üzerinde hızlı aktif kod/script güvenlik ön taraması yapar.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Verilen PDF kaynağı veya motoru üzerinde hızlı aktif kod/script güvenlik ön taraması yapar.
+    * `engine`: engine parametre işlevi. Verilen PDF kaynağı veya motoru üzerinde hızlı aktif kod/script güvenlik ön taraması yapar.
+    * `password`: password parametre işlevi. Verilen PDF kaynağı veya motoru üzerinde hızlı aktif kod/script güvenlik ön taraması yapar.
 
 * **`_extract_pdf_dict_str(obj_txt, key)`**
   * **İşlevi:** PDF nesne sözlüğünden /Key (Metin) veya /Key /Ad değerini güvenli biçimde okur.
@@ -4489,6 +5587,8 @@ PDF belgesinin dava künyesi özetini ve sayfa eşlemeli hukuki referans listesi
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`analyze_pdf_legal_document(engine, file_path, ocr_texts)`**
   * **İşlevi:** Açık PDF sayfalarını (gerekirse OCR önbelleğiyle) analiz edip hukuki künye ve referansları çıkarır.
   * **Parametreler:**
@@ -4530,6 +5630,8 @@ _GUID sınıfı, ilgili işlevleri ve süreçleri yönetir.
 #### `_WinRtRect` (Sınıf)
 
 _WinRtRect sınıfı, ilgili işlevleri ve süreçleri yönetir.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -4624,6 +5726,8 @@ Bir PDF sayfasından otomatik algılanan tek bir tablonun verilerini temsil eder
 
 PDF KVKK tarama veya fiziksel maskeleme (True Redaction) işlem sonucunu taşır.
 
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -4782,6 +5886,77 @@ PDF KVKK tarama veya fiziksel maskeleme (True Redaction) işlem sonucunu taşır
     * `dest_path`: Çıktının kaydedileceği hedef dosya yolu.
     * `options`: İşlem için yapılandırma/maskeleme seçenekleri nesnesi.
     * `show_labels`: Maskelenen alanlarda kategori etiketlerinin gösterilip gösterilmeyeceği.
+
+---
+
+### [ib_pdf_script_extractor.py](ib_pdf_script_extractor.py)
+
+**Modül Tanımı:** PDF içindeki JavaScript ve aktif eylem içeriklerini kodu hiç çalıştırmadan salt-okunur çıkaran ortak modül.
+
+#### `PdfScriptFinding` (Sınıf)
+
+PDF nesnesinden statik olarak çıkarılmış tek bir script veya aktif eylem bulgusunu taşır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_decode_bytes_safe(raw)`**
+  * **İşlevi:** Bayt dizisini UTF-16BE BOM, UTF-8 veya latin-1 kullanarak güvenli metne çevirir.
+  * **Parametreler:**
+    * `raw`: raw parametre işlevi. Bayt dizisini UTF-16BE BOM, UTF-8 veya latin-1 kullanarak güvenli metne çevirir.
+
+* **`_decode_pdf_hex_string(hex_body)`**
+  * **İşlevi:** PDF <HEX> dizgesini UTF-16BE/UTF-8/latin-1 metin olarak çözümler.
+  * **Parametreler:**
+    * `hex_body`: hex_body parametre işlevi. PDF <HEX> dizgesini UTF-16BE/UTF-8/latin-1 metin olarak çözümler.
+
+* **`_decode_pdf_literal_string(text, open_paren_idx)`**
+  * **İşlevi:** Dengeli parantez ve kaçış dizilerini destekleyerek PDF (...) dizgesini çözümler.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+    * `open_paren_idx`: open_paren_idx parametre işlevi. Dengeli parantez ve kaçış dizilerini destekleyerek PDF (...) dizgesini çözümler.
+
+* **`_truncate_code(txt, max_chars)`**
+  * **İşlevi:** NUL baytlarını temizler ve aşırı uzun kod metinlerini güvenli üst sınırda keser.
+  * **Parametreler:**
+    * `txt`: txt parametre işlevi. NUL baytlarını temizler ve aşırı uzun kod metinlerini güvenli üst sınırda keser.
+    * `max_chars`: max_chars parametre işlevi. NUL baytlarını temizler ve aşırı uzun kod metinlerini güvenli üst sınırda keser.
+
+* **`_extract_js_value(doc, obj_txt)`**
+  * **İşlevi:** /JS anahtarının doğrudan metin, HEX veya akış (xref stream) değerini statik olarak çözer.
+  * **Parametreler:**
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+    * `obj_txt`: obj_txt parametre işlevi. /JS anahtarının doğrudan metin, HEX veya akış (xref stream) değerini statik olarak çözer.
+
+* **`_read_xref_object_safe(doc, ref_num)`**
+  * **İşlevi:** Verilen PDF xref nesne metnini güvenli biçimde döndürür.
+  * **Parametreler:**
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+    * `ref_num`: ref_num parametre işlevi. Verilen PDF xref nesne metnini güvenli biçimde döndürür.
+
+* **`extract_pdf_scripts_from_doc(doc, max_findings, max_code_chars)`**
+  * **İşlevi:** Açık PyMuPDF belgesindeki tüm script ve riskli eylem metinlerini çalıştırmadan çıkarır.
+  * **Parametreler:**
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+    * `max_findings`: max_findings parametre işlevi. Açık PyMuPDF belgesindeki tüm script ve riskli eylem metinlerini çalıştırmadan çıkarır.
+    * `max_code_chars`: max_code_chars parametre işlevi. Açık PyMuPDF belgesindeki tüm script ve riskli eylem metinlerini çalıştırmadan çıkarır.
+
+* **`extract_pdf_scripts_from_engine(engine)`**
+  * **İşlevi:** PdfEngineDocument örneğinden script ve aktif eylem bulgularını iş parçacığı güvenli okur.
+  * **Parametreler:**
+    * `engine`: engine parametre işlevi. PdfEngineDocument örneğinden script ve aktif eylem bulgularını iş parçacığı güvenli okur.
+
+* **`extract_pdf_scripts(source, engine, password)`**
+  * **İşlevi:** Verilen PDF kaynağı veya açık motor üzerinden tüm script/aktif kod metinlerini çıkarır.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Verilen PDF kaynağı veya açık motor üzerinden tüm script/aktif kod metinlerini çıkarır.
+    * `engine`: engine parametre işlevi. Verilen PDF kaynağı veya açık motor üzerinden tüm script/aktif kod metinlerini çıkarır.
+    * `password`: password parametre işlevi. Verilen PDF kaynağı veya açık motor üzerinden tüm script/aktif kod metinlerini çıkarır.
+
+* **`format_pdf_scripts_report(file_name, findings)`**
+  * **İşlevi:** Çıkarılan script ve aktif eylem bulgularını panoya kopyalamaya uygun Türkçe rapora çevirir.
+  * **Parametreler:**
+    * `file_name`: file_name parametre işlevi. Çıkarılan script ve aktif eylem bulgularını panoya kopyalamaya uygun Türkçe rapora çevirir.
+    * `findings`: findings parametre işlevi. Çıkarılan script ve aktif eylem bulgularını panoya kopyalamaya uygun Türkçe rapora çevirir.
 
 ---
 
@@ -5076,6 +6251,8 @@ Tek bir dosya veya arşiv üyesi için içerik arama sonucunu temsil eder.
 #### `ContentSearchOptions` (Sınıf)
 
 Dosya içi metin arama seçeneklerini taşır (docx, udf ve pdf desteği dahil).
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5765,6 +6942,8 @@ content.xml içindeki <data> bloğundan çıkarılan skaler alanları ve tekrarl
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_local_tag(tag)`**
   * **İşlevi:** XML etiketinden ad alanı önekini temizleyerek yerel etiket adını döndürür.
   * **Parametreler:**
@@ -6107,6 +7286,8 @@ Ayrıştırılmış UDF (.udf) belgesinin metnini, paragraflarını, özet bilgi
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_local_tag(tag)`**
   * **İşlevi:** XML etiketinden ad alanı (namespace) önekini temizleyerek küçük harfli yerel adı döndürür.
   * **Parametreler:**
@@ -6336,12 +7517,13 @@ Aynı belge boyunca aynı hassas değere tutarlı etiket ([TCKN-1] vb.) atar.
     * **Parametreler:**
       * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
 
-  * **`_get_or_assign_label(self, kind, prefix, canonical)`**
+  * **`_get_or_assign_label(self, kind, prefix, canonical, fixed_label)`**
     * **İşlevi:** Aynı hassas değer için mevcut maske etiketini döndürür veya yeni sıralı etiket atar.
     * **Parametreler:**
       * `kind`: Hassas veri kategori anahtarı (örn. `"tckn"`, `"iban"`).
       * `prefix`: Etikette kullanılacak önek (örn. `"TCKN"`).
       * `canonical`: Eşleşme tekilliğini sağlayan normalize edilmiş değer metni.
+      * `fixed_label`: fixed_label parametre işlevi. Aynı hassas değer için mevcut maske etiketini döndürür veya sabit/sıralı yeni etiket atar.
 
   * **`find_spans(self, text)`**
     * **İşlevi:** Metindeki maskelenecek aralıkları çakışmasız ve sıralı olarak döndürür.
@@ -6380,6 +7562,11 @@ Aynı belge boyunca aynı hassas değere tutarlı etiket ([TCKN-1] vb.) atar.
   * **İşlevi:** Yakalanan 2-3 kelimelik ifadenin kurum/başlık/kısaltma değil gerçek kişi adı olup olmadığını kontrol eder.
   * **Parametreler:**
     * `raw_name`: Kişi adı adaylığı denetlenecek ham kelime grubu (`str`).
+
+* **`parse_custom_redaction_entry(raw_entry)`**
+  * **İşlevi:** Özel maskeleme satırını ('ifade' veya 'ifade:ETİKET') ayrıştırıp (ifade, '[ETİKET]'|None) döndürür.
+  * **Parametreler:**
+    * `raw_entry`: raw_entry parametre işlevi. Özel maskeleme satırını ('ifade' veya 'ifade:ETİKET') ayrıştırıp (ifade, '[ETİKET]'|None) döndürür.
 
 * **`_build_tr_ci_pattern(term)`**
   * **İşlevi:** Türkçe I/ı ve İ/i harflerini kapsayan büyük/küçük harf duyarsız regex derler.
@@ -6566,11 +7753,6 @@ UDF <pageFormat> sayfa boyutu, yönelim ve kenar boşluğu ayarlarını punto ci
   * **`body_height_px(self)`**
     * **İşlevi:** Kenar boşlukları çıkarılmış gövde yüksekliğini 96 DPI piksel cinsinden döndürür.
 
-* **`parse_udf_tab_set(raw_val)`**
-  * **İşlevi:** UDF TabSet özniteliğini (ör. '28.0:0:0,140.0:1:0') sıralı (pos_pt, hizalama) demetlerine dönüştürür.
-  * **Parametreler:**
-    * `raw_val`: raw_val parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
 #### Bağımsız Fonksiyonlar
 
 * **`java_argb_to_hex(val)`**
@@ -6583,6 +7765,11 @@ UDF <pageFormat> sayfa boyutu, yönelim ve kenar boşluğu ayarlarını punto ci
   * **Parametreler:**
     * `val`: Atanacak sayısal veya metinsel değer.
     * `default`: Anahtar bulunamadığında döndürülecek varsayılan değer.
+
+* **`parse_udf_tab_set(raw_val)`**
+  * **İşlevi:** UDF TabSet özniteliğini (ör. '28.0:0:0,140.0:1:0') sıralı (pos_pt, hizalama) demetlerine dönüştürür.
+  * **Parametreler:**
+    * `raw_val`: raw_val parametre işlevi. UDF TabSet özniteliğini (ör. '28.0:0:0,140.0:1:0') sıralı (pos_pt, hizalama) demetlerine dönüştürür.
 
 * **`_safe_bool(val)`**
   * **İşlevi:** XML boolean metnini True/False veya belirtilmediyse None olarak döndürür.
@@ -7549,6 +8736,12 @@ BackupDatabase için Gelişmiş Arama klasör istatistikleri, maske geçmişi ve
       * `table_name`: Geçmişin okunacağı izinli SQLite tablo adı.
       * `limit`: Döndürülecek azami kayıt sayısı.
 
+  * **`_delete_mask_history_row(self, table_name, mask_text)`**
+    * **İşlevi:** Belirtilen maske geçmişi tablosundan verilen maske kaydını siler; kayıt silindiyse True döndürür.
+    * **Parametreler:**
+      * `table_name`: table_name parametre işlevi. Belirtilen maske geçmişi tablosundan verilen maske kaydını siler; kayıt silindiyse True döndürür.
+      * `mask_text`: mask_text parametre işlevi. Belirtilen maske geçmişi tablosundan verilen maske kaydını siler; kayıt silindiyse True döndürür.
+
   * **`record_search_mask_usage(self, mask_text, max_items)`**
     * **İşlevi:** Kullanılan maskeyi geçmişe ekler veya günceller; en fazla max_items (15) kayıt tutar.
     * **Parametreler:**
@@ -7560,6 +8753,11 @@ BackupDatabase için Gelişmiş Arama klasör istatistikleri, maske geçmişi ve
     * **Parametreler:**
       * `limit`: Döndürülecek en fazla maske sayısı.
 
+  * **`delete_search_mask(self, mask_text)`**
+    * **İşlevi:** Verilen arama maskesini geçmiş tablosundan siler.
+    * **Parametreler:**
+      * `mask_text`: mask_text parametre işlevi. Verilen arama maskesini geçmiş tablosundan siler.
+
   * **`record_search_exclude_mask_usage(self, mask_text, max_items)`**
     * **İşlevi:** Kullanılan hariç tutma maskesini geçmişe ekler veya günceller; en fazla max_items (15) kayıt tutar.
     * **Parametreler:**
@@ -7570,6 +8768,11 @@ BackupDatabase için Gelişmiş Arama klasör istatistikleri, maske geçmişi ve
     * **İşlevi:** Son kullanılan hariç tutma maskelerini en yeniden eskiye doğru liste olarak döndürür.
     * **Parametreler:**
       * `limit`: Döndürülecek azami hariç tutma maskesi sayısı.
+
+  * **`delete_search_exclude_mask(self, mask_text)`**
+    * **İşlevi:** Verilen hariç tutma maskesini geçmiş tablosundan siler.
+    * **Parametreler:**
+      * `mask_text`: mask_text parametre işlevi. Verilen hariç tutma maskesini geçmiş tablosundan siler.
 
   * **`get_search_presets(self)`**
     * **İşlevi:** Kayıtlı Gelişmiş Arama şablonlarını listeler.
@@ -7585,22 +8788,6 @@ BackupDatabase için Gelişmiş Arama klasör istatistikleri, maske geçmişi ve
     * **İşlevi:** Yerleşik olmayan kullanıcı arama şablonunu siler.
     * **Parametreler:**
       * `preset_name`: Silinecek şablonun adı.
-
-  * **`_delete_mask_history_row(self, table_name, mask_text)`**
-    * **İşlevi:** Belirtilen maske geçmişi tablosundan verilen maske kaydını siler; kayıt silindiyse True döndürür.
-    * **Parametreler:**
-      * `table_name`: table_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `mask_text`: mask_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`delete_search_mask(self, mask_text)`**
-    * **İşlevi:** Verilen arama maskesini geçmiş tablosundan siler.
-    * **Parametreler:**
-      * `mask_text`: mask_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`delete_search_exclude_mask(self, mask_text)`**
-    * **İşlevi:** Verilen hariç tutma maskesini geçmiş tablosundan siler.
-    * **Parametreler:**
-      * `mask_text`: mask_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -7767,6 +8954,1058 @@ _ib_versions depolama alanı kullanımı ve saklama politikası özet sorguları
     * **İşlevi:** Tüm profiller ve manuel yedeklemeler için `_ib_versions` disk kullanımı ve saklama politikası (`version_deleted_retention_days` dahil) özetini döndürür.
     * **Parametreler:**
       * `db`: Sürüm ve oturum istatistiklerinin okunacağı `BackupDatabase` örneği.
+
+---
+
+### [ib_html_autocomplete.py](ib_html_autocomplete.py)
+
+**Modül Tanımı:** HTML Editör için etiket, nitelik, CSS özelliği ve belge içi id/class otomatik tamamlama motoru.
+
+#### `HtmlAutocompletePopup` (Sınıf)
+
+Tk Text imleci yanında açılan hafif otomatik tamamlama listesi.
+
+  * **`__init__(self, text_widget, on_accept)`**
+    * **İşlevi:** Tamamlama popup denetleyicisini hedef metin kutusuyla başlatır.
+    * **Parametreler:**
+      * `text_widget`: text_widget parametre işlevi. Tamamlama popup denetleyicisini hedef metin kutusuyla başlatır.
+      * `on_accept`: on_accept parametre işlevi. Tamamlama popup denetleyicisini hedef metin kutusuyla başlatır.
+
+  * **`is_visible(self)`**
+    * **İşlevi:** Tamamlama listesi şu an açıksa True döndürür.
+
+  * **`hide(self)`**
+    * **İşlevi:** Açık tamamlama penceresini kapatır.
+
+  * **`show(self)`**
+    * **İşlevi:** İmleç konumuna göre öneri listesini oluşturur ve gösterir.
+
+  * **`accept(self)`**
+    * **İşlevi:** Seçili öneriyi imleç konumuna ekler ve popup'ı kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_is_inside_style_block(source_before_cursor)`**
+  * **İşlevi:** İmlecin açık bir <style> bloğu içinde olup olmadığını döndürür.
+  * **Parametreler:**
+    * `source_before_cursor`: source_before_cursor parametre işlevi. İmlecin açık bir <style> bloğu içinde olup olmadığını döndürür.
+
+* **`get_html_completions(full_source, cursor_offset, limit)`**
+  * **İşlevi:** İmleç konumuna göre (değiştirilecek_önek, öneri_listesi) döndürür.
+  * **Parametreler:**
+    * `full_source`: full_source parametre işlevi. İmleç konumuna göre (değiştirilecek_önek, öneri_listesi) döndürür.
+    * `cursor_offset`: cursor_offset parametre işlevi. İmleç konumuna göre (değiştirilecek_önek, öneri_listesi) döndürür.
+    * `limit`: Sorgudan döndürülecek maksimum kayıt sayısı (int).
+
+---
+
+### [ib_html_color_tools.py](ib_html_color_tools.py)
+
+**Modül Tanımı:** HTML Editör için satır içi renk seçici ve belge renk paleti yönetim penceresi.
+
+#### `HtmlColorPaletteDialog` (Sınıf)
+
+Belgedeki tüm CSS renklerini listeler ve tek tıkla toplu renk değişimi sağlar.
+
+  * **`__init__(self, parent, text_widget, on_change)`**
+    * **İşlevi:** Renk paleti penceresini belgedeki benzersiz renklerle başlatır.
+    * **Parametreler:**
+      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+      * `text_widget`: text_widget parametre işlevi. Renk paleti penceresini belgedeki benzersiz renklerle başlatır.
+      * `on_change`: on_change parametre işlevi. Renk paleti penceresini belgedeki benzersiz renklerle başlatır.
+
+  * **`_build_ui(self)`**
+    * **İşlevi:** Renk tablosu ve toplu değiştirme düğmelerini oluşturur.
+
+  * **`_reload_palette(self)`**
+    * **İşlevi:** Aktif belgedeki renkleri yeniden tarayıp tabloya yükler.
+
+  * **`_replace_selected(self)`**
+    * **İşlevi:** Seçilen rengi belgedeki tüm eşleşmelerde yeni renkle değiştirir.
+
+  * **`_close(self)`**
+    * **İşlevi:** Pencereyi güvenli biçimde kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`pick_and_apply_color_at_cursor(text_widget, parent, on_change)`**
+  * **İşlevi:** İmleç bir CSS rengi üzerindeyse onu renk penceresiyle değiştirir; değilse seçilen rengi imlece ekler.
+  * **Parametreler:**
+    * `text_widget`: text_widget parametre işlevi. İmleç bir CSS rengi üzerindeyse onu renk penceresiyle değiştirir; değilse seçilen rengi imlece ekler.
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `on_change`: on_change parametre işlevi. İmleç bir CSS rengi üzerindeyse onu renk penceresiyle değiştirir; değilse seçilen rengi imlece ekler.
+
+---
+
+### [ib_html_console_mixin.py](ib_html_console_mixin.py)
+
+**Modül Tanımı:** HTML Editör Faz 3 alt JS/CSS konsol paneli, cihaz genişliği ve tema simülasyonu Mixin'i.
+
+#### `HtmlConsoleMixin` (Sınıf)
+
+HtmlEditorDialog için alt hata konsolu, responsive seçici, font zoom ve ESC kapatma yardımcıları.
+
+  * **`_init_phase3_state(self)`**
+    * **İşlevi:** Faz 3 cihaz boyutu, tema simülasyonu, scroll sync, font boyutu ve konsol durumunu başlatır.
+
+  * **`_load_editor_font_size(self)`**
+    * **İşlevi:** Kayıtlı HTML editör font boyutunu veritabanından okur.
+
+  * **`_apply_editor_font_size(self)`**
+    * **İşlevi:** Aktif font boyutunu hem kod alanına hem satır numarası oluğuna uygular.
+
+  * **`change_editor_font_size(self, delta)`**
+    * **İşlevi:** Sol kod editörü font boyutunu değiştirip veritabanına kaydeder.
+    * **Parametreler:**
+      * `delta`: delta parametre işlevi. Sol kod editörü font boyutunu değiştirip veritabanına kaydeder.
+
+  * **`_on_ctrl_mousewheel(self, event)`**
+    * **İşlevi:** Ctrl + fare tekerleği ile sol editör font boyutunu büyütür/küçültür.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_handle_escape_close(self)`**
+    * **İşlevi:** Tamamlama açıksa onu kapatır; içerik değişmemişse pencereyi kapatır.
+
+  * **`_build_phase3_toolbar_controls(self, tb)`**
+    * **İşlevi:** İkinci araç çubuğu satırına cihaz genişliği, tema simülasyonu ve JS konsol düğmelerini ekler.
+    * **Parametreler:**
+      * `tb`: tb parametre işlevi. İkinci araç çubuğu satırına cihaz genişliği, tema simülasyonu ve JS konsol düğmelerini ekler.
+
+  * **`_on_device_preset_changed(self, choice)`**
+    * **İşlevi:** Cihaz genişliği ön ayarı değiştiğinde önizlemeyi yeniler.
+    * **Parametreler:**
+      * `choice`: choice parametre işlevi. Cihaz genişliği ön ayarı değiştiğinde önizlemeyi yeniler.
+
+  * **`_on_sim_theme_changed(self, choice)`**
+    * **İşlevi:** Önizleme tema simülasyonunu ('auto', 'dark', 'light') uygular.
+    * **Parametreler:**
+      * `choice`: choice parametre işlevi. Önizleme tema simülasyonunu ('auto', 'dark', 'light') uygular.
+
+  * **`_ensure_console_panel(self)`**
+    * **İşlevi:** Alt JS/CSS hata konsol panelini ilk ihtiyaçta oluşturur.
+
+  * **`toggle_console_panel(self)`**
+    * **İşlevi:** Alt konsol panelini gösterir veya gizler.
+
+  * **`append_console_message(self, level, message)`**
+    * **İşlevi:** Konsol paneline seviye renkli mesaj ekler.
+    * **Parametreler:**
+      * `level`: level parametre işlevi. Konsol paneline seviye renkli mesaj ekler.
+      * `message`: Kullanıcıya gösterilecek durum veya bildirim iletisi.
+
+  * **`clear_console_panel(self)`**
+    * **İşlevi:** Konsol çıktısını ve hata sayacını sıfırlar.
+
+  * **`_on_click_to_source_line(self, line_no)`**
+    * **İşlevi:** Önizlemede tıklanan öğenin HTML kaynak satırına atlar, seçer ve odaktan bağımsız vurgular.
+    * **Parametreler:**
+      * `line_no`: line_no parametre işlevi. Önizlemede tıklanan öğenin HTML kaynak satırına atlar, seçer ve odaktan bağımsız vurgular.
+
+  * **`_on_js_banner_right_click(self, _event)`**
+    * **İşlevi:** JS uyarı şeridine sağ tıklandığında banner'ı kapatmadan tüm JS satırlarını 2 sn vurgular.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. JS uyarı şeridine sağ tıklandığında banner'ı kapatmadan tüm JS satırlarını 2 sn vurgular.
+
+  * **`_sync_preview_scroll(self, first, last)`**
+    * **İşlevi:** Editör kaydırma oranını gömülü Edge WebView2 önizlemesine gönderir.
+    * **Parametreler:**
+      * `first`: first parametre işlevi. Editör kaydırma oranını gömülü Edge WebView2 önizlemesine gönderir.
+      * `last`: last parametre işlevi. Editör kaydırma oranını gömülü Edge WebView2 önizlemesine gönderir.
+
+---
+
+### [ib_html_css_parser.py](ib_html_css_parser.py)
+
+**Modül Tanımı:** Python standart kütüphanesiyle CSS ayrıştırıcı, renk yakalayıcı, palet çıkarıcı ve toplu renk değiştirici.
+
+#### `CssColorMatch` (Sınıf)
+
+HTML/CSS kaynağı içinde tespit edilen tek bir renk ifadesi ve konumu.
+
+#### Bağımsız Fonksiyonlar
+
+* **`normalize_css_color_to_hex(raw)`**
+  * **İşlevi:** Hex, rgb(...) veya bilinen CSS renk adını '#rrggbb' biçimine çevirir.
+  * **Parametreler:**
+    * `raw`: raw parametre işlevi. Hex, rgb(...) veya bilinen CSS renk adını '#rrggbb' biçimine çevirir.
+
+* **`find_css_colors_in_text(source)`**
+  * **İşlevi:** Verilen HTML veya CSS metnindeki tüm hex/rgb/hsl renk ifadelerini konumlarıyla döndürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Verilen HTML veya CSS metnindeki tüm hex/rgb/hsl renk ifadelerini konumlarıyla döndürür.
+
+* **`extract_document_color_palette(source)`**
+  * **İşlevi:** HTML belgesindeki <style> ve style='...' alanlarından benzersiz renk paletini kullanım sayısıyla çıkarır.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML belgesindeki <style> ve style='...' alanlarından benzersiz renk paletini kullanım sayısıyla çıkarır.
+
+* **`replace_color_in_document(source, old_color, new_color)`**
+  * **İşlevi:** Belgedeki tüm eşleşen CSS renk değerlerini (normalize hex üzerinden) yeni renkle değiştirir.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Belgedeki tüm eşleşen CSS renk değerlerini (normalize hex üzerinden) yeni renkle değiştirir.
+    * `old_color`: old_color parametre işlevi. Belgedeki tüm eşleşen CSS renk değerlerini (normalize hex üzerinden) yeni renkle değiştirir.
+    * `new_color`: new_color parametre işlevi. Belgedeki tüm eşleşen CSS renk değerlerini (normalize hex üzerinden) yeni renkle değiştirir.
+
+* **`validate_css_blocks(source)`**
+  * **İşlevi:** <style> bloklarında eşleşmeyen süslü parantez gibi temel CSS sözdizimi sorunlarını raporlar.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. <style> bloklarında eşleşmeyen süslü parantez gibi temel CSS sözdizimi sorunlarını raporlar.
+
+* **`resolve_css_variables(source)`**
+  * **İşlevi:** <style> bloklarındaki :root CSS değişkenlerini (--renk) gerçek değerleriyle değiştirir (tkinterweb uyumu için).
+  * **Parametreler:**
+    * `source`: source parametre işlevi. <style> bloklarındaki :root CSS değişkenlerini (--renk) gerçek değerleriyle değiştirir (tkinterweb uyumu için).
+
+---
+
+### [ib_html_dom_parser.py](ib_html_dom_parser.py)
+
+**Modül Tanımı:** Python standart kütüphanesiyle HTML DOM ayrıştırıcı, anahat, biçimlendirici, doğrulayıcı ve JS algılayıcı.
+
+#### `HtmlNode` (Sınıf)
+
+HTML belgesindeki tek bir DOM düğümü.
+
+#### `HtmlValidationIssue` (Sınıf)
+
+HTML doğrulama sırasında tespit edilen uyarı veya hata kaydı.
+
+#### `_DomBuilderParser` (Sınıf)
+
+Standart HTMLParser üzerinde DOM ağacı ve temel etiket/id hataları üreten ayrıştırıcı.
+
+  * **`__init__(self)`**
+    * **İşlevi:** _DomBuilderParser sınıfını ve gerekli bileşenlerini ilklendirir.
+
+  * **`handle_decl(self, decl)`**
+    * **İşlevi:** handle_decl işlemini gerçekleştirir. `handle decl` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `decl`: decl parametre işlevi. `handle decl` işlemini gerçekleştirir.
+
+  * **`handle_comment(self, data)`**
+    * **İşlevi:** handle_comment işlemini gerçekleştirir. `handle comment` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `data`: İşlenecek veya analiz edilecek veri kümesi veya nesnesi.
+
+  * **`_register_id(self, attrs, line)`**
+    * **İşlevi:** _register_id işlemini gerçekleştirir. `register id` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `attrs`: attrs parametre işlevi. `register id` işlemini gerçekleştirir.
+      * `line`: line parametre işlevi. `register id` işlemini gerçekleştirir.
+
+  * **`handle_starttag(self, tag, attrs)`**
+    * **İşlevi:** handle_starttag işlemini gerçekleştirir. `handle starttag` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `tag`: tag parametre işlevi. `handle starttag` işlemini gerçekleştirir.
+      * `attrs`: attrs parametre işlevi. `handle starttag` işlemini gerçekleştirir.
+
+  * **`handle_startendtag(self, tag, attrs)`**
+    * **İşlevi:** handle_startendtag işlemini gerçekleştirir. `handle startendtag` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `tag`: tag parametre işlevi. `handle startendtag` işlemini gerçekleştirir.
+      * `attrs`: attrs parametre işlevi. `handle startendtag` işlemini gerçekleştirir.
+
+  * **`handle_endtag(self, tag)`**
+    * **İşlevi:** handle_endtag işlemini gerçekleştirir. `handle endtag` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `tag`: tag parametre işlevi. `handle endtag` işlemini gerçekleştirir.
+
+  * **`handle_data(self, data)`**
+    * **İşlevi:** handle_data işlemini gerçekleştirir. `handle data` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `data`: İşlenecek veya analiz edilecek veri kümesi veya nesnesi.
+
+  * **`handle_entityref(self, name)`**
+    * **İşlevi:** handle_entityref işlemini gerçekleştirir. `handle entityref` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `name`: Kategori, etiket veya font gibi öğelere atanan tanımlayıcı ad.
+
+  * **`handle_charref(self, name)`**
+    * **İşlevi:** handle_charref işlemini gerçekleştirir. `handle charref` işlemini gerçekleştirir.
+    * **Parametreler:**
+      * `name`: Kategori, etiket veya font gibi öğelere atanan tanımlayıcı ad.
+
+  * **`finalize(self)`**
+    * **İşlevi:** finalize işlemini gerçekleştirir. `finalize` işlemini gerçekleştirir.
+
+#### Bağımsız Fonksiyonlar
+
+* **`parse_html_dom(source)`**
+  * **İşlevi:** HTML metnini ayrıştırıp (kök düğüm, doğrulama uyarıları, doctype_var_mi) üçlüsünü döndürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML metnini ayrıştırıp (kök düğüm, doğrulama uyarıları, doctype_var_mi) üçlüsünü döndürür.
+
+* **`extract_html_outline(source)`**
+  * **İşlevi:** HTML belgesindeki yapısal öğeleri (başlık, bölüm, tablo, form vb.) anahat listesi olarak çıkarır.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML belgesindeki yapısal öğeleri (başlık, bölüm, tablo, form vb.) anahat listesi olarak çıkarır.
+
+* **`extract_ids_and_classes(source)`**
+  * **İşlevi:** Otomatik tamamlama için belgede tanımlı benzersiz id ve class isimlerini döndürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Otomatik tamamlama için belgede tanımlı benzersiz id ve class isimlerini döndürür.
+
+* **`validate_html_document(source)`**
+  * **İşlevi:** HTML belgesinde doctype, kapatılmamış etiket, yinelenen id ve img alt eksikliği kontrollerini yapar.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML belgesinde doctype, kapatılmamış etiket, yinelenen id ve img alt eksikliği kontrollerini yapar.
+
+* **`format_html_pretty(source, indent)`**
+  * **İşlevi:** HTML metnini DOM ağacı üzerinden düzenli girintili biçime (pretty-print) dönüştürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML metnini DOM ağacı üzerinden düzenli girintili biçime (pretty-print) dönüştürür.
+    * `indent`: indent parametre işlevi. HTML metnini DOM ağacı üzerinden düzenli girintili biçime (pretty-print) dönüştürür.
+
+* **`minify_html(source)`**
+  * **İşlevi:** HTML yorumlarını ve etiketler arası gereksiz boşlukları temizleyerek çıktıyı küçültür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML yorumlarını ve etiketler arası gereksiz boşlukları temizleyerek çıktıyı küçültür.
+
+* **`detect_javascript(source)`**
+  * **İşlevi:** HTML kodunda <script>, harici script src, olay niteliği (onclick vb.) veya javascript: URI varlığını tespit eder.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML kodunda <script>, harici script src, olay niteliği (onclick vb.) veya javascript: URI varlığını tespit eder.
+
+* **`find_javascript_spans(source)`**
+  * **İşlevi:** HTML içinde <script>, harici script src, on*= olayları ve javascript: URI karakter aralıklarını döndürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. HTML içinde <script>, harici script src, on*= olayları ve javascript: URI karakter aralıklarını döndürür.
+
+* **`strip_javascript_for_safe_preview(source)`**
+  * **İşlevi:** JavaScript kapalıyken güvenli önizleme için <script> bloklarını ve on*= olaylarını temizler.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. JavaScript kapalıyken güvenli önizleme için <script> bloklarını ve on*= olaylarını temizler.
+
+---
+
+### [ib_html_editor_dialog.py](ib_html_editor_dialog.py)
+
+**Modül Tanımı:** İki bölmeli, canlı önizlemeli (Seçenek A: Edge WebView2 + opsiyonel tkinterweb), JS güvenlik şeritli HTML Editör.
+
+#### `HtmlEditorDialog` (Sınıf)
+
+Kod renklendirmeli, tamamlama ve renk seçicili iki bölmeli HTML Editör penceresi.
+
+  * **`__init__(self, app, file_path, read_only)`**
+    * **İşlevi:** HTML Editör penceresini belirtilen dosya yolu veya boş HTML5 şablonuyla açar.
+    * **Parametreler:**
+      * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+      * `read_only`: read_only parametre işlevi. HTML Editör penceresini belirtilen dosya yolu veya boş HTML5 şablonuyla açar.
+
+  * **`_compute_title(self)`**
+    * **İşlevi:** Pencere başlığını dosya adı, salt-okunur ve değişiklik (*) durumuyla üretir.
+
+  * **`_build_main_panes(self)`**
+    * **İşlevi:** Sol kod editörü (satır numarası oluklu) ve sağ canlı önizleme bölmesini oluşturur.
+
+  * **`_activate_tkinterweb_fallback(self)`**
+    * **İşlevi:** Gömülü Edge WebView2 kullanılamazsa CSS değişken çözücülü tkinterweb yedeğini devreye alır.
+
+  * **`_build_status_bar(self)`**
+    * **İşlevi:** Alt durum çubuğunu (satır/sütun, JS durumu ve bilgi mesajı) oluşturur.
+
+  * **`_bind_editor_events(self)`**
+    * **İşlevi:** Klavye kısayollarını, otomatik etiket kapatmayı ve canlı yenileme tetikleyicilerini bağlar.
+
+  * **`_on_tab_pressed(self, _event)`**
+    * **İşlevi:** Tamamlama açıksa kabul eder; Emmet kısaltması varsa genişletir; aksi halde 4 boşluk ekler.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Tamamlama açıksa kabul eder; Emmet kısaltması varsa genişletir; aksi halde 4 boşluk ekler.
+
+  * **`_focus_code_editor(self, _event)`**
+    * **İşlevi:** Gömülü Edge WebView2 odağı tutuyorsa Win32 klavye odağını kod editörüne geri alır.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Gömülü Edge WebView2 odağı tutuyorsa Win32 klavye odağını kod editörüne geri alır.
+
+  * **`_on_scrollbar_y(self, *args)`**
+    * **İşlevi:** Kaydırma çubuğu hareketini hem kod alanına hem satır numaralarına uygular.
+    * **Parametreler:**
+      * `args`: Fonksiyona aktarılan ek konfigürasyon argümanları demeti.
+
+  * **`_sync_line_numbers_scroll(self, first, last)`**
+    * **İşlevi:** Satır numarası oluğunu ve önizlemeyi kod alanıyla senkron kaydırır.
+    * **Parametreler:**
+      * `first`: first parametre işlevi. Satır numarası oluğunu ve önizlemeyi kod alanıyla senkron kaydırır.
+      * `last`: last parametre işlevi. Satır numarası oluğunu ve önizlemeyi kod alanıyla senkron kaydırır.
+
+  * **`_update_line_numbers(self)`**
+    * **İşlevi:** Satır numarası oluğunu güncel satır sayısına göre yeniler.
+
+  * **`_update_cursor_label(self)`**
+    * **İşlevi:** Durum çubuğundaki satır ve sütun göstergesini günceller.
+
+  * **`toggle_maximize(self)`**
+    * **İşlevi:** Pencereyi tam ekran (zoomed) ile normal boyut arasında değiştirir (F11).
+
+  * **`_on_escape(self, _event)`**
+    * **İşlevi:** Tamamlama açıksa kapatır; içerik temizse editör penceresini kapatır.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Tamamlama açıksa kapatır; içerik temizse editör penceresini kapatır.
+
+  * **`_on_gt_typed(self, _event)`**
+    * **İşlevi:** Açılış etiketi '>' ile kapandığında otomatik kapanış etiketi ekler.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Açılış etiketi '>' ile kapandığında otomatik kapanış etiketi ekler.
+
+  * **`_insert_auto_close_tag(self, tag)`**
+    * **İşlevi:** İmleci koruyarak otomatik kapanış etiketini ekler.
+    * **Parametreler:**
+      * `tag`: tag parametre işlevi. İmleci koruyarak otomatik kapanış etiketini ekler.
+
+  * **`_on_key_release(self, event)`**
+    * **İşlevi:** Tuş bırakıldığında satır numarası, renklendirme ve gecikmeli önizlemeyi günceller.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_content_changed(self)`**
+    * **İşlevi:** İçerik değiştiğinde kirli bayrağını, renklendirmeyi ve gecikmeli önizlemeyi tetikler.
+
+  * **`_schedule_highlight_and_preview(self)`**
+    * **İşlevi:** Sözdizimi renklendirmesini ve canlı önizlemeyi debounce ile planlar.
+
+  * **`_run_highlight(self)`**
+    * **İşlevi:** Kod alanında HTML/CSS/JS sözdizimi renklendirmesini çalıştırır.
+
+  * **`refresh_preview_now(self)`**
+    * **İşlevi:** Güncel HTML içeriğini JS güvenlik kontrolünden geçirip gömülü Edge WebView2 veya yedek bölmeyi yeniler.
+
+  * **`_on_js_banner_click(self)`**
+    * **İşlevi:** JS uyarı şeridine tıklandığında kullanıcı onayıyla JS iznini açar veya kapatır.
+
+  * **`toggle_js_permission(self)`**
+    * **İşlevi:** Menüdeki JavaScript izin anahtarı değiştiğinde önizlemeyi günceller.
+
+  * **`toggle_pause_preview(self)`**
+    * **İşlevi:** Canlı önizleme otomatik güncellemesini duraklatır veya devam ettirir.
+
+  * **`_rebuild_panes(self)`**
+    * **İşlevi:** Görünüm moduna ve anahat paneli durumuna göre PanedWindow bölmelerini yeniden dizer.
+
+  * **`_restore_sash_position(self)`**
+    * **İşlevi:** Kaydedilmiş bölme genişlik oranını PanedWindow ayrıcısına uygular.
+
+  * **`_save_sash_position(self)`**
+    * **İşlevi:** Mevcut sağ/sol bölme genişlik oranını veritabanına kaydeder.
+
+  * **`set_view_mode(self, mode)`**
+    * **İşlevi:** Görünüm modunu 'code', 'split' veya 'preview' olarak değiştirir.
+    * **Parametreler:**
+      * `mode`: mode parametre işlevi. Görünüm modunu 'code', 'split' veya 'preview' olarak değiştirir.
+
+  * **`open_webview_preview(self)`**
+    * **İşlevi:** Seçenek A: Edge WebView2 (pywebview) penceresinde tam modern HTML önizleme açar.
+
+  * **`open_in_external_browser(self)`**
+    * **İşlevi:** Güncel HTML içeriğini JS güvenlik ayarına göre varsayılan tarayıcıda açar.
+
+  * **`_set_editor_content(self, content, mark_dirty)`**
+    * **İşlevi:** Kod alanının içeriğini güvenli biçimde yükler.
+    * **Parametreler:**
+      * `content`: content parametre işlevi. Kod alanının içeriğini güvenli biçimde yükler.
+      * `mark_dirty`: mark_dirty parametre işlevi. Kod alanının içeriğini güvenli biçimde yükler.
+
+  * **`_load_file(self, path)`**
+    * **İşlevi:** Diskteki HTML dosyasını UTF-8 / cp1254 yedeğiyle okur.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. Diskteki HTML dosyasını UTF-8 / cp1254 yedeğiyle okur.
+
+  * **`new_document(self)`**
+    * **İşlevi:** Yeni boş HTML5 belgesi açar.
+
+  * **`open_file_dialog(self)`**
+    * **İşlevi:** Kullanıcıdan bir HTML dosyası seçtirip editöre yükler.
+
+  * **`reload_from_disk(self)`**
+    * **İşlevi:** Açık dosyayı diskten yeniden yükler.
+
+  * **`save_file(self)`**
+    * **İşlevi:** Dosyayı kaydeder; yol yoksa Farklı Kaydet açar.
+
+  * **`save_file_as(self)`**
+    * **İşlevi:** Yeni dosya yolu seçtirip kaydeder.
+
+  * **`undo_edit(self)`**
+    * **İşlevi:** Son düzenlemeyi geri alır.
+
+  * **`redo_edit(self)`**
+    * **İşlevi:** Geri alınan düzenlemeyi yineler.
+
+  * **`cut_selected_text(self)`**
+    * **İşlevi:** Seçili metni keser.
+
+  * **`copy_selected_text(self)`**
+    * **İşlevi:** Seçili metni kopyalar.
+
+  * **`paste_from_clipboard(self)`**
+    * **İşlevi:** Panodaki metni yapıştırır.
+
+  * **`select_all_text(self)`**
+    * **İşlevi:** Tüm metni seçer.
+
+  * **`show_autocomplete_popup(self)`**
+    * **İşlevi:** İmleç konumunda otomatik tamamlama listesini açar.
+
+  * **`open_color_picker_at_cursor(self)`**
+    * **İşlevi:** İmleçteki rengi renk penceresiyle değiştirir veya yeni renk ekler.
+
+  * **`open_color_palette_panel(self)`**
+    * **İşlevi:** Belge renk paleti ve toplu değiştirme penceresini açar.
+
+  * **`format_pretty_html(self)`**
+    * **İşlevi:** HTML kodunu düzenli girintili biçime dönüştürür.
+
+  * **`minify_current_html(self)`**
+    * **İşlevi:** HTML kodunu küçültür.
+
+  * **`run_html_validation(self)`**
+    * **İşlevi:** Kapsamlı HTML/CSS, kırık bağlantı, erişilebilirlik ve SEO denetim penceresini açar.
+
+  * **`open_find_bar(self)`**
+    * **İşlevi:** Aranan metni bulup vurgular.
+
+  * **`open_replace_bar(self)`**
+    * **İşlevi:** Metin bul ve tümünü değiştir işlemi yapar.
+
+  * **`goto_line_dialog(self)`**
+    * **İşlevi:** Kullanıcının girdiği satır numarasına atlar.
+
+  * **`export_to_pdf(self)`**
+    * **İşlevi:** Açık HTML dosyasını mevcut PDF dönüştürücüyle PDF olarak kaydeder.
+
+  * **`on_close(self)`**
+    * **İşlevi:** Pencere kapanırken bölme genişliğini, zamanlayıcıları ve geçici dosyaları kaydedip temizler.
+
+#### Bağımsız Fonksiyonlar
+
+* **`open_html_item_in_editor(app, item, read_only)`**
+  * **İşlevi:** Ana ekran dosya listesinden seçili HTML öğesini (full_path/path çözerek) HTML Editörde açar.
+  * **Parametreler:**
+    * `item`: item parametre işlevi. Ana ekran dosya listesinden seçili HTML öğesini (full_path/path çözerek) HTML Editörde açar.
+    * `read_only`: read_only parametre işlevi. Ana ekran dosya listesinden seçili HTML öğesini (full_path/path çözerek) HTML Editörde açar.
+
+---
+
+### [ib_html_embedded_webview.py](ib_html_embedded_webview.py)
+
+**Modül Tanımı:** Tkinter Frame içine Win32 HWND gömme (SetParent) ile gerçek Edge WebView2 (pywebview) önizleme sunucusu.
+
+#### `EmbeddedWebViewHost` (Sınıf)
+
+pywebview (Edge WebView2) yan sürecini Tkinter kapsayıcısının içine HWND ile gömen sınıf.
+
+  * **`__init__(self, container, on_fallback, on_console, on_click_line, on_attached)`**
+    * **İşlevi:** Gömülü WebView2 yöneticisini hedef Tkinter kapsayıcı bileşeniyle başlatır.
+    * **Parametreler:**
+      * `container`: container parametre işlevi. Gömülü WebView2 yöneticisini hedef Tkinter kapsayıcı bileşeniyle başlatır.
+      * `on_fallback`: on_fallback parametre işlevi. Gömülü WebView2 yöneticisini hedef Tkinter kapsayıcı bileşeniyle başlatır.
+      * `on_console`: on_console parametre işlevi. Gömülü WebView2 yöneticisini hedef Tkinter kapsayıcı bileşeniyle başlatır.
+      * `on_click_line`: on_click_line parametre işlevi. Gömülü WebView2 yöneticisini hedef Tkinter kapsayıcı bileşeniyle başlatır.
+      * `on_attached`: on_attached parametre işlevi. Gömülü WebView2 yöneticisini hedef Tkinter kapsayıcı bileşeniyle başlatır.
+
+  * **`is_supported()`**
+    * **İşlevi:** Windows ortamında pywebview ve pywin32 gömme desteğinin mevcut olup olmadığını döndürür.
+
+  * **`is_attached(self)`**
+    * **İşlevi:** Edge WebView2 penceresi kapsayıcı içine başarıyla gömüldüyse True döndürür.
+
+  * **`load_file(self, file_path)`**
+    * **İşlevi:** Verilen yerel HTML dosyasını gömülü Edge WebView2 görünümüne önbelleksiz yükler.
+    * **Parametreler:**
+      * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+
+  * **`_start_process(self, initial_url)`**
+    * **İşlevi:** pywebview yan sürecini başlatır ve HWND bilgisini dinlemeye geçer.
+    * **Parametreler:**
+      * `initial_url`: initial_url parametre işlevi. pywebview yan sürecini başlatır ve HWND bilgisini dinlemeye geçer.
+
+  * **`_watch_stdout(self)`**
+    * **İşlevi:** Yan süreçten gelen HWND, CONSOLE ve CLICK_LINE bildirimlerini ana UI thread'ine iletir.
+
+  * **`scroll_to_ratio(self, ratio)`**
+    * **İşlevi:** Gömülü Edge WebView2 önizlemesini verilen 0.0–1.0 oranına kaydırır.
+    * **Parametreler:**
+      * `ratio`: ratio parametre işlevi. Gömülü Edge WebView2 önizlemesini verilen 0.0–1.0 oranına kaydırır.
+
+  * **`_attach_hwnd(self, child_hwnd)`**
+    * **İşlevi:** Edge WebView2 pencere tutamacını Tkinter Frame içine WS_CHILD olarak gömer.
+    * **Parametreler:**
+      * `child_hwnd`: child_hwnd parametre işlevi. Edge WebView2 pencere tutamacını Tkinter Frame içine WS_CHILD olarak gömer.
+
+  * **`sync_geometry(self)`**
+    * **İşlevi:** Gömülü Edge WebView2 penceresini kapsayıcı boyutuna birebir uydurur.
+
+  * **`set_visible(self, visible)`**
+    * **İşlevi:** Görünüm modu değiştiğinde gömülü WebView2 penceresini gizler veya gösterir.
+    * **Parametreler:**
+      * `visible`: visible parametre işlevi. Görünüm modu değiştiğinde gömülü WebView2 penceresini gizler veya gösterir.
+
+  * **`close(self)`**
+    * **İşlevi:** Yan Edge WebView2 sürecini güvenli biçimde sonlandırır.
+
+---
+
+### [ib_html_emmet.py](ib_html_emmet.py)
+
+**Modül Tanımı:** HTML Editör için Emmet benzeri hızlı şablon kısaltma genişletici (!, ul>li*5, div.card>h2+p vb.).
+
+#### Bağımsız Fonksiyonlar
+
+* **`_parse_single_token(token)`**
+  * **İşlevi:** Tek bir Emmet düğümünü (tag, id, class_list, repeat_count) olarak çözümler.
+  * **Parametreler:**
+    * `token`: token parametre işlevi. Tek bir Emmet düğümünü (tag, id, class_list, repeat_count) olarak çözümler.
+
+* **`_render_element(tag, node_id, classes, inner, indent)`**
+  * **İşlevi:** Tek bir HTML öğesini nitelikleri ve iç metniyle üretir.
+  * **Parametreler:**
+    * `tag`: tag parametre işlevi. Tek bir HTML öğesini nitelikleri ve iç metniyle üretir.
+    * `node_id`: node_id parametre işlevi. Tek bir HTML öğesini nitelikleri ve iç metniyle üretir.
+    * `classes`: classes parametre işlevi. Tek bir HTML öğesini nitelikleri ve iç metniyle üretir.
+    * `inner`: inner parametre işlevi. Tek bir HTML öğesini nitelikleri ve iç metniyle üretir.
+    * `indent`: indent parametre işlevi. Tek bir HTML öğesini nitelikleri ve iç metniyle üretir.
+
+* **`expand_emmet_abbreviation(abbr, indent_step)`**
+  * **İşlevi:** Emmet benzeri kısaltmayı HTML metnine dönüştürür; geçersizse None döndürür.
+  * **Parametreler:**
+    * `abbr`: abbr parametre işlevi. Emmet benzeri kısaltmayı HTML metnine dönüştürür; geçersizse None döndürür.
+    * `indent_step`: indent_step parametre işlevi. Emmet benzeri kısaltmayı HTML metnine dönüştürür; geçersizse None döndürür.
+
+* **`extract_emmet_before_cursor(line_before_cursor)`**
+  * **İşlevi:** Satırda imleçten hemen önceki Emmet kısaltma adayını döndürür.
+  * **Parametreler:**
+    * `line_before_cursor`: line_before_cursor parametre işlevi. Satırda imleçten hemen önceki Emmet kısaltma adayını döndürür.
+
+---
+
+### [ib_html_export_mixin.py](ib_html_export_mixin.py)
+
+**Modül Tanımı:** HTML Editör Faz 5: tek dosya Base64 paketleme, MD↔HTML dönüşümü, görsel ekleme ve şablon yardımcısı Mixin'i.
+
+#### `HtmlExportMixin` (Sınıf)
+
+HtmlEditorDialog için şablon/Emmet yardımcısı, görsel ekleme, tek dosya paketleme ve MD↔HTML eylemleri.
+
+  * **`open_templates_helper(self)`**
+    * **İşlevi:** Hazır şablonlar, Emmet kısaltmaları ve kod parçacıkları yardımcı penceresini açar.
+
+  * **`insert_local_image_wizard(self)`**
+    * **İşlevi:** Seçilen yerel görseli normal yol veya Base64 gömülü <img> etiketi olarak imlece ekler.
+
+  * **`export_bundled_single_html(self)`**
+    * **İşlevi:** Harici CSS/JS ve yerel görselleri gömerek tek taşınabilir HTML dosyası kaydeder.
+
+  * **`import_markdown_to_html(self)`**
+    * **İşlevi:** Bir Markdown (.md) dosyasını okuyup HTML'e çevirerek editörde açar.
+
+  * **`export_html_to_markdown(self)`**
+    * **İşlevi:** Açık HTML belgesini basit Markdown (.md) dosyasına dönüştürüp kaydeder.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_is_local_ref(ref)`**
+  * **İşlevi:** Referansın yerel diskte okunabilir göreli/mutlak bir yol olup olmadığını döndürür.
+  * **Parametreler:**
+    * `ref`: ref parametre işlevi. Referansın yerel diskte okunabilir göreli/mutlak bir yol olup olmadığını döndürür.
+
+* **`bundle_html_inline(source, base_dir)`**
+  * **İşlevi:** Harici CSS, JS ve yerel görselleri Base64 data URI ile tek bir taşınabilir HTML dosyasına gömer.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Harici CSS, JS ve yerel görselleri Base64 data URI ile tek bir taşınabilir HTML dosyasına gömer.
+    * `base_dir`: base_dir parametre işlevi. Harici CSS, JS ve yerel görselleri Base64 data URI ile tek bir taşınabilir HTML dosyasına gömer.
+
+* **`simple_markdown_to_html(md_text)`**
+  * **İşlevi:** Basit Markdown metnini HTML belgesine dönüştürür.
+  * **Parametreler:**
+    * `md_text`: md_text parametre işlevi. Basit Markdown metnini HTML belgesine dönüştürür.
+
+* **`simple_html_to_markdown(html_text)`**
+  * **İşlevi:** HTML metnindeki başlık, paragraf, liste ve vurgu etiketlerini basit Markdown'a dönüştürür.
+  * **Parametreler:**
+    * `html_text`: html_text parametre işlevi. HTML metnindeki başlık, paragraf, liste ve vurgu etiketlerini basit Markdown'a dönüştürür.
+
+---
+
+### [ib_html_highlighter.py](ib_html_highlighter.py)
+
+**Modül Tanımı:** Python standart kütüphanesiyle HTML, gömülü CSS ve JavaScript sözdizimi renklendirme motoru.
+
+#### `HighlightToken` (Sınıf)
+
+Belirli bir karakter aralığına uygulanacak sözdizimi renk etiketi.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_tokenize_css(text, base_offset, out)`**
+  * **İşlevi:** CSS blok içeriğini yorum, seçici, özellik, değer, renk ve sayı tokenlarına ayırır.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+    * `base_offset`: base_offset parametre işlevi. CSS blok içeriğini yorum, seçici, özellik, değer, renk ve sayı tokenlarına ayırır.
+    * `out`: out parametre işlevi. CSS blok içeriğini yorum, seçici, özellik, değer, renk ve sayı tokenlarına ayırır.
+
+* **`_tokenize_js(text, base_offset, out)`**
+  * **İşlevi:** JavaScript blok içeriğini yorum, metin, sayı, anahtar kelime ve fonksiyon çağrısına ayırır.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+    * `base_offset`: base_offset parametre işlevi. JavaScript blok içeriğini yorum, metin, sayı, anahtar kelime ve fonksiyon çağrısına ayırır.
+    * `out`: out parametre işlevi. JavaScript blok içeriğini yorum, metin, sayı, anahtar kelime ve fonksiyon çağrısına ayırır.
+
+* **`_tokenize_html_tag(tag_text, base_offset, out)`**
+  * **İşlevi:** Tek bir HTML açılış/kapanış etiketini ayraç, etiket adı, nitelik ve değerlere böler.
+  * **Parametreler:**
+    * `tag_text`: tag_text parametre işlevi. Tek bir HTML açılış/kapanış etiketini ayraç, etiket adı, nitelik ve değerlere böler.
+    * `base_offset`: base_offset parametre işlevi. Tek bir HTML açılış/kapanış etiketini ayraç, etiket adı, nitelik ve değerlere böler.
+    * `out`: out parametre işlevi. Tek bir HTML açılış/kapanış etiketini ayraç, etiket adı, nitelik ve değerlere böler.
+
+* **`tokenize_html_document(source)`**
+  * **İşlevi:** Tam HTML metnini (gömülü CSS ve JS blokları dahil) sıralı HighlightToken listesine dönüştürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Tam HTML metnini (gömülü CSS ve JS blokları dahil) sıralı HighlightToken listesine dönüştürür.
+
+* **`configure_html_highlight_tags(text_widget, is_dark)`**
+  * **İşlevi:** Verilen Tk Text bileşenine HTML/CSS/JS sözdizimi renk etiketlerini uygular.
+  * **Parametreler:**
+    * `text_widget`: text_widget parametre işlevi. Verilen Tk Text bileşenine HTML/CSS/JS sözdizimi renk etiketlerini uygular.
+    * `is_dark`: is_dark parametre işlevi. Verilen Tk Text bileşenine HTML/CSS/JS sözdizimi renk etiketlerini uygular.
+
+* **`apply_html_highlighting(text_widget, source, is_dark, tokens)`**
+  * **İşlevi:** Tk Text bileşenindeki HTML içeriğini renklendirir ve uygulanan token sayısını döndürür.
+  * **Parametreler:**
+    * `text_widget`: text_widget parametre işlevi. Tk Text bileşenindeki HTML içeriğini renklendirir ve uygulanan token sayısını döndürür.
+    * `source`: source parametre işlevi. Tk Text bileşenindeki HTML içeriğini renklendirir ve uygulanan token sayısını döndürür.
+    * `is_dark`: is_dark parametre işlevi. Tk Text bileşenindeki HTML içeriğini renklendirir ve uygulanan token sayısını döndürür.
+    * `tokens`: tokens parametre işlevi. Tk Text bileşenindeki HTML içeriğini renklendirir ve uygulanan token sayısını döndürür.
+
+---
+
+### [ib_html_menu_mixin.py](ib_html_menu_mixin.py)
+
+**Modül Tanımı:** HTML Editör için merkezi MenuCatalog / MenuBuilder üst menü ve sağ tık bağlam menüsü Mixin'i.
+
+#### `HtmlMenuMixin` (Sınıf)
+
+HtmlEditorDialog için dinamik üst menü ve sağ tık menüsü inşa işlemlerini yönetir.
+
+  * **`_build_menus(self)`**
+    * **İşlevi:** HTML Editör üst menü çubuğunu merkezi MenuBuilder ile oluşturup pencereye bağlar.
+
+  * **`_show_code_context_menu(self, event)`**
+    * **İşlevi:** Kod alanı sağ tık bağlam menüsünü seçim durumuna göre açar.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+---
+
+### [ib_html_outline_mixin.py](ib_html_outline_mixin.py)
+
+**Modül Tanımı:** HTML Editör için canlı DOM ağacı / anahat yan paneli ve blok kod katlama Mixin'i.
+
+#### `HtmlOutlineMixin` (Sınıf)
+
+HtmlEditorDialog için canlı anahat çekmecesi ve temel blok kod katlama işlevleri.
+
+  * **`_init_outline_and_folding(self)`**
+    * **İşlevi:** Anahat paneli görünürlük durumunu ve katlanmış satır kümelerini başlatır.
+
+  * **`_ensure_outline_panel(self)`**
+    * **İşlevi:** Anahat (DOM ağacı) yan panelini ilk ihtiyaçta oluşturur.
+
+  * **`toggle_outline_panel(self)`**
+    * **İşlevi:** Anahat yan panelini açar veya kapatır.
+
+  * **`refresh_outline_panel(self)`**
+    * **İşlevi:** Güncel HTML kodundan DOM anahat listesini yeniden doldurur.
+
+  * **`_on_outline_select(self, _event)`**
+    * **İşlevi:** Anahat panelinde tıklanan öğenin kaynak satırına atlar.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Anahat panelinde tıklanan öğenin kaynak satırına atlar.
+
+  * **`toggle_fold_current_block(self)`**
+    * **İşlevi:** İmlecin bulunduğu satırdan başlayan katlanabilir HTML bloğunu katlar veya açar.
+
+  * **`_find_closing_line(source, tag, start_line)`**
+    * **İşlevi:** Açılış satırından sonra iç içe derinliği koruyarak eşleşen kapanış etiketinin satırını döndürür.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. Açılış satırından sonra iç içe derinliği koruyarak eşleşen kapanış etiketinin satırını döndürür.
+      * `tag`: tag parametre işlevi. Açılış satırından sonra iç içe derinliği koruyarak eşleşen kapanış etiketinin satırını döndürür.
+      * `start_line`: start_line parametre işlevi. Açılış satırından sonra iç içe derinliği koruyarak eşleşen kapanış etiketinin satırını döndürür.
+
+---
+
+### [ib_html_preview_engine.py](ib_html_preview_engine.py)
+
+**Modül Tanımı:** HTML Editör için Seçenek A (pywebview / Edge WebView2) canlı önizleme, opsiyonel tkinterweb ve JS güvenlik motoru.
+
+#### `HtmlPreviewEngine` (Sınıf)
+
+Geçici HTML dosyası, Edge WebView2 (pywebview) yan penceresi ve opsiyonel gömülü tkinterweb yöneticisi.
+
+  * **`__init__(self, base_dir)`**
+    * **İşlevi:** Önizleme motorunu geçici dosya ve süreç referanslarıyla başlatır.
+    * **Parametreler:**
+      * `base_dir`: base_dir parametre işlevi. Önizleme motorunu geçici dosya ve süreç referanslarıyla başlatır.
+
+  * **`is_pywebview_available()`**
+    * **İşlevi:** Ortamda pywebview paketinin import edilebilir olup olmadığını döndürür.
+
+  * **`is_tkinterweb_available()`**
+    * **İşlevi:** Ortamda tkinterweb paketinin import edilebilir olup olmadığını döndürür.
+
+  * **`last_js_info(self)`**
+    * **İşlevi:** Son hazırlanan HTML içeriğine ait JavaScript algılama özetini döndürür.
+
+  * **`_ensure_temp_file(self)`**
+    * **İşlevi:** Canlı önizleme için tekil geçici HTML dosyası yolunu hazırlar.
+
+  * **`write_preview_file(self, source, js_allowed)`**
+    * **İşlevi:** HTML içeriğini JS güvenlik süzgecinden geçirip geçici dosyaya yazar ve dosya yolunu döndürür.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. HTML içeriğini JS güvenlik süzgecinden geçirip geçici dosyaya yazar ve dosya yolunu döndürür.
+      * `js_allowed`: js_allowed parametre işlevi. HTML içeriğini JS güvenlik süzgecinden geçirip geçici dosyaya yazar ve dosya yolunu döndürür.
+
+  * **`open_in_webview(self, source, title, js_allowed)`**
+    * **İşlevi:** Seçenek A: pywebview (Edge WebView2) penceresinde canlı HTML önizlemeyi başlatır.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. Seçenek A: pywebview (Edge WebView2) penceresinde canlı HTML önizlemeyi başlatır.
+      * `title`: İstatistik kartında veya pencere başlığında görüntülenecek başlık metni.
+      * `js_allowed`: js_allowed parametre işlevi. Seçenek A: pywebview (Edge WebView2) penceresinde canlı HTML önizlemeyi başlatır.
+
+  * **`is_webview_running(self)`**
+    * **İşlevi:** Yan süreçteki Edge WebView2 önizleme penceresinin hâlâ açık olup olmadığını döndürür.
+
+  * **`close_webview(self)`**
+    * **İşlevi:** Açık yan Edge WebView2 önizleme sürecini güvenli biçimde kapatır.
+
+  * **`open_in_external_browser(self, source, js_allowed)`**
+    * **İşlevi:** Hazırlanan HTML önizlemesini sistemin varsayılan tarayıcısında açar.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. Hazırlanan HTML önizlemesini sistemin varsayılan tarayıcısında açar.
+      * `js_allowed`: js_allowed parametre işlevi. Hazırlanan HTML önizlemesini sistemin varsayılan tarayıcısında açar.
+
+  * **`cleanup(self)`**
+    * **İşlevi:** Önizleme sürecini kapatır ve oluşturulan geçici HTML dosyasını temizler.
+
+#### Bağımsız Fonksiyonlar
+
+* **`prepare_preview_html(source, js_allowed, resolve_vars)`**
+  * **İşlevi:** Önizleme HTML içeriğini JS güvenlik kuralına göre hazırlar ve algılama bilgisini döndürür.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Önizleme HTML içeriğini JS güvenlik kuralına göre hazırlar ve algılama bilgisini döndürür.
+    * `js_allowed`: js_allowed parametre işlevi. Önizleme HTML içeriğini JS güvenlik kuralına göre hazırlar ve algılama bilgisini döndürür.
+    * `resolve_vars`: resolve_vars parametre işlevi. Önizleme HTML içeriğini JS güvenlik kuralına göre hazırlar ve algılama bilgisini döndürür.
+
+---
+
+### [ib_html_preview_enhancer.py](ib_html_preview_enhancer.py)
+
+**Modül Tanımı:** HTML Editör Faz 3 önizleme zenginleştiricisi: responsive boyut, tema simülasyonu, Click-to-Source ve JS konsol köprüsü.
+
+#### Bağımsız Fonksiyonlar
+
+* **`apply_preview_theme_simulation(html_source, sim_theme)`**
+  * **İşlevi:** Önizleme HTML'ine 'dark' veya 'light' tema simülasyonu (data-theme + color-scheme) uygular.
+  * **Parametreler:**
+    * `html_source`: html_source parametre işlevi. Önizleme HTML'ine 'dark' veya 'light' tema simülasyonu (data-theme + color-scheme) uygular.
+    * `sim_theme`: sim_theme parametre işlevi. Önizleme HTML'ine 'dark' veya 'light' tema simülasyonu (data-theme + color-scheme) uygular.
+
+* **`apply_responsive_viewport_style(html_source, width_px)`**
+  * **İşlevi:** Önizleme gövdesine cihaz genişliği sınırı uygular (None ise tam genişlik bırakır).
+  * **Parametreler:**
+    * `html_source`: html_source parametre işlevi. Önizleme gövdesine cihaz genişliği sınırı uygular (None ise tam genişlik bırakır).
+    * `width_px`: width_px parametre işlevi. Önizleme gövdesine cihaz genişliği sınırı uygular (None ise tam genişlik bırakır).
+
+* **`inject_click_to_source_attributes(html_source)`**
+  * **İşlevi:** Önizleme kopyasındaki blok etiketlerine data-ib-line satır numarası özniteliklerini ekler.
+  * **Parametreler:**
+    * `html_source`: html_source parametre işlevi. Önizleme kopyasındaki blok etiketlerine data-ib-line satır numarası özniteliklerini ekler.
+
+* **`enhance_preview_html(html_source, viewport_width, sim_theme, enable_console_bridge, enable_click_to_source)`**
+  * **İşlevi:** Hazırlanmış önizleme HTML'ine cihaz genişliği, tema simülasyonu ve WebView2 köprülerini ekler.
+  * **Parametreler:**
+    * `html_source`: html_source parametre işlevi. Hazırlanmış önizleme HTML'ine cihaz genişliği, tema simülasyonu ve WebView2 köprülerini ekler.
+    * `viewport_width`: viewport_width parametre işlevi. Hazırlanmış önizleme HTML'ine cihaz genişliği, tema simülasyonu ve WebView2 köprülerini ekler.
+    * `sim_theme`: sim_theme parametre işlevi. Hazırlanmış önizleme HTML'ine cihaz genişliği, tema simülasyonu ve WebView2 köprülerini ekler.
+    * `enable_console_bridge`: enable_console_bridge parametre işlevi. Hazırlanmış önizleme HTML'ine cihaz genişliği, tema simülasyonu ve WebView2 köprülerini ekler.
+    * `enable_click_to_source`: enable_click_to_source parametre işlevi. Hazırlanmış önizleme HTML'ine cihaz genişliği, tema simülasyonu ve WebView2 köprülerini ekler.
+
+* **`compute_scroll_ratio(first_visible, last_visible)`**
+  * **İşlevi:** Tkinter Text yview aralığından 0.0–1.0 arasında kaydırma oranını hesaplar.
+  * **Parametreler:**
+    * `first_visible`: first_visible parametre işlevi. Tkinter Text yview aralığından 0.0–1.0 arasında kaydırma oranını hesaplar.
+    * `last_visible`: last_visible parametre işlevi. Tkinter Text yview aralığından 0.0–1.0 arasında kaydırma oranını hesaplar.
+
+---
+
+### [ib_html_tabs_mixin.py](ib_html_tabs_mixin.py)
+
+**Modül Tanımı:** HTML Editör için çoklu dosya sekmesi (tab bar) yönetimi Mixin'i.
+
+#### `HtmlTabsMixin` (Sınıf)
+
+HtmlEditorDialog içinde aynı anda birden fazla HTML dosyasını sekmelerde açmayı yönetir.
+
+  * **`_init_tabs_state(self)`**
+    * **İşlevi:** Sekme listesi ve aktif sekme indeksini başlatır.
+
+  * **`_build_tabs_bar(self)`**
+    * **İşlevi:** Üst araç çubuğu altında kompakt sekme şeridini oluşturur.
+
+  * **`_sync_current_tab_buffer(self)`**
+    * **İşlevi:** Aktif sekmenin içerik, yol, kirli bayrağı ve JS iznini bellek tamponuna kaydeder.
+
+  * **`add_or_switch_tab(self, file_path, content, mark_dirty)`**
+    * **İşlevi:** Dosya zaten açıksa o sekmeye geçer; değilse yeni bir sekme ekleyip aktif yapar.
+    * **Parametreler:**
+      * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+      * `content`: content parametre işlevi. Dosya zaten açıksa o sekmeye geçer; değilse yeni bir sekme ekleyip aktif yapar.
+      * `mark_dirty`: mark_dirty parametre işlevi. Dosya zaten açıksa o sekmeye geçer; değilse yeni bir sekme ekleyip aktif yapar.
+
+  * **`switch_to_tab(self, index)`**
+    * **İşlevi:** Belirtilen sekme indeksine geçer ve editör içeriğini/önizlemeyi günceller.
+    * **Parametreler:**
+      * `index`: İşlem yapılacak öğenin dizin indeksi (int).
+
+  * **`close_tab(self, index)`**
+    * **İşlevi:** Verilen sekmeyi kapatır; son sekme kapanırsa boş HTML5 belgesi açar.
+    * **Parametreler:**
+      * `index`: İşlem yapılacak öğenin dizin indeksi (int).
+
+  * **`_render_tabs_bar(self)`**
+    * **İşlevi:** Açık sekmeleri üst sekme şeridine çizer.
+
+---
+
+### [ib_html_templates.py](ib_html_templates.py)
+
+**Modül Tanımı:** HTML Editör Faz 5: hazır HTML şablonları, kod parçacıkları (snippet) ve Emmet/Şablon görsel yardımcı ekranı.
+
+#### `HtmlTemplatesAndEmmetDialog` (Sınıf)
+
+Hazır şablonlar, kod parçacıkları ve Emmet kısaltmaları için görsel yardımcı ve hızlı ekleme ekranı.
+
+  * **`__init__(self, parent, on_replace_document, on_insert_text)`**
+    * **İşlevi:** Yardımcı ekranı 3 sekmeli (Şablonlar / Emmet / Parçacıklar) olarak açar.
+    * **Parametreler:**
+      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+      * `on_replace_document`: on_replace_document parametre işlevi. Yardımcı ekranı 3 sekmeli (Şablonlar / Emmet / Parçacıklar) olarak açar.
+      * `on_insert_text`: on_insert_text parametre işlevi. Yardımcı ekranı 3 sekmeli (Şablonlar / Emmet / Parçacıklar) olarak açar.
+
+  * **`_build_ui(self)`**
+    * **İşlevi:** Üç sekmeli yardımcı arayüzünü oluşturur.
+
+  * **`_refresh_tpl_preview(self)`**
+    * **İşlevi:** Seçili şablonun kod önizlemesini günceller.
+
+  * **`_apply_selected_template(self)`**
+    * **İşlevi:** Seçili hazır şablonu ana editöre uygular.
+
+  * **`_insert_selected_emmet(self)`**
+    * **İşlevi:** Seçili Emmet kısaltmasını HTML'e açıp imlece ekler.
+
+  * **`_insert_selected_snippet(self)`**
+    * **İşlevi:** Seçili kod parçacığını imleç konumuna ekler.
+
+  * **`_close(self)`**
+    * **İşlevi:** Yardımcı ekranı kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`build_image_tag_from_file(image_path, alt_text, embed_base64)`**
+  * **İşlevi:** Yerel görsel dosyasından normal src veya Base64 gömülü <img> etiketi üretir.
+  * **Parametreler:**
+    * `image_path`: image_path parametre işlevi. Yerel görsel dosyasından normal src veya Base64 gömülü <img> etiketi üretir.
+    * `alt_text`: alt_text parametre işlevi. Yerel görsel dosyasından normal src veya Base64 gömülü <img> etiketi üretir.
+    * `embed_base64`: embed_base64 parametre işlevi. Yerel görsel dosyasından normal src veya Base64 gömülü <img> etiketi üretir.
+
+---
+
+### [ib_html_toolbar_mixin.py](ib_html_toolbar_mixin.py)
+
+**Modül Tanımı:** HTML Editör üst araç çubuğu, görünüm modu anahtarları ve dikkat çekici JavaScript onay şeridi Mixin'i.
+
+#### `HtmlToolbarMixin` (Sınıf)
+
+HtmlEditorDialog için iki satırlı araç çubuğu, tooltipler ve JS güvenlik uyarı şeridi bileşenleri.
+
+  * **`_build_toolbar(self)`**
+    * **İşlevi:** İki satırlı ferah araç çubuğunu (dosya, biçim, görünüm ve cihaz/tema/konsol) oluşturur.
+
+  * **`_on_view_mode_segment(self, label)`**
+    * **İşlevi:** SegmentedButton görünüm seçimini editör moduna çevirir.
+    * **Parametreler:**
+      * `label`: label parametre işlevi. SegmentedButton görünüm seçimini editör moduna çevirir.
+
+  * **`_build_js_security_banner(self, parent)`**
+    * **İşlevi:** HTML içinde JavaScript algılandığında gösterilecek tıklanabilir güvenlik şeridini oluşturur.
+    * **Parametreler:**
+      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+
+  * **`_bind_js_banner_right_click(self)`**
+    * **İşlevi:** Banner çerçevesi, düğme, iç tuval ve sonradan oluşan yazı etiketine sağ tık bağlar.
+
+  * **`_update_js_security_banner(self, js_info)`**
+    * **İşlevi:** Algılanan JS durumuna göre uyarı şeridini gösterir, günceller veya gizler.
+    * **Parametreler:**
+      * `js_info`: js_info parametre işlevi. Algılanan JS durumuna göre uyarı şeridini gösterir, günceller veya gizler.
+
+---
+
+### [ib_html_validator.py](ib_html_validator.py)
+
+**Modül Tanımı:** HTML Editör Faz 4: kapsamlı HTML/CSS, kırık yerel kaynak, erişilebilirlik (a11y) ve SEO/Meta denetim motoru.
+
+#### `HtmlValidationDialog` (Sınıf)
+
+HTML/CSS/a11y bulgularını ve SEO önizleme kartını gösteren denetim penceresi.
+
+  * **`__init__(self, parent, source, base_dir, on_jump_line)`**
+    * **İşlevi:** Denetim raporunu çalıştırıp sekmeli sonuç penceresini açar.
+    * **Parametreler:**
+      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+      * `source`: source parametre işlevi. Denetim raporunu çalıştırıp sekmeli sonuç penceresini açar.
+      * `base_dir`: base_dir parametre işlevi. Denetim raporunu çalıştırıp sekmeli sonuç penceresini açar.
+      * `on_jump_line`: on_jump_line parametre işlevi. Denetim raporunu çalıştırıp sekmeli sonuç penceresini açar.
+
+  * **`_build_ui(self)`**
+    * **İşlevi:** Bulgular tablosunu ve SEO/OpenGraph önizleme kartını oluşturur.
+
+  * **`_jump_selected(self, _event)`**
+    * **İşlevi:** Seçili bulgunun kaynak satırına atlar.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Seçili bulgunun kaynak satırına atlar.
+
+  * **`_close(self)`**
+    * **İşlevi:** Denetim penceresini güvenli biçimde kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_is_local_asset_path(raw_url)`**
+  * **İşlevi:** Bağlantının disk üzerinde kontrol edilebilir bir yerel yol olup olmadığını döndürür.
+  * **Parametreler:**
+    * `raw_url`: raw_url parametre işlevi. Bağlantının disk üzerinde kontrol edilebilir bir yerel yol olup olmadığını döndürür.
+
+* **`check_broken_local_links(source, base_dir)`**
+  * **İşlevi:** <img src>, <link href> ve <script src> içindeki yerel dosya yollarının varlığını kontrol eder.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. <img src>, <link href> ve <script src> içindeki yerel dosya yollarının varlığını kontrol eder.
+    * `base_dir`: base_dir parametre işlevi. <img src>, <link href> ve <script src> içindeki yerel dosya yollarının varlığını kontrol eder.
+
+* **`check_accessibility_issues(source)`**
+  * **İşlevi:** Başlık seviyesi atlamaları ve düşük kontrastlı renk kullanımlarını denetler.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Başlık seviyesi atlamaları ve düşük kontrastlı renk kullanımlarını denetler.
+
+* **`extract_seo_meta(source)`**
+  * **İşlevi:** Belgedeki <title>, <meta name='description'> ve OpenGraph etiketlerini çıkarır.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Belgedeki <title>, <meta name='description'> ve OpenGraph etiketlerini çıkarır.
+
+* **`run_full_html_audit(source, base_dir)`**
+  * **İşlevi:** Tüm HTML/CSS, kırık kaynak, erişilebilirlik ve SEO denetimlerini tek seferde çalıştırır.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Tüm HTML/CSS, kırık kaynak, erişilebilirlik ve SEO denetimlerini tek seferde çalıştırır.
+    * `base_dir`: base_dir parametre işlevi. Tüm HTML/CSS, kırık kaynak, erişilebilirlik ve SEO denetimlerini tek seferde çalıştırır.
 
 ---
 
@@ -10039,6 +12278,49 @@ Faz 3: Kütüphanesiz .docx paragraf/tablo/üst-alt bilgi çıkarımı, motor, U
 
 ---
 
+### [ib_src_test_ux_prefs.py](ib_src_test_ux_prefs.py)
+
+**Modül Tanımı:** Gelişmiş Arama açılış varsayılanları, belge içi arama tercihi kalıcılığı, araç çubuğu sadeleştirme ve ana ekran büyüteç düğmesi testleri.
+
+#### `TestAdvancedSearchUxAndBookmarksButton` (Sınıf)
+
+Gelişmiş Arama UX iyileştirmeleri ve ana ekran büyüteç düğmesi regresyon testleri.
+
+  * **`test_advanced_search_opens_expanded_with_content_tab_first_and_mask_focus(self)`**
+    * **İşlevi:** Açılışta gelişmiş filtrelerin açık, 'Dosya İçi Metin & ZIP' sekmesinin ilk ve aktif, odağın maskede olduğunu doğrular.
+
+  * **`test_doc_search_checkboxes_persist_across_reopen(self)`**
+    * **İşlevi:** docx, udf ve pdf içinde ara onay kutularının sonraki açılışlarda hatırlandığını doğrular.
+
+  * **`test_results_toolbar_simplified_and_context_menu_covers_actions(self)`**
+    * **İşlevi:** Sonuç tablosu üstünden 3 tekrarlı düğmenin kalktığını ve sağ tık menüsünde korunduğunu doğrular.
+
+  * **`test_bookmarks_bar_adv_search_button_position_icon_and_click(self)`**
+    * **İşlevi:** Sabitle ile müzik tuşu arasında ikonlu büyüteç düğmesi yerleşimini, temasını ve tıklamasını doğrular.
+
+  * **`test_content_entry_bindings_include_return_and_focusin(self)`**
+    * **İşlevi:** İçerik Metni ve Maske kutularında Enter, KP_Enter ve FocusIn bağlamalarının korunduğunu doğrular.
+
+  * **`test_content_entry_enter_starts_search_and_focuses_first_result_row(self)`**
+    * **İşlevi:** İçerik Metni kutusundan Enter ile arama bitince ilk satırın seçilip odaklandığını doğrular.
+
+  * **`test_escape_from_table_returns_to_content_or_mask_then_closes(self)`**
+    * **İşlevi:** Tabloda ilk ESC'de son arama kutusuna dönüldüğünü, ikinci ESC'de pencerenin kapandığını doğrular.
+
+  * **`test_search_panel_single_toggle_button_and_removed_depth_regex_symlink(self)`**
+    * **İşlevi:** Tek Ara/Durdur düğmesini ve Derinlik, Regex, Symlink kontrollerinin kaldırıldığını doğrular.
+
+  * **`test_removed_toolbar_and_footer_buttons_and_folder_toggle(self)`**
+    * **İşlevi:** Tüm Yerel Diskler, Takılı USB Sürücüler, diğer tür çipleri ve Özellikler düğmesinin kaldırıldığını; Klasör düğmesinin aç/kapa çalıştığını doğrular.
+
+  * **`test_focus_flash_orange_and_restore_on_mask_and_content(self)`**
+    * **İşlevi:** Maske ve İçerik Metni kutularına odak gelince FOCUS_FLASH_DURATION_SEC sabitine göre turuncu vurgu ve geri dönüşü doğrular.
+
+  * **`test_mask_and_exclude_history_delete_helper(self)`**
+    * **İşlevi:** Maske ve Hariç Tut geçmişinin ortak metotla silindiğini ve '*.*' değerinin korunduğunu doğrular.
+
+---
+
 ### [ib_test_arch.py](ib_test_arch.py)
 
 **Modül Tanımı:** Paket 4B: Tema/sürüm, dataclass modelleri, Profil JSON Export/Import, BackupCopyEngine ve CLI testleri.
@@ -10256,6 +12538,201 @@ render_breadcrumb_bar ve '...' açılır menüsü için gerçek CTk widget testl
 
 ---
 
+### [ib_test_cli_convert_phase1.py](ib_test_cli_convert_phase1.py)
+
+**Modül Tanımı:** Faz 1 izole regresyon testleri: UI'sız merkezi dönüşüm kayıt defteri ve tekli 'convert' CLI.
+
+#### `TestCliConvertPhase1` (Sınıf)
+
+Faz 1: Kayıt defteri, tekli çevrim, kısa --to, hata önerileri ve UI'sız başlangıç testleri.
+
+  * **`test_docx_and_udf_all_direct_targets(self)`**
+    * **İşlevi:** DOCX ve UDF için tüm doğrudan hedef türlerini (PDF, UDF/DOCX, HTML, MD, TXT, CSV) doğrular.
+
+  * **`test_pdf_md_html_json_and_image_conversions(self)`**
+    * **İşlevi:** PDF, Markdown, HTML, JSON ve Görsel kaynakları için tekli CLI çevrimlerini doğrular.
+
+  * **`test_short_to_flag_errors_and_suggestions(self)`**
+    * **İşlevi:** Kısa --to yazımını, olmayan kaynak hatasını ve desteklenmeyen tür önerisini doğrular.
+
+  * **`test_launch_application_bypasses_lock_and_keeps_legacy_args(self)`**
+    * **İşlevi:** 'convert' çağrısının SingleInstanceLock almadığını ve eski CLI argümanlarının korunduğunu doğrular.
+
+  * **`test_headless_cold_start_does_not_import_tkinter_or_ctk(self)`**
+    * **İşlevi:** Gerçek alt süreçte 'convert' çalıştırıldığında tkinter ve customtkinter yüklenmediğini doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_write_test_docx_with_tables(docx_path, table_count)`**
+  * **İşlevi:** Test için başlık, paragraf ve belirtilen sayıda tablo içeren minimal geçerli .docx dosyası oluşturur.
+  * **Parametreler:**
+    * `docx_path`: docx_path parametre işlevi. Test için başlık, paragraf ve belirtilen sayıda tablo içeren minimal geçerli .docx dosyası oluşturur.
+    * `table_count`: table_count parametre işlevi. Test için başlık, paragraf ve belirtilen sayıda tablo içeren minimal geçerli .docx dosyası oluşturur.
+
+* **`_write_two_page_pdf_with_table(pdf_path)`**
+  * **İşlevi:** Test için 2 sayfalı, metin ve basit tablo çizgileri içeren minimal PDF dosyası üretir.
+  * **Parametreler:**
+    * `pdf_path`: pdf_path parametre işlevi. Test için 2 sayfalı, metin ve basit tablo çizgileri içeren minimal PDF dosyası üretir.
+
+---
+
+### [ib_test_cli_convert_phase2.py](ib_test_cli_convert_phase2.py)
+
+**Modül Tanımı:** Faz 2 izole regresyon testleri: wildcard toplu çevrim, --recursive, çoktan-teke, çakışma politikası ve --dry-run.
+
+#### `TestCliConvertPhase2` (Sınıf)
+
+Faz 2: Toplu (batch), --recursive, çoktan-teke, --on-conflict ve --dry-run testleri.
+
+  * **`test_wildcard_batch_same_dir_and_output_dir(self)`**
+    * **İşlevi:** Wildcard (*.docx) ile aynı klasöre ve başka hedef klasöre toplu çevrimi doğrular.
+
+  * **`test_multiple_explicit_files_with_and_without_output_dir(self)`**
+    * **İşlevi:** Birden fazla dosya argümanıyla -o hedef klasör ve yanlarına çevrimi doğrular.
+
+  * **`test_recursive_folder_preserves_hierarchy_and_filters_from_ext(self)`**
+    * **İşlevi:** recursive ve --from filtrelemesinin alt klasör hiyerarşisini koruduğunu doğrular.
+
+  * **`test_many_to_one_images_and_pdfs_merge(self)`**
+    * **İşlevi:** Çoklu görsel -> tek PDF albüm ve çoklu PDF -> sıralı tek PDF birleştirmeyi doğrular.
+
+  * **`test_on_conflict_rename_skip_and_overwrite_atomic(self)`**
+    * **İşlevi:** on-conflict rename, skip ve overwrite (aynı dosya atomik dahil) davranışlarını doğrular.
+
+  * **`test_dry_run_writes_nothing_and_reports_actions(self)`**
+    * **İşlevi:** dry-run modunun diske hiçbir klasör/dosya yazmadan planı ve aksiyonları listelediğini doğrular.
+
+  * **`test_batch_cold_start_headless_no_tkinter(self)`**
+    * **İşlevi:** Toplu wildcard çevriminde de tkinter ve customtkinter yüklenmediğini doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_write_labeled_pdf(pdf_path, label)`**
+  * **İşlevi:** Birleştirme sırasını doğrulamak için etiketli tek sayfalı PDF dosyası oluşturur.
+  * **Parametreler:**
+    * `pdf_path`: pdf_path parametre işlevi. Birleştirme sırasını doğrulamak için etiketli tek sayfalı PDF dosyası oluşturur.
+    * `label`: label parametre işlevi. Birleştirme sırasını doğrulamak için etiketli tek sayfalı PDF dosyası oluşturur.
+
+---
+
+### [ib_test_cli_convert_phase3.py](ib_test_cli_convert_phase3.py)
+
+**Modül Tanımı:** Faz 3 izole regresyon testleri: BFS çok adımlı zincirleme ve PDF/Görsel/JSON/Tablo format parametreleri.
+
+#### `TestCliConvertPhase3` (Sınıf)
+
+Faz 3: BFS zincirleme rotaları ve format-özel CLI bayrak testleri.
+
+  * **`test_bfs_multi_hop_routes_and_dry_run_labels(self)`**
+    * **İşlevi:** PNG->MD (OCR zinciri), DOCX->PNG ve MD->PDF rotalarını hem dry-run hem gerçekte doğrular.
+
+  * **`test_pdf_pages_dpi_and_ocr_auto_flags(self)`**
+    * **İşlevi:** pages, --dpi, --ocr ve --ocr-auto parametrelerinin PDF çevrimlerinde çalıştığını doğrular.
+
+  * **`test_image_resize_quality_and_fit_page_flags(self)`**
+    * **İşlevi:** resize, --quality, --fit-page original ve geçersiz argüman doğrulamasını test eder.
+
+  * **`test_json_format_repair_path_and_table_index(self)`**
+    * **İşlevi:** minify, --pretty/--indent/--sort-keys, --repair, --json-path ve --table-index bayraklarını doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_write_scanned_image_pdf(pdf_path)`**
+  * **İşlevi:** Metin katmanı olmayan (yalnızca görsel içeren) taralı PDF dosyası oluşturur.
+  * **Parametreler:**
+    * `pdf_path`: pdf_path parametre işlevi. Metin katmanı olmayan (yalnızca görsel içeren) taralı PDF dosyası oluşturur.
+
+---
+
+### [ib_test_cli_convert_phase4.py](ib_test_cli_convert_phase4.py)
+
+**Modül Tanımı:** Faz 4 izole regresyon testleri: KVKK maskeleme (UDF, PDF True Redaction, DOCX zinciri) ve PDF sayfa bölme.
+
+#### `TestCliConvertPhase4` (Sınıf)
+
+Faz 4: KVKK maskeleme ve PDF sayfa bölme CLI regresyon testleri.
+
+  * **`test_udf_kvkk_mask_all_targets_and_auto_suffix(self)`**
+    * **İşlevi:** UDF kaynaklı --kvkk-mask / --redact işleminin .pdf/.html/.txt/.md/.docx çıktılarını maskelediğini doğrular.
+
+  * **`test_pdf_true_redaction_single_batch_and_no_labels(self)`**
+    * **İşlevi:** Tekli/toplu PDF KVKK True Redaction işleminin hassas metinleri içerik akışından fiziksel sildiğini doğrular.
+
+  * **`test_docx_to_udf_to_pdf_kvkk_chain(self)`**
+    * **İşlevi:** DOCX + --kvkk-mask -> PDF zincirinin dry-run etiketini ve maskeli PDF çıktısını doğrular.
+
+  * **`test_pdf_split_pages_combined_and_guard_errors(self)`**
+    * **İşlevi:** PDF sayfa bölme (--pages), kombine (--pages + --kvkk-mask) ve güvenlik hatalarını doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_write_sensitive_docx(docx_path)`**
+  * **İşlevi:** TCKN, IBAN, e-posta, telefon ve özel terim içeren geçerli bir .docx belgesi üretir.
+  * **Parametreler:**
+    * `docx_path`: docx_path parametre işlevi. TCKN, IBAN, e-posta, telefon ve özel terim içeren geçerli bir .docx belgesi üretir.
+
+* **`_write_sensitive_pdf(pdf_path, page_count)`**
+  * **İşlevi:** Hassas KVKK verileri içeren çok sayfalı PDF dosyası oluşturur.
+  * **Parametreler:**
+    * `pdf_path`: pdf_path parametre işlevi. Hassas KVKK verileri içeren çok sayfalı PDF dosyası oluşturur.
+    * `page_count`: page_count parametre işlevi. Hassas KVKK verileri içeren çok sayfalı PDF dosyası oluşturur.
+
+* **`_extract_pdf_text(pdf_path)`**
+  * **İşlevi:** PDF dosyasındaki tüm sayfa metinlerini NBSP temizleyerek birleştirir.
+  * **Parametreler:**
+    * `pdf_path`: pdf_path parametre işlevi. PDF dosyasındaki tüm sayfa metinlerini NBSP temizleyerek birleştirir.
+
+---
+
+### [ib_test_cli_convert_phase5.py](ib_test_cli_convert_phase5.py)
+
+**Modül Tanımı:** Faz 5 izole regresyon testleri: --workers paralel yürütme, ilerleme/özet, --json-report ve --list-formats.
+
+#### `TestCliConvertPhase5` (Sınıf)
+
+Faz 5: paralel işleme, ilerleme göstergesi, JSON rapor, çıkış kodları ve format listeleme testleri.
+
+  * **`test_workers_parallel_deterministic_order_and_error_isolation(self)`**
+    * **İşlevi:** workers 4 ile deterministik çıktı sırasını, hata izolasyonunu ve OCR seri kilidini doğrular.
+
+  * **`test_progress_quiet_verbose_and_summary_output(self)`**
+    * **İşlevi:** Canlı [i/N] ilerleme, Toplu Özet, --quiet ve --verbose çıktı modlarını doğrular.
+
+  * **`test_json_report_stdout_file_and_exit_codes(self)`**
+    * **İşlevi:** json-report (stdout ve dosya) şemasını ve 0/1/2 çıkış kodlarını doğrular.
+
+  * **`test_list_formats_all_and_filtered_from(self)`**
+    * **İşlevi:** list-formats genel, --from udf filtreli ve bilinmeyen --from hata davranışını doğrular.
+
+---
+
+### [ib_test_cli_convert_phase6.py](ib_test_cli_convert_phase6.py)
+
+**Modül Tanımı:** Faz 6 uçtan uca alt süreç (subprocess) testleri: SingleInstanceLock paralelliği, ibc.bat, Türkçe yollar ve ibc.spec.
+
+#### `TestCliConvertPhase6` (Sınıf)
+
+Faz 6: ibc.bat, ib_cli_main.py, ibc.spec ve SingleInstanceLock paralellik testleri.
+
+  * **`test_cli_convert_runs_while_single_instance_lock_held(self)`**
+    * **İşlevi:** GUI kilidi (SingleInstanceLock) tutulurken convert ve ib_cli_main.py çakışmadan çalışır.
+
+  * **`test_ibc_bat_execution_and_exit_code_propagation(self)`**
+    * **İşlevi:** ibc.bat doğrudan ve 'convert' önekiyle çalışır, 0/1/2 çıkış kodlarını doğru iletir.
+
+  * **`test_turkish_filenames_and_spaces_via_ibc_and_cli_main(self)`**
+    * **İşlevi:** Türkçe karakterli ve boşluklu klasör/dosya adlarıyla PDF dönüşümünü doğrular.
+
+  * **`test_cli_main_headless_and_spec_files_integrity(self)`**
+    * **İşlevi:** ib_cli_main.py'nin tkinter/customtkinter yüklemediğini ve spec dosyalarının doğruluğunu test eder.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_utf8_env()`**
+  * **İşlevi:** Alt süreçlerde Türkçe konsol çıktısının bozulmaması için UTF-8 ortam değişkenlerini ekler.
+
+---
+
 ### [ib_test_diff_totals_bar.py](ib_test_diff_totals_bar.py)
 
 **Modül Tanımı:** Güncellenen Dosyalar ve Geri Dön -> Oturumda İşlenenler toplam Python/DOCX satır çubuğu izole testleri.
@@ -10280,6 +12757,56 @@ Python ve DOCX toplam satır değişimi özet hesaplama ve arayüz çubuğu test
   * **Parametreler:**
     * `path`: Oluşturulacak geçici `.docx` dosyasının hedef dosya yolu (`str`).
     * `paragraphs`: Belge gövdesine `<w:p>` düğümleri olarak yazılacak paragraf metinleri dizisi (`Sequence[str]`).
+
+---
+
+### [ib_test_doc_img_convert.py](ib_test_doc_img_convert.py)
+
+**Modül Tanımı:** Bölüm 1-B: DOCX/HTML/MD -> PDF, görsel biçim çevrimi, görsel -> PDF/OCR ve menü/viewer izole regresyon testleri.
+
+#### `TestDocAndImageConverters` (Sınıf)
+
+Çekirdek DOCX/HTML/MD -> PDF ve görsel dönüşüm/PDF/OCR motoru testleri.
+
+  * **`test_docx_to_pdf_preserves_turkish_table_image_and_page_break(self)`**
+    * **İşlevi:** DOCX -> PDF çıktısının sayfa sonu, Türkçe karakter, tablo ve gömülü görseli koruduğunu doğrular.
+
+  * **`test_markdown_and_html_to_pdf_with_images(self)`**
+    * **İşlevi:** Markdown ve base64 görselli HTML dosyalarının açık temalı aranabilir PDF'e dönüştüğünü doğrular.
+
+  * **`test_image_format_conversions_and_alpha_flattening(self)`**
+    * **İşlevi:** RGBA PNG -> JPG/WEBP/BMP/TIFF/ICO çevrimlerini, boyutlandırmayı ve atomik üzerine yazmayı doğrular.
+
+  * **`test_multiple_images_to_pdf_orientation_and_ocr_export(self)`**
+    * **İşlevi:** Çoklu görsel -> PDF sayfa yönelimlerini ve görsel -> OCR (.txt) dışa aktarımını doğrular.
+
+#### `TestConvertMenusAndViewers` (Sınıf)
+
+Menü katalog kayıtları ve viewer dışa aktarım metotları için izole regresyon testleri.
+
+  * **`test_catalog_items_unique_and_docx_pdf_visibility(self)`**
+    * **İşlevi:** Ana ekran, DOCX ve MD menü kataloglarının yeni öğelerini ve görünürlük koşullarını doğrular.
+
+  * **`test_viewer_export_methods_docx_md_and_image(self)`**
+    * **İşlevi:** DocxViewerDialog, MarkdownViewerDialog ve bölünmüş ImageViewerDialog dışa aktarım metotlarını doğrular.
+
+  * **`test_docx_pdf_ignores_last_rendered_page_break_and_avoids_double_manual_break(self)`**
+    * **İşlevi:** Word'ün yumuşak sayfa ipuçları (lastRenderedPageBreak) yok sayılır; manuel sayfa sonu tek kez uygulanır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_make_png_bytes(size, color, mode)`**
+  * **İşlevi:** Testler için bellekte minimal PNG baytları üretir.
+  * **Parametreler:**
+    * `size`: Boyut, punto veya piksel büyüklüğü değeri.
+    * `color`: Hex veya RGB formatında renk kodu (örn: "#FFCC00").
+    * `mode`: mode parametre işlevi. Testler için bellekte minimal PNG baytları üretir.
+
+* **`_write_rich_test_docx(docx_path, img_bytes)`**
+  * **İşlevi:** Başlık, Türkçe biçimli metin, kenarlıklı/gridSpan tablo, gömülü görsel ve sayfa sonu içeren .docx oluşturur.
+  * **Parametreler:**
+    * `docx_path`: docx_path parametre işlevi. Başlık, Türkçe biçimli metin, kenarlıklı/gridSpan tablo, gömülü görsel ve sayfa sonu içeren .docx oluşturur.
+    * `img_bytes`: img_bytes parametre işlevi. Başlık, Türkçe biçimli metin, kenarlıklı/gridSpan tablo, gömülü görsel ve sayfa sonu içeren .docx oluşturur.
 
 ---
 
@@ -11439,6 +13966,13 @@ TestPaket4BAuditThreadAndTheme sınıfı.
     * `interval_sec`: Test koşulunun yeniden yoklanacağı saniye cinsinden bekleme aralığı (`float`).
     * `on_tick`: Bekleme döngüsünün her adımında olay işlemek için çağrılan opsiyonel fonksiyon (örn. `root.update`).
 
+* **`schedule_escape_on_dialog(root, interval_ms, timeout_ms)`**
+  * **İşlevi:** Modal Toplevel iletişim kutusu görünür olana kadar bekleyip güvenli biçimde Esc gönderir; zaman aşımında pencereyi kapatır.
+  * **Parametreler:**
+    * `root`: Tkinter ana (root) pencere nesnesi referansı.
+    * `interval_ms`: interval_ms parametre işlevi. Modal Toplevel iletişim kutusu görünür olana kadar bekleyip güvenli biçimde Esc gönderir; zaman aşımında pencereyi kapatır.
+    * `timeout_ms`: timeout_ms parametre işlevi. Modal Toplevel iletişim kutusu görünür olana kadar bekleyip güvenli biçimde Esc gönderir; zaman aşımında pencereyi kapatır.
+
 ---
 
 ### [ib_test_hidden_folder_nav.py](ib_test_hidden_folder_nav.py)
@@ -11557,6 +14091,138 @@ Sağ dosya listesinde Shift+Yukarı/Aşağı/Home/End aralık seçimi regresyon 
 
   * **`test_shift_arrows_home_end_and_anchor_sync(self)`**
     * **İşlevi:** Shift+ok tuşlarıyla aralık seçimi genişler/daralır, Üst Klasör atlanır ve çapa tekil seçimle güncellenir.
+
+---
+
+### [ib_test_html_core.py](ib_test_html_core.py)
+
+**Modül Tanımı:** HTML Editör Faz 0 iç motorları (renklendirme, DOM, CSS ve menü katalog) izole birim testleri.
+
+#### `TestHtmlCoreEngines` (Sınıf)
+
+Faz 0 HTML renklendirme, DOM ayrıştırıcı, CSS ayrıştırıcı ve katalog testleri.
+
+  * **`test_highlighter_tokenizes_html_css_and_js(self)`**
+    * **İşlevi:** HTML, gömülü CSS ve JS bölümlerinin doğru token etiketleriyle ayrıldığını doğrular.
+
+  * **`test_dom_outline_ids_classes_pretty_and_minify(self)`**
+    * **İşlevi:** DOM ağacı, anahat, id/class listesi, pretty-print ve minify işlevlerini doğrular.
+
+  * **`test_validation_and_javascript_detection(self)`**
+    * **İşlevi:** Eksik doctype, kapatılmamış etiket, yinelenen id, eksik alt ve JS algılamayı doğrular.
+
+  * **`test_css_colors_palette_replace_and_validation(self)`**
+    * **İşlevi:** Renk normalleştirme, konum bulma, palet çıkarma, toplu değiştirme ve parantez kontrolünü doğrular.
+
+  * **`test_html_editor_menu_catalog(self)`**
+    * **İşlevi:** HTML Editör üst menü ve sağ tık öğelerinin kataloğa hatasız kaydedildiğini doğrular.
+
+---
+
+### [ib_test_html_editor_phase1.py](ib_test_html_editor_phase1.py)
+
+**Modül Tanımı:** HTML Editör Faz 1 (önizleme motoru, JS güvenlik şeridi, tamamlama ve pencere) izole regresyon testleri.
+
+#### `TestHtmlEditorPhase1` (Sınıf)
+
+Faz 1 çekirdek HTML Editör davranışlarını doğrulayan test sınıfı.
+
+  * **`test_preview_engine_js_security_and_temp_cleanup(self)`**
+    * **İşlevi:** JavaScript'in varsayılan olarak temizlendiğini, onayda korunduğunu ve geçici dosyanın silindiğini doğrular.
+
+  * **`test_css_variable_resolution_for_fallback_preview(self)`**
+    * **İşlevi:** :root CSS değişkenlerinin (data-theme dahil) yedek önizleme için çözümlendiğini doğrular.
+
+  * **`test_autocomplete_tags_attrs_css_and_classes(self)`**
+    * **İşlevi:** Etiket, nitelik, CSS özelliği ve belge içi class/id tamamlamalarını doğrular.
+
+  * **`test_main_menu_catalog_registers_html_editor(self)`**
+    * **İşlevi:** Ana ekran Editörler menüsünde ve sağ tık menüsünde HTML Editör öğelerini doğrular.
+
+  * **`test_dialog_split_js_banner_modes_and_save(self)`**
+    * **İşlevi:** HTML Editörün bölünmüş modda açıldığını, JS şeridini gösterdiğini ve kaydettiğini doğrular.
+
+---
+
+### [ib_test_html_editor_phase2.py](ib_test_html_editor_phase2.py)
+
+**Modül Tanımı:** HTML Editör Faz 2 (Emmet, anahat paneli, kod katlama, çoklu sekme, WCAG palet ve bölme genişliği) testleri.
+
+#### `TestHtmlEditorPhase2` (Sınıf)
+
+Faz 2 üretkenlik özelliklerinin izole regresyon testleri.
+
+  * **`test_emmet_expansion_and_extraction(self)`**
+    * **İşlevi:** !, ul>li*3, div.card>h2+p ve table>tr*2>td*2 kısaltmalarının doğru açıldığını doğrular.
+
+  * **`test_outline_fold_tabs_and_sash_persistence(self)`**
+    * **İşlevi:** Anahat paneli, blok katlama, çoklu sekme ve bölme genişliği hatırlama davranışını doğrular.
+
+---
+
+### [ib_test_html_editor_phase3.py](ib_test_html_editor_phase3.py)
+
+**Modül Tanımı:** HTML Editör Faz 3 (responsive genişlik, tema simülasyonu, scroll sync, click-to-source ve konsol) testleri.
+
+#### `TestHtmlEditorPhase3` (Sınıf)
+
+Faz 3 gelişmiş önizleme ve hata ayıklama testleri.
+
+  * **`test_preview_enhancer_viewport_theme_click_and_console(self)`**
+    * **İşlevi:** Responsive genişlik, data-theme, data-ib-line ve konsol köprü enjeksiyonunu doğrular.
+
+  * **`test_dialog_console_panel_and_click_to_source(self)`**
+    * **İşlevi:** Alt konsol paneli, hata sayacı ve önizlemeden satır seçimi davranışını doğrular.
+
+---
+
+### [ib_test_html_editor_phase4.py](ib_test_html_editor_phase4.py)
+
+**Modül Tanımı:** HTML Editör Faz 4 (kırık bağlantı, erişilebilirlik, SEO ve tam denetim penceresi) testleri.
+
+#### `TestHtmlEditorPhase4` (Sınıf)
+
+Faz 4 HTML linter, kırık kaynak, erişilebilirlik ve SEO/Meta testleri.
+
+  * **`test_broken_links_detection(self)`**
+    * **İşlevi:** Diskte var olan yerel görselin geçtiğini, eksik olanın hata olarak raporlandığını doğrular.
+
+  * **`test_accessibility_heading_skip_and_seo(self)`**
+    * **İşlevi:** Başlık seviyesi atlamasını ve SEO/OpenGraph çıkarımını doğrular.
+
+  * **`test_full_html_audit_combines_checks(self)`**
+    * **İşlevi:** Tam denetimin HTML/CSS/a11y/SEO kontrollerini tek raporda birleştirdiğini doğrular.
+
+---
+
+### [ib_test_html_editor_phase5.py](ib_test_html_editor_phase5.py)
+
+**Modül Tanımı:** HTML Editör Faz 5 (şablonlar, Emmet yardımcısı, tek dosya Base64 paketleme ve MD↔HTML dönüşümü) testleri.
+
+#### `TestHtmlEditorPhase5` (Sınıf)
+
+Faz 5 şablon galerisi, yardımcı ekran, tek dosya paketleme ve dönüşüm testleri.
+
+  * **`test_templates_snippets_and_image_tag(self)`**
+    * **İşlevi:** Hazır şablonların, snippet listesinin ve Base64/yol görsel etiketinin üretildiğini doğrular.
+
+  * **`test_bundle_html_inline_and_md_conversions(self)`**
+    * **İşlevi:** Harici CSS/JS/görselin tek HTML dosyasına gömüldüğünü ve MD↔HTML dönüşümünü doğrular.
+
+  * **`test_templates_and_emmet_helper_dialog(self)`**
+    * **İşlevi:** Görsel şablon ve Emmet yardımcı ekranının açılıp geri çağrıları tetiklediğini doğrular.
+
+  * **`test_preview_pane_html_helper_cleanup_and_js_guard(self)`**
+    * **İşlevi:** Ön izleme HTML yardımcısının JS varsayılan kapalı kuralını ve temizliğini doğrular.
+
+  * **`test_html_editor_font_zoom_persist_and_escape_close(self)`**
+    * **İşlevi:** Ctrl+MouseWheel font boyutu hatırlama ve ESC ile temiz/kirli kapanış davranışını doğrular.
+
+  * **`test_open_html_item_full_path_and_export_menu(self)`**
+    * **İşlevi:** Ana ekran sağ tık öğesinin full_path ile açıldığını ve Dışa Aktar menü grubunu doğrular.
+
+  * **`test_undo_stack_reset_and_js_banner_right_click_highlight(self)`**
+    * **İşlevi:** Dosya yüklendikten sonra Ctrl+Z ile tüm içeriğin silinmediğini ve sağ tık JS vurgusunu doğrular.
 
 ---
 
@@ -11715,6 +14381,9 @@ Ana ekranda .lnk kısayollarına çift tıklama davranışının izole regresyon
 
   * **`test_md_toolbar_rich_tooltips_and_group_separators(self)`**
     * **İşlevi:** MD Editör biçimlendirme çubuğundaki 24 düğmenin zengin ipuçlarına ve 5 dikey grup ayırıcısına sahip olduğunu, tooltip açma/kapamanın hatasız çalıştığını doğrular.
+
+  * **`test_inline_html_tags_bold_italic_code_br_and_nested_sub_render_cleanly(self)`**
+    * **İşlevi:** Satır içi HTML etiketlerinin (<b>, <strong>, <i>, <em>, <del>, <code>, <kbd>, <br/>, iç içe <sub>) hem ön izlemede hem HTML dışa aktarımda düzgün işlendiğini ve backtick içi HTML'in ham kod kaldığını doğrular.
 
 ---
 
@@ -12062,6 +14731,12 @@ MenuBuilder üst menü, ayırıcı temizliği, boş menü ve iki katmanlı AND b
   * **`test_context_menu_two_gate_and_dynamic_label(self)`**
     * **İşlevi:** Bağlam menüsünde iki katmanlı görünürlük kapısını ve dinamik etiket üretimini doğrular.
 
+  * **`test_submenu_separator_stays_inside_submenu(self)`**
+    * **İşlevi:** submenu_path tanımlı seperatörün üst menüye taşmayıp alt menüde doğru sırada yer aldığını doğrular.
+
+  * **`test_rule_based_analysis_item_after_batch_analysis(self)`**
+    * **İşlevi:** 'Yedekleme İşlemleri' alt menüsünde 'Toplu Analiz...' sonrasında 'Kural Bazında Analiz Yap...' bulunduğunu doğrular.
+
 #### Bağımsız Fonksiyonlar
 
 * **`_build_sample_catalog()`**
@@ -12089,6 +14764,12 @@ Ayarlar -> Arayüz sekmesi canlı önizleme, Sade geri dönüşü, Uygula/İptal
 
   * **`test_settings_dialog_simple_revert_wcag_apply_cancel_and_ok(self)`**
     * **İşlevi:** Ayarlar Arayüz sekmesinde Sade uyarısını, kontrast kontrolünü ve Uygula/İptal/Tamam akışını doğrular.
+
+  * **`test_table_font_size_apply_cancel_and_persist(self)`**
+    * **İşlevi:** Ayarlar -> Arayüz sekmesindeki Tablo Font Boyutu ayarının canlı uygulama, iptal ve kalıcı kaydını doğrular.
+
+  * **`test_file_type_colors_tab_crud_conflict_and_persist(self)`**
+    * **İşlevi:** Ayarlar -> Dosya Türleri sekmesinde renk/arka plan, aktif/pasif, çakışma, dışa/içe aktarma ve kalıcı kaydı doğrular.
 
 #### `TestMenuEditorDialog` (Sınıf)
 
@@ -12189,6 +14870,15 @@ Ana Ekran katalog kaydı, menü süzme, linked_item_id, kısayol/toolbar ve tema
 
   * **`test_toolbar_binder_and_theme_respects_custom_colors(self)`**
     * **İşlevi:** ToolbarBinder gizleme işlemini ve tema değişiminde özel menü renklerinin korunduğunu doğrular.
+
+  * **`test_restore_in_tools_and_profile_json_menus_removed(self)`**
+    * **İşlevi:** Geri Dön'ün Araçlar'da tekilleştiğini ve Profilleri Dışa/İçe Aktar menülerinin kalktığını doğrular.
+
+  * **`test_tools_submenus_backup_and_profile_ops(self)`**
+    * **İşlevi:** Araçlar altında Yedekleme İşlemleri ve Profil İşlemleri alt menülerini ve boş alt menü budamasını doğrular.
+
+  * **`test_profile_combo_context_menu_states_and_usage_mode(self)`**
+    * **İşlevi:** profile_combo sağ tık menüsünde manuel/seçili profil durumlarını ve kullanım modu süzgecini doğrular.
 
   * **`test_custom_mode_badge_visible_on_tabs_bar_and_title(self)`**
     * **İşlevi:** Özel mod aktifken sekme çubuğu rozetinin ve pencere başlığının güncellendiğini doğrular.
@@ -12388,6 +15078,88 @@ Paket 5A (M5.2): Çoklu açık pencere canlı güncelleme, JSON döngüsü ve ac
   * **İşlevi:** AST çağrısının doğrudan Menu(...) veya tk.Menu(...) olup olmadığını belirler.
   * **Parametreler:**
     * `node`: İncelenecek `ast.Call` çağrı düğümü.
+
+---
+
+### [ib_test_menu_presets.py](ib_test_menu_presets.py)
+
+**Modül Tanımı:** Yerleşik ön ayar paketleri (ib_presets/) ve 'Diğer Kullanımlar' altyapısının izole regresyon testleri.
+
+#### `TestMenuPresetRegistry` (Sınıf)
+
+MenuPresetRegistry tarama, sıralama, imza doğrulama ve whitelist politika testleri.
+
+  * **`test_empty_dir_and_priority_dirs(self)`**
+    * **İşlevi:** Boş dizinde hiç paket yüklenmediğini ve extra_dirs önceliğinin çalıştığını doğrular.
+
+  * **`test_simple_other_draft_ignore_tampered_skip_and_display_order(self)`**
+    * **İşlevi:** Sade, ek paket, taslak yoksayma, bozuk checksum atlama ve sıralama davranışlarını doğrular.
+
+#### `TestMenuManagerPresetsAndPersistence` (Sınıf)
+
+MenuManager'ın Sade ve preset:<id> modlarını aktif etme ve DB'den geri yükleme testleri.
+
+  * **`test_activate_persist_reload_and_missing_preset_fallback(self)`**
+    * **İşlevi:** Preset modlarının kalıcı kaydını, yeniden yüklemesini ve silinirse Gelişmiş'e dönüşünü doğrular.
+
+#### `TestMenuPresetDialogsAndIndicators` (Sınıf)
+
+İlk açılış, Ayarlar, Kullanım İşlemleri, sekme rozeti ve Kısayollar penceresi entegrasyon testleri.
+
+  * **`test_first_run_dialog_with_simple_and_other_presets(self)`**
+    * **İşlevi:** İlk açılış ekranında Sade ve Diğer Kullanımlar combobox seçimlerini ve kalıcı kayıtlarını doğrular.
+
+  * **`test_settings_editor_badge_and_shortcuts_with_presets(self)`**
+    * **İşlevi:** Ayarlar, Kullanım İşlemleri şablon yükleme, rozet ve Kısayollar penceresinin preset desteğini doğrular.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_build_catalog()`**
+  * **İşlevi:** Preset testleri için kilitli ve seçilebilir öğelerden oluşan küçük örnek katalog döndürür.
+
+* **`_write_signed_raw_preset(path, payload)`**
+  * **İşlevi:** Özel alanlar (builtin_role, whitelist, display_order vb.) içeren imzalı preset JSON yazar.
+  * **Parametreler:**
+    * `path`: path parametre işlevi. Özel alanlar (builtin_role, whitelist, display_order vb.) içeren imzalı preset JSON yazar.
+    * `payload`: payload parametre işlevi. Özel alanlar (builtin_role, whitelist, display_order vb.) içeren imzalı preset JSON yazar.
+
+---
+
+### [ib_test_multipage_tiff.py](ib_test_multipage_tiff.py)
+
+**Modül Tanımı:** Çok sayfalı TIFF (.tif/.tiff) ön izleme, Görsel İnceleyici ve PDF/OCR dönüştürme regresyon testleri.
+
+#### `TestMultipageTiffSupport` (Sınıf)
+
+Çok sayfalı TIFF dosyalarında döngüsüz sayfa gezintisi ve çok sayfalı PDF/OCR çıkarımını doğrular.
+
+  * **`_make_multipage_tiff(self, path)`**
+    * **İşlevi:** Farklı boyutlarda 3 sayfalı sentetik TIFF belgesi oluşturur.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. Farklı boyutlarda 3 sayfalı sentetik TIFF belgesi oluşturur.
+
+  * **`_make_animated_gif(self, path)`**
+    * **İşlevi:** 2 kareli gerçek animasyonlu GIF oluşturur.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. 2 kareli gerçek animasyonlu GIF oluşturur.
+
+  * **`test_multipage_tiff_to_pdf_exports_every_page_separately(self)`**
+    * **İşlevi:** Çok sayfalı TIFF'in convert_images_to_pdf, convert_image_file ve CLI handler ile 3 ayrı PDF sayfası ürettiğini doğrular.
+
+  * **`test_multipage_tiff_ocr_reads_all_pages(self)`**
+    * **İşlevi:** Çok sayfalı TIFF için OCR dışa aktarımının tüm sayfaları sırayla okuyup birleştirdiğini doğrular.
+
+  * **`test_image_viewer_opens_multipage_tiff_in_page_mode_without_animation_loop(self)`**
+    * **İşlevi:** Görsel İnceleyici'nin çok sayfalı TIFF'i animasyon döngüsü olmadan sayfa modunda açtığını ve GIF'in animasyon kaldığını doğrular.
+
+  * **`test_image_preview_helper_navigates_multipage_tiff_pages(self)`**
+    * **İşlevi:** Sağ kenar ön izleme yardımcısının çok sayfalı TIFF sayfalarını doğru indeks ve boyutla döndürdüğünü doğrular.
+
+  * **`test_preview_renderer_preserves_tiff_state_and_steps_to_next_page(self)`**
+    * **İşlevi:** Gerçek PreviewContentRenderer kullanıldığında _prepare_header sonrası sayfa durumunun korunduğunu ve ▶ düğmesinin 2. sayfaya geçtiğini doğrular.
+
+  * **`test_image_viewer_export_menu_builds_native_menu_for_multipage_tiff(self)`**
+    * **İşlevi:** Görsel İnceleyici'deki Dönüştür menüsünün çok sayfalı TIFF için yerel tk.Menu olarak açıldığını ve PDF seçeneğini içerdiğini doğrular.
 
 ---
 
@@ -12794,6 +15566,65 @@ Paket 6B (F6.3, F6.4) hukuki PDF künye analizi, sayfa atlama ve Künye sekmesi 
   * **İşlevi:** Mahkeme, Esas/Karar, kanun, tutar, tarih ve TCKN içeren 2 sayfalık sentetik hukuki PDF üretir.
   * **Parametreler:**
     * `path`: Oluşturulacak test `.pdf` dosyasının yolu (`str`).
+
+---
+
+### [ib_test_pdf_security_warning.py](ib_test_pdf_security_warning.py)
+
+**Modül Tanımı:** PDF aktif kod / script ön tarama, ön izleme engeli ve okuyucu/harici açılış uyarı testleri.
+
+#### `TestPdfSecurityWarning` (Sınıf)
+
+PDF aktif kod ön taraması ve ön izleme/okuyucu/harici güvenlik uyarıları için izole testler.
+
+  * **`_make_clean_pdf(self, path)`**
+    * **İşlevi:** Temiz, script içermeyen tek sayfalık PDF üretir.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. Temiz, script içermeyen tek sayfalık PDF üretir.
+
+  * **`_make_benign_open_action_pdf(self, path)`**
+    * **İşlevi:** Masum sayfa yönlendirmesi (/OpenAction [page 0 R /Fit]) içeren PDF üretir.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. Masum sayfa yönlendirmesi (/OpenAction [page 0 R /Fit]) içeren PDF üretir.
+
+  * **`_make_js_pdf(self, path)`**
+    * **İşlevi:** JavaScript ve /OpenAction içeren sentetik riskli PDF üretir.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. JavaScript ve /OpenAction içeren sentetik riskli PDF üretir.
+
+  * **`_make_launch_pdf(self, path)`**
+    * **İşlevi:** /Launch eylemi içeren sentetik riskli PDF üretir.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. /Launch eylemi içeren sentetik riskli PDF üretir.
+
+  * **`_make_aa_pdf(self, path)`**
+    * **İşlevi:** /AA ek olay eylemi içeren sentetik PDF üretir.
+    * **Parametreler:**
+      * `path`: path parametre işlevi. /AA ek olay eylemi içeren sentetik PDF üretir.
+
+  * **`test_quick_scan_distinguishes_benign_open_action_from_active_code(self)`**
+    * **İşlevi:** Temiz ve masum OpenAction PDF'lerinde yanlış alarm olmadığını; JS, Launch ve AA'nın yakalandığını doğrular.
+
+  * **`test_pdf_preview_blocks_risky_render_until_explicit_consent(self)`**
+    * **İşlevi:** Ön izlemede riskli PDF için onay verilmeden sayfa çizilmediğini, allow_risky=True ile çizildiğini doğrular.
+
+  * **`test_pdf_viewer_prompts_before_opening_and_warns_before_external_open(self)`**
+    * **İşlevi:** PdfViewerDialog'un riskli PDF'te açılış öncesi onay istediğini, şerit gösterdiğini ve Harici açılışta uyardığını doğrular.
+
+  * **`test_confirm_open_risky_pdf_dialog_cancels_on_escape(self)`**
+    * **İşlevi:** Güvenlik uyarı penceresinin Esc tuşuyla güvenli biçimde False döndürdüğünü doğrular.
+
+  * **`test_extract_pdf_scripts_decodes_literal_stream_hex_and_launch(self)`**
+    * **İşlevi:** Düz metin, sıkıştırılmış akış (stream), UTF-16BE HEX JavaScript ve /Launch nesnelerinin statik çıkarıldığını doğrular.
+
+  * **`test_shared_script_inspector_dialog_displays_decoded_code_in_preview_and_viewer(self)`**
+    * **İşlevi:** Hem ön izleme uyarı kartında hem PDF Okuyucu üst şeridinde ortak Script / Kod İçeriğini Gör düğmesinin çalıştığını doğrular.
+
+  * **`test_script_inspector_dialog_positions_at_caller_toplevel_and_stays_on_screen(self)`**
+    * **İşlevi:** Script inceleyici penceresinin alt panel yerine çağırıcı üst pencerenin (x, y) koordinatında ve ekran içinde açıldığını doğrular.
+
+  * **`test_security_dialogs_use_light_and_dark_theme_text_colors(self)`**
+    * **İşlevi:** Güvenlik uyarı ve script inceleyici etiketlerinin açık/koyu tema çift renklerini kullandığını doğrular.
 
 ---
 
@@ -13511,6 +16342,21 @@ Görsel tablo ızgarası, A4↔Akışkan düzen kalıcılığı, sayfa ayırıc�
   * **`test_visual_table_layout_toggle_page_breaks_and_roundtrip(self)`**
     * **İşlevi:** Görsel tablo, A4/akışkan düzen geçişi, sayfa ayırıcıları ve DOCX→UDF dönüşümünü doğrular.
 
+  * **`test_hanging_tabset_justify_wide_borderless_image_and_signed_stripe(self)`**
+    * **İşlevi:** Hanging iptali, TabSet durakları, justify dışa aktarım, çerçevesiz geniş antet görseli ve imza şeridini doğrular.
+
+  * **`test_settings_defaults_tab_persists_udf_min_left_margin_cm(self)`**
+    * **İşlevi:** Ayarlar penceresi 'Ön Değerler' sekmesinin UDF minimum sol kenar boşluğu ayarını doğrulayıp kaydettiğini test eder.
+
+  * **`test_udf_asymmetric_margins_and_read_only_min_left_margin_prompt(self)`**
+    * **İşlevi:** Asimetrik kenar boşluklarını ve diskteki dosyaya ASLA dokunmayan minimum sol boşluk onayını doğrular.
+
+  * **`test_page_break_splits_after_leading_wide_footer_image_and_shows_total_pages(self)`**
+    * **İşlevi:** Paragraf başındaki geniş altlık görselinin 1. sayfada kalıp devamındaki metnin Sayfa 2 / N'e geçtiğini doğrular.
+
+  * **`test_justified_paragraphs_distribute_spacers_and_preserve_search_and_copy(self)`**
+    * **İşlevi:** İki yana yaslı paragrafta ince boşluk dağıtıldığını, aramanın ve panoya kopyalamanın temiz çalıştığını doğrular.
+
 #### Bağımsız Fonksiyonlar
 
 * **`_write_styled_udf(path, long_doc, border)`**
@@ -13571,6 +16417,9 @@ KVKK anonimleştirme/maskeleme motoru birim testleri.
   * **`test_uppercase_labels_tckn_adjacent_and_two_pass_propagation(self)`**
     * **İşlevi:** Büyük harfli etiket, TCKN bitişik isim ve iki geçişli maskeleme yayılımını doğrular.
 
+  * **`test_custom_term_fixed_label_parsing_and_redaction(self)`**
+    * **İşlevi:** ifade:ETİKET sözdizimini, sayaç korumayı ve uç durumları doğrular.
+
 #### `TestRedactionUi` (Sınıf)
 
 UdfViewerDialog KVKK maskeli önizleme, kopyalama ve HTML/TXT dışa aktarma UI testleri.
@@ -13583,6 +16432,9 @@ UdfViewerDialog KVKK maskeli önizleme, kopyalama ve HTML/TXT dışa aktarma UI 
 
   * **`test_redaction_preview_copy_export_and_file_integrity(self)`**
     * **İşlevi:** Maskeli ön izleme, kopyalama, HTML/TXT dışa aktarma ve dosya bütünlüğünü doğrular.
+
+  * **`test_udf_redaction_dialog_modeless_selection_copy_and_custom_label(self)`**
+    * **İşlevi:** UDF KVKK penceresinin modeless açıldığını, ana metin/tablo kopyalamayı ve ifade:ETİKET maskelemeyi doğrular.
 
 #### Bağımsız Fonksiyonlar
 
@@ -13773,6 +16625,9 @@ AdvancedSearchDialog onay kutusu, şablonlar, SearchPreviewPanel ve ana PreviewP
   * **`test_main_preview_pane_renders_udf(self)`**
     * **İşlevi:** Ana pencere PreviewPane bileşeninin .udf dosyasını beyaz kağıtta özet bilgileriyle çizdiğini doğrular.
 
+  * **`test_rich_udf_preview_renders_images_formatting_and_search_highlight(self)`**
+    * **İşlevi:** PreviewPane ön izlemesinin ortak UDF Okuyucu motoruyla görsel, kalın/altı çizili biçim ve arama vurgusu çizdiğini doğrular.
+
 #### Bağımsız Fonksiyonlar
 
 * **`_build_udf_xml(body_text, format_id, with_table)`**
@@ -13849,6 +16704,9 @@ UdfViewerDialog çizim, TOC, arama, tema, zoom ve dışa aktarma testleri.
   * **`test_toolbar_buttons_have_rich_tooltips_with_shortcuts(self)`**
     * **İşlevi:** Araç çubuğundaki 22 bileşenin tamamında başlık, açıklama ve beklenen kısayollu tooltip bulunduğunu doğrular.
 
+  * **`test_udf_removed_pdf_menu_and_regex_turkish_buttons(self)`**
+    * **İşlevi:** Dosya menüsünden 'Doğrudan PDF', araç çubuğundan RegEx ve Türkçe düğmelerinin kaldırıldığını; Türkçe duyarsız aramanın daima açık olduğunu doğrular.
+
 #### Bağımsız Fonksiyonlar
 
 * **`_write_rich_udf(path, signed, with_props)`**
@@ -13879,6 +16737,47 @@ MobileExplorerActionsMixin iletişim kutusu yardımcıları için izole regresyo
 
   * **`test_window_maximize_and_py_editor_destroy_cancel_pending_after_timers(self)`**
     * **İşlevi:** `PyEditorDialog.destroy()` ve pencere büyütme zamanlayıcılarının pencere kapatıldıktan sonra gerçek Tcl/Tk `bgerror` hatası üretmeden iptal edildiğini doğrular.
+
+  * **`test_delete_key_on_file_list_requires_confirmation_and_deletes_only_when_confirmed(self)`**
+    * **İşlevi:** Delete tuşunun klasörlerde işlem yapmadığını, dosyada onay verilmezse silmediğini ve onaylanınca yalnızca hedef dosyayı sildiğini doğrular.
+
+  * **`test_confirm_delete_files_dialog_defaults_safe_and_cancels_on_escape(self)`**
+    * **İşlevi:** Dikkat çekici silme onay penceresinin Esc ile güvenli biçimde False döndürdüğünü ve Delete kısayolunun kayıtlı olduğunu doğrular.
+
+  * **`test_confirm_delete_files_dialog_calculates_total_size_from_size_bytes_and_disk_fallback(self)`**
+    * **İşlevi:** Silme onay penceresinin metin 'size' yerine 'size_bytes' (ve yerel disk yedeği) ile toplam boyutu doğru hesapladığını doğrular.
+
+  * **`test_shortcuts_dialog_sorting_and_green_search_highlighting(self)`**
+    * **İşlevi:** Klavye Kısayolları penceresinde sütun sıralama ve kısayol/açıklama yeşil arama vurgusunu doğrular.
+
+  * **`_collect_ctk_buttons(widget)`**
+    * **İşlevi:** Verilen widget altındaki tüm CTkButton örneklerini özyinelemeli olarak toplar.
+    * **Parametreler:**
+      * `widget`: widget parametre işlevi. Verilen widget altındaki tüm CTkButton örneklerini özyinelemeli olarak toplar.
+
+  * **`_assert_buttons_have_tooltips(self, buttons, context_label)`**
+    * **İşlevi:** Listelenen tüm düğmelerde başlık ve açıklamalı _ib_tooltip bağlı olduğunu doğrular.
+    * **Parametreler:**
+      * `buttons`: buttons parametre işlevi. Listelenen tüm düğmelerde başlık ve açıklamalı _ib_tooltip bağlı olduğunu doğrular.
+      * `context_label`: context_label parametre işlevi. Listelenen tüm düğmelerde başlık ve açıklamalı _ib_tooltip bağlı olduğunu doğrular.
+
+  * **`test_main_screen_buttons_have_tooltips(self)`**
+    * **İşlevi:** Ana ekran düğmelerinin, yer imleri çubuğunun, sekmelerin ve ön izleme bölmesinin tamamında tooltip bulunduğunu doğrular.
+
+  * **`test_advanced_search_dialog_buttons_have_tooltips(self)`**
+    * **İşlevi:** Gelişmiş Arama penceresindeki tüm CTkButton bileşenlerinde tooltip bulunduğunu doğrular.
+
+  * **`test_status_label_tooltip_shows_full_untruncated_text(self)`**
+    * **İşlevi:** Yeşil durum kutusunda kısaltılan uzun metnin tooltip açıldığında eksiksiz görüntülendiğini doğrular.
+
+  * **`test_status_label_tooltip_keeps_last_15_newest_first_deduped(self)`**
+    * **İşlevi:** Durum kutusu tooltip'inin ardışık tekrarları tekilleştirerek en yeni üstte olacak biçimde son 15 mesajı tuttuğunu doğrular.
+
+  * **`test_main_ui_removed_profile_and_select_all_buttons_and_profile_ctx_bound(self)`**
+    * **İşlevi:** Ana ekranda profil ve Tümünü Seç düğmelerinin kalktığını ve profile_combo sağ tık bağını doğrular.
+
+  * **`test_device_label_click_refresh_and_analysis_results_visibility_lifecycle(self)`**
+    * **İşlevi:** 'Cihaz Seçin' tıklamasıyla yenilemeyi ve alt rozet/Yedekle bölümünün analiz yaşam döngüsünü doğrular.
 
 ---
 
@@ -14743,13 +17642,6 @@ Analizde tespit edilen dosyaları canlı ilerleme, toplam sayı/boyut sayaçlar�
 
 Henüz bir kullanım modu seçilmediğinde kullanıcıya Gelişmiş veya Sade Kullanım seçtiren pencere.
 
-  * **`_on_other_preset_selected(self, choice)`**
-    * **İşlevi:** Diğer Kullanımlar combobox seçildiğinde radyo düğmesini ve açıklama metnini günceller.
-    * **Parametreler:**
-      * `choice`: choice parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-#### Bağımsız Fonksiyonlar
-
   * **`__init__(self, parent, menu_manager)`**
     * **İşlevi:** İlk açılış kullanım modu seçim penceresini oluşturur.
     * **Parametreler:**
@@ -14758,6 +17650,11 @@ Henüz bir kullanım modu seçilmediğinde kullanıcıya Gelişmiş veya Sade Ku
 
   * **`_build_ui(self)`**
     * **İşlevi:** İki temel kullanım modu kartını ve onay düğmesini oluşturur.
+
+  * **`_on_other_preset_selected(self, choice)`**
+    * **İşlevi:** Diğer Kullanımlar combobox seçildiğinde radyo düğmesini ve açıklama metnini günceller.
+    * **Parametreler:**
+      * `choice`: choice parametre işlevi. Diğer Kullanımlar combobox seçildiğinde radyo düğmesini ve açıklama metnini günceller.
 
   * **`confirm_selection(self)`**
     * **İşlevi:** Seçimi doğrular; Sade Kullanım ise uyarıp Gelişmiş'e döndürür, Gelişmiş ise kaydedip kapatır.
@@ -14911,6 +17808,12 @@ Kullanım modlarını ağaçtan özelleştirme, yeniden adlandırma/üzerine yaz
     * **Parametreler:**
       * `choice`: Açılır kutudan seçilen kayıtlı mod adı (`str`).
 
+  * **`_load_bundled_preset(self, preset, combo_label)`**
+    * **İşlevi:** Yerleşik (ib_menu_presets) bir paketi veritabanına yazmadan şablon olarak ağaca yükler.
+    * **Parametreler:**
+      * `preset`: preset parametre işlevi. Yerleşik (ib_presets) bir paketi veritabanına yazmadan şablon olarak ağaca yükler.
+      * `combo_label`: combo_label parametre işlevi. Yerleşik (ib_presets) bir paketi veritabanına yazmadan şablon olarak ağaca yükler.
+
   * **`_load_mode_by_name(self, mode_name)`**
     * **İşlevi:** Belirtilen özel kullanım modunu veritabanından okuyup ekrana yükler.
     * **Parametreler:**
@@ -14948,12 +17851,6 @@ Kullanım modlarını ağaçtan özelleştirme, yeniden adlandırma/üzerine yaz
 
   * **`_on_close(self)`**
     * **İşlevi:** Kaydedilmemiş değişiklik varsa kullanıcıya onay sorarak pencereyi kapatır.
-
-  * **`_load_bundled_preset(self, preset, combo_label)`**
-    * **İşlevi:** Yerleşik (ib_menu_presets) bir paketi veritabanına yazmadan şablon olarak ağaca yükler.
-    * **Parametreler:**
-      * `preset`: preset parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `combo_label`: combo_label parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -15616,6 +18513,43 @@ Seçili kuralın kaynak klasöründe maskeye uyan örnek dosyaları hızlıca te
 
 ---
 
+### [ib_settings_defaults_tab.py](ib_settings_defaults_tab.py)
+
+**Modül Tanımı:** Ayarlar penceresi 'Ön Değerler' sekmesi ve UDF kenar boşluğu ayar yardımcıları.
+
+#### Bağımsız Fonksiyonlar
+
+* **`parse_udf_min_left_margin_cm(raw_val, default)`**
+  * **İşlevi:** Virgül veya nokta içeren cm değerini güvenli [0.0, 6.0] aralığına dönüştürür.
+  * **Parametreler:**
+    * `raw_val`: raw_val parametre işlevi. Virgül veya nokta içeren cm değerini güvenli [0.0, 6.0] aralığına dönüştürür.
+    * `default`: Anahtar bulunamadığında döndürülecek varsayılan değer.
+
+* **`format_cm_value(val)`**
+  * **İşlevi:** Santimetre değerini gereksiz sıfırlar olmadan kısa biçimde döndürür.
+  * **Parametreler:**
+    * `val`: Atanacak sayısal veya metinsel değer.
+
+* **`load_udf_min_left_margin_cm(db, fallback_obj)`**
+  * **İşlevi:** UDF minimum sol kenar boşluğu eşiğini veritabanından veya ana pencereden okur.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. UDF minimum sol kenar boşluğu eşiğini veritabanından veya ana pencereden okur.
+    * `fallback_obj`: fallback_obj parametre işlevi. UDF minimum sol kenar boşluğu eşiğini veritabanından veya ana pencereden okur.
+
+* **`save_udf_min_left_margin_cm(db, value_cm)`**
+  * **İşlevi:** UDF minimum sol kenar boşluğu eşiğini güvenli aralığa sıkıştırıp veritabanına kaydeder.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. UDF minimum sol kenar boşluğu eşiğini güvenli aralığa sıkıştırıp veritabanına kaydeder.
+    * `value_cm`: value_cm parametre işlevi. UDF minimum sol kenar boşluğu eşiğini güvenli aralığa sıkıştırıp veritabanına kaydeder.
+
+* **`build_defaults_tab(dialog, parent)`**
+  * **İşlevi:** Ayarlar penceresinin 'Ön Değerler' sekmesindeki UDF kenar boşluğu ayarlarını oluşturur.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+
+---
+
 ### [ib_settings_dialog.py](ib_settings_dialog.py)
 
 **Modül Tanımı:** Genişleyebilir sekmeli Ayarlar penceresi ve canlı önizlemeli Arayüz sekmesi.
@@ -15701,10 +18635,16 @@ Genişleyebilir sekmeli Ayarlar penceresi; ilk aktif sekme 'Arayüz'dür.
     * **Parametreler:**
       * `target`: Rengi güncellenecek alan anahtarı (`"bg"` veya `"fg"`).
 
-  * **`_build_usage_tab(self, parent)`**
-    * **İşlevi:** Kullanım sekmesindeki dosya açma ve çift tıklama davranışı ayarlarını oluşturur.
+  * **`_sync_udf_min_left_margin_from_entry(self)`**
+    * **İşlevi:** Ön Değerler sekmesindeki giriş kutusundan minimum sol kenar boşluğunu (cm) doğrular.
+
+  * **`_step_udf_min_left_margin(self, delta_cm)`**
+    * **İşlevi:** Minimum sol kenar boşluğunu (cm) belirtilen adım kadar artırır veya azaltır.
     * **Parametreler:**
-      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+      * `delta_cm`: delta_cm parametre işlevi. Minimum sol kenar boşluğunu (cm) belirtilen adım kadar artırır veya azaltır.
+
+  * **`_reset_udf_min_left_margin(self)`**
+    * **İşlevi:** Minimum sol kenar boşluğunu varsayılan 2.5 cm değerine sıfırlar.
 
   * **`_on_double_click_setting_changed(self)`**
     * **İşlevi:** Çift tıklama checkbox durumu değiştiğinde çalışma kopyasını günceller.
@@ -15726,16 +18666,153 @@ Genişleyebilir sekmeli Ayarlar penceresi; ilk aktif sekme 'Arayüz'dür.
   * **`_release_and_destroy(self)`**
     * **İşlevi:** Modal grab kilidini serbest bırakıp pencereyi kapatır.
 
-  * **`_sync_udf_min_left_margin_from_entry(self)`**
-    * **İşlevi:** Ön Değerler sekmesindeki giriş kutusundan minimum sol kenar boşluğunu (cm) doğrular.
+---
 
-  * **`_step_udf_min_left_margin(self, delta_cm)`**
-    * **İşlevi:** Minimum sol kenar boşluğunu (cm) belirtilen adım kadar artırır veya azaltır.
+### [ib_settings_file_types_tab.py](ib_settings_file_types_tab.py)
+
+**Modül Tanımı:** Ayarlar penceresi için 'Dosya Türleri' renk sekmesi, kural düzenleyici ve 'Kullanım' sekmesi yardımcıları.
+
+#### `_FileTypeRuleDialog` (Sınıf)
+
+Tek bir dosya türü renk kuralını ekleme veya düzenleme iletişim kutusu.
+
+  * **`__init__(self, parent, existing_rules, rule, edit_index)`**
+    * **İşlevi:** Kural ekleme/düzenleme penceresini başlangıç değerleriyle açar.
     * **Parametreler:**
-      * `delta_cm`: delta_cm parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+      * `existing_rules`: existing_rules parametre işlevi. Kural ekleme/düzenleme penceresini başlangıç değerleriyle açar.
+      * `rule`: rule parametre işlevi. Kural ekleme/düzenleme penceresini başlangıç değerleriyle açar.
+      * `edit_index`: edit_index parametre işlevi. Kural ekleme/düzenleme penceresini başlangıç değerleriyle açar.
 
-  * **`_reset_udf_min_left_margin(self)`**
-    * **İşlevi:** Minimum sol kenar boşluğunu varsayılan 2.5 cm değerine sıfırlar.
+  * **`_build_ui(self, src)`**
+    * **İşlevi:** Uzantı, yazı/arka plan rengi, hazır palet, stil ve canlı önizleme kontrollerini oluşturur.
+    * **Parametreler:**
+      * `src`: src parametre işlevi. Uzantı, yazı/arka plan rengi, hazır palet, stil ve canlı önizleme kontrollerini oluşturur.
+
+  * **`_set_fg_color(self, hex_col)`**
+    * **İşlevi:** Hazır paletten seçilen rengi yazı rengi alanına uygular.
+    * **Parametreler:**
+      * `hex_col`: hex_col parametre işlevi. Hazır paletten seçilen rengi yazı rengi alanına uygular.
+
+  * **`_clear_bg_color(self)`**
+    * **İşlevi:** İsteğe bağlı arka plan rengini temizler.
+
+  * **`_sync_hex_entries(self)`**
+    * **İşlevi:** Hex metin kutularındaki renk kodlarını doğrulayıp önizlemeyi günceller.
+
+  * **`_pick_color(self, target)`**
+    * **İşlevi:** Sistem renk seçicisini açıp seçilen rengi ilgili alana yazar.
+    * **Parametreler:**
+      * `target`: target parametre işlevi. Sistem renk seçicisini açıp seçilen rengi ilgili alana yazar.
+
+  * **`_update_preview(self)`**
+    * **İşlevi:** Canlı örnek satırı ve WCAG kontrast bilgisini günceller.
+
+  * **`_on_save(self)`**
+    * **İşlevi:** Uzantıları normalize eder, çakışmaları denetler ve kuralı onaylar.
+
+  * **`_on_cancel(self)`**
+    * **İşlevi:** Değişiklik yapmadan iletişim kutusunu kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_hex_to_rgba(hex_color, alpha)`**
+  * **İşlevi:** '#rrggbb' renk metnini (r, g, b, a) demetine dönüştürür.
+  * **Parametreler:**
+    * `hex_color`: Atanacak veya seçilen Hex renk kodu.
+    * `alpha`: alpha parametre işlevi. '#rrggbb' renk metnini (r, g, b, a) demetine dönüştürür.
+
+* **`_make_swatch_photo(master, hex_color, size)`**
+  * **İşlevi:** Verilen renkte kenarlıklı küçük bir kare PhotoImage örneği üretir.
+  * **Parametreler:**
+    * `master`: Üst pencere veya çerçeve (frame) bileşeni.
+    * `hex_color`: Atanacak veya seçilen Hex renk kodu.
+    * `size`: Boyut, punto veya piksel büyüklüğü değeri.
+
+* **`_contrast_status(fg, bg)`**
+  * **İşlevi:** Ön plan/arka plan renkleri için okunabilirlik metni ve etiket rengini döndürür.
+  * **Parametreler:**
+    * `fg`: fg parametre işlevi. Ön plan/arka plan renkleri için okunabilirlik metni ve etiket rengini döndürür.
+    * `bg`: bg parametre işlevi. Ön plan/arka plan renkleri için okunabilirlik metni ve etiket rengini döndürür.
+
+* **`init_file_type_colors_state(dialog)`**
+  * **İşlevi:** Ayarlar penceresi için dosya türü renk kurallarının başlangıç ve çalışma kopyalarını yükler.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`build_file_types_tab(dialog, parent)`**
+  * **İşlevi:** Ayarlar penceresindeki 'Dosya Türleri' sekmesini (liste, renk kareleri, düğmeler ve önizleme) oluşturur.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+
+* **`_selected_rule_index(dialog)`**
+  * **İşlevi:** Sol listeden seçili olan kuralın indeksini döndürür.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`refresh_file_types_tree(dialog, select_index)`**
+  * **İşlevi:** Sol dosya türü listesini renk kareleri ve tanımlı yazı/arka plan/stil renkleriyle yeniden çizer.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `select_index`: select_index parametre işlevi. Sol dosya türü listesini renk kareleri ve tanımlı yazı/arka plan/stil renkleriyle yeniden çizer.
+
+* **`_update_selected_preview(dialog)`**
+  * **İşlevi:** Sağdaki önizleme etiketini ve kontrast uyarısını seçili kurala göre günceller.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_add_rule(dialog)`**
+  * **İşlevi:** Yeni dosya türü renk kuralı ekleme penceresini açar.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_edit_selected_rule(dialog)`**
+  * **İşlevi:** Seçili dosya türü renk kuralını düzenleme penceresinde açar.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_delete_selected_rule(dialog)`**
+  * **İşlevi:** Seçili dosya türü renk kuralını listeden kaldırır.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_toggle_selected_rule(dialog)`**
+  * **İşlevi:** Seçili kuralın aktif/pasif durumunu değiştirir.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_reset_rules(dialog)`**
+  * **İşlevi:** Renk kurallarını varsayılan Python/Markdown/JSON/Word tanımlarına döndürür.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_export_rules(dialog)`**
+  * **İşlevi:** Mevcut renk kurallarını JSON dosyasına dışa aktarır.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`_import_rules(dialog)`**
+  * **İşlevi:** JSON dosyasından dosya türü renk kurallarını içe aktarır.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`apply_file_type_colors_from_dialog(dialog, persist)`**
+  * **İşlevi:** Ayarlar penceresindeki dosya türü renk kurallarını canlı uygular ve istenirse kaydeder.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `persist`: persist parametre işlevi. Ayarlar penceresindeki dosya türü renk kurallarını canlı uygular ve istenirse kaydeder.
+
+* **`restore_file_type_colors_from_dialog(dialog)`**
+  * **İşlevi:** Ayarlar penceresi iptal edildiğinde ilk renk kurallarını geri yükler.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`build_usage_tab(dialog, parent)`**
+  * **İşlevi:** Kullanım sekmesindeki dosya açma ve çift tıklama davranışı ayarlarını oluşturur.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
 
 ---
 
@@ -15774,13 +18851,13 @@ Uygulamadaki tüm klavye kısayollarını ve fare etkileşimlerini listeleyen ya
   * **`_on_escape(self, _event)`**
     * **İşlevi:** Arama kutusu doluysa önce aramayı temizler; boşsa pencereyi kapatır.
     * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `_event`: _event parametre işlevi. Arama kutusu doluysa önce aramayı temizler; boşsa pencereyi kapatır.
 
   * **`sort_by_column(self, col_id, toggle)`**
     * **İşlevi:** Tablo satırlarını belirtilen sütuna göre artan/azalan sıralar ve başlık okunu günceller.
     * **Parametreler:**
-      * `col_id`: col_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `toggle`: toggle parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `col_id`: col_id parametre işlevi. Tablo satırlarını belirtilen sütuna göre artan/azalan sıralar ve başlık okunu günceller.
+      * `toggle`: toggle parametre işlevi. Tablo satırlarını belirtilen sütuna göre artan/azalan sıralar ve başlık okunu günceller.
 
   * **`_apply_search_highlight(self)`**
     * **İşlevi:** Aranan metni kısayol ve açıklama sütunlarında arayıp eşleşen satırları yeşille vurgular.
@@ -15790,8 +18867,7 @@ Uygulamadaki tüm klavye kısayollarını ve fare etkileşimlerini listeleyen ya
 * **`_fold_tr(text)`**
   * **İşlevi:** Türkçe büyük/küçük harf duyarsız arama ve sıralama için metni normalleştirir.
   * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
 
 ---
 
@@ -15932,6 +19008,14 @@ Sık kullanılan MTP ve disk klasörlerine tek tıkla erişim sağlayan hızlı 
       * `master`: Çubuğun yerleştirileceği üst çerçeve.
       * `kwargs`: Üst `CTkFrame` sınıfına iletilen ek çerçeve yapılandırma parametreleri.
 
+  * **`_on_adv_search_click(self)`**
+    * **İşlevi:** Ana ekrandaki büyüteç düğmesine basıldığında Gelişmiş Arama penceresini açar.
+
+  * **`apply_theme(self, theme_key)`**
+    * **İşlevi:** Yer imleri çubuğundaki büyüteç düğmesinin renklerini aktif temaya uyarlar.
+    * **Parametreler:**
+      * `theme_key`: theme_key parametre işlevi. Yer imleri çubuğundaki büyüteç düğmesinin renklerini aktif temaya uyarlar.
+
   * **`reload_bookmarks(self)`**
     * **İşlevi:** Veritabanından yer imlerini yeniden yükler ve çubuğu günceller.
 
@@ -15983,25 +19067,17 @@ Sık kullanılan MTP ve disk klasörlerine tek tıkla erişim sağlayan hızlı 
     * **Parametreler:**
       * `idx`: Kaldırılacak yer imi indeksi.
 
-  * **`_on_adv_search_click(self)`**
-    * **İşlevi:** Ana ekrandaki büyüteç düğmesine basıldığında Gelişmiş Arama penceresini açar.
-
-  * **`apply_theme(self, theme_key)`**
-    * **İşlevi:** Yer imleri çubuğundaki büyüteç düğmesinin renklerini aktif temaya uyarlar.
-    * **Parametreler:**
-      * `theme_key`: theme_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
 #### Bağımsız Fonksiyonlar
+
+* **`render_adv_search_magnifier_icon(size)`**
+  * **İşlevi:** Pillow 8x süper-örnekleme ile renkli ve keskin büyüteç ikonu üretir; yalnızca PIL görselini önbellekler.
+  * **Parametreler:**
+    * `size`: Boyut, punto veya piksel büyüklüğü değeri.
 
 * **`_contrast_text_color(hex_color)`**
   * **İşlevi:** Verilen hex arka plan rengine göre okunaklı metin rengi döndürür.
   * **Parametreler:**
     * `hex_color`: Hex formatındaki arka plan renk kodu.
-
-* **`render_adv_search_magnifier_icon(size)`**
-  * **İşlevi:** Pillow 8x süper-örnekleme ile renkli ve keskin büyüteç ikonu üretir; yalnızca PIL görselini önbellekler.
-  * **Parametreler:**
-    * `size`: size parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -16016,6 +19092,8 @@ Breadcrumb çubuğunda çizilecek tek bir klasör segmentini veya '...' açılı
 #### `BreadcrumbLayout` (Sınıf)
 
 Hesaplanan breadcrumb öğelerini, gizlenen klasör indekslerini ve toplam fiziksel genişliği tutar.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -16373,6 +19451,31 @@ Sağ tablodaki seçili dosya/klasörler için yerel ve MTP ZIP sıkıştırma i�
 
 ---
 
+### [ib_file_delete_dialog.py](ib_file_delete_dialog.py)
+
+**Modül Tanımı:** Ana ekranda dosya(lar) silinmeden önce gösterilen dikkat çekici onay penceresi.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_resolve_item_size_bytes(item, is_local, local_dir, resolve_path_fn)`**
+  * **İşlevi:** Dosya öğesinden sayısal size_bytes, sayısal size veya yerel disk üzerinden bayt boyutunu okur.
+  * **Parametreler:**
+    * `item`: item parametre işlevi. Dosya öğesinden sayısal size_bytes, sayısal size veya yerel disk üzerinden bayt boyutunu okur.
+    * `is_local`: is_local parametre işlevi. Dosya öğesinden sayısal size_bytes, sayısal size veya yerel disk üzerinden bayt boyutunu okur.
+    * `local_dir`: local_dir parametre işlevi. Dosya öğesinden sayısal size_bytes, sayısal size veya yerel disk üzerinden bayt boyutunu okur.
+    * `resolve_path_fn`: resolve_path_fn parametre işlevi. Dosya öğesinden sayısal size_bytes, sayısal size veya yerel disk üzerinden bayt boyutunu okur.
+
+* **`confirm_delete_files_dialog(parent, selected, is_local, local_dir, resolve_path_fn)`**
+  * **İşlevi:** Silinecek dosya(lar) için kırmızı başlıklı, güvenli varsayılanlı (Vazgeç) dikkat çekici onay penceresi açar.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `selected`: selected parametre işlevi. Silinecek dosya(lar) için kırmızı başlıklı, güvenli varsayılanlı (Vazgeç) dikkat çekici onay penceresi açar.
+    * `is_local`: is_local parametre işlevi. Silinecek dosya(lar) için kırmızı başlıklı, güvenli varsayılanlı (Vazgeç) dikkat çekici onay penceresi açar.
+    * `local_dir`: local_dir parametre işlevi. Silinecek dosya(lar) için kırmızı başlıklı, güvenli varsayılanlı (Vazgeç) dikkat çekici onay penceresi açar.
+    * `resolve_path_fn`: resolve_path_fn parametre işlevi. Silinecek dosya(lar) için kırmızı başlıklı, güvenli varsayılanlı (Vazgeç) dikkat çekici onay penceresi açar.
+
+---
+
 ### [ib_file_operations.py](ib_file_operations.py)
 
 **Modül Tanımı:** Ana ekrandaki sağ tablo bağlam menüsünden erişilen Yeniden Adlandır, Sil, Kopyala, Taşı ve ZIP Sıkıştırma dosya işlemlerini yerel diskler ve MTP cihazları için yöneten modüldür.
@@ -16423,6 +19526,17 @@ Sağ tablodaki dosya ve klasörler için Yeniden Adlandır, Sil, Kopyala, Taşı
   * **`rename_selected_item(self)`**
     * **İşlevi:** Sağ tabloda seçili tek dosya veya klasörü kullanıcıdan alınan yeni adla yeniden adlandırır.
 
+  * **`_confirm_delete_files_dialog(self, selected, is_local)`**
+    * **İşlevi:** Silinecek dosya(lar) için dikkat çekici onay penceresini alt modül üzerinden açar.
+    * **Parametreler:**
+      * `selected`: selected parametre işlevi. Silinecek dosya(lar) için dikkat çekici onay penceresini alt modül üzerinden açar.
+      * `is_local`: is_local parametre işlevi. Silinecek dosya(lar) için dikkat çekici onay penceresini alt modül üzerinden açar.
+
+  * **`on_file_list_delete_key(self, _event)`**
+    * **İşlevi:** Sağ tabloda Delete tuşuna basıldığında seçili dosya(lar) için onaylı silme akışını başlatır.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Sağ tabloda Delete tuşuna basıldığında seçili dosya(lar) için onaylı silme akışını başlatır.
+
   * **`delete_selected_files(self)`**
     * **İşlevi:** Sağ tabloda seçili dosyaları kullanıcı onayı aldıktan sonra siler.
 
@@ -16462,6 +19576,151 @@ Sağ tablodaki dosya ve klasörler için Yeniden Adlandır, Sil, Kopyala, Taşı
     * **İşlevi:** Verilen yolun sembolik bağlantı (symlink) veya Windows NTFS Junction (reparse point) olup olmadığını döndürür.
     * **Parametreler:**
       * `path`: Sembolik bağlantı veya reparse point özniteliği denetlenecek dosya/klasör yolu.
+
+---
+
+### [ib_file_type_colors.py](ib_file_type_colors.py)
+
+**Modül Tanımı:** Program genelindeki dosya türü satır renkleri (yazı, arka plan, stil) için merkezi yönetici ve DB/JSON yardımcıları.
+
+#### `FileTypeColorsImportError` (Sınıf)
+
+İmzasız, geçersiz veya bozuk Dosya Türleri JSON dosyaları için hata sınıfı.
+
+  * **`__init__(self, code, message)`**
+    * **İşlevi:** FileTypeColorsImportError sınıfını ve gerekli bileşenlerini ilklendirir.
+    * **Parametreler:**
+      * `code`: code parametre işlevi. `FileTypeColorsImportError` sınıf örneğini başlatır.
+      * `message`: Kullanıcıya gösterilecek durum veya bildirim iletisi.
+
+#### Bağımsız Fonksiyonlar
+
+* **`compute_file_type_colors_checksum(payload)`**
+  * **İşlevi:** checksum_sha256 hariç kanonik JSON verisi üzerinden SHA-256 özeti hesaplar.
+  * **Parametreler:**
+    * `payload`: payload parametre işlevi. checksum_sha256 hariç kanonik JSON verisi üzerinden SHA-256 özeti hesaplar.
+
+* **`build_file_type_colors_export_payload(rules)`**
+  * **İşlevi:** Dosya türü renk kurallarını IB-FILE-TYPE-COLORS-V1 imzalı JSON zarfına dönüştürür.
+  * **Parametreler:**
+    * `rules`: rules parametre işlevi. Dosya türü renk kurallarını IB-FILE-TYPE-COLORS-V1 imzalı JSON zarfına dönüştürür.
+
+* **`parse_and_validate_file_type_colors_payload(data)`**
+  * **İşlevi:** İmzalı JSON zarfını, format/imza alanlarını ve SHA-256 özetini doğrulayıp kural listesini döndürür.
+  * **Parametreler:**
+    * `data`: İşlenecek veya analiz edilecek veri kümesi veya nesnesi.
+
+* **`load_bundled_file_type_color_rules(search_dirs)`**
+  * **İşlevi:** ib_presets/ib_file_type_colors.json dosyasını tarar; geçerli ve imzalıysa kuralları döndürür.
+  * **Parametreler:**
+    * `search_dirs`: search_dirs parametre işlevi. ib_presets/ib_file_type_colors.json dosyasını tarar; geçerli ve imzalıysa kuralları döndürür.
+
+* **`normalize_hex(value, allow_empty, fallback)`**
+  * **İşlevi:** Hex renk kodunu '#rrggbb' biçimine getirir; geçersizse fallback döndürür.
+  * **Parametreler:**
+    * `value`: Atanacak veya güncellenecek özellik değeri.
+    * `allow_empty`: allow_empty parametre işlevi. Hex renk kodunu '#rrggbb' biçimine getirir; geçersizse fallback döndürür.
+    * `fallback`: fallback parametre işlevi. Hex renk kodunu '#rrggbb' biçimine getirir; geçersizse fallback döndürür.
+
+* **`parse_extensions(raw)`**
+  * **İşlevi:** Virgül/noktalı virgül/boşlukla ayrılmış uzantıları küçük harfli '.ext' listesine çevirir.
+  * **Parametreler:**
+    * `raw`: raw parametre işlevi. Virgül/noktalı virgül/boşlukla ayrılmış uzantıları küçük harfli '.ext' listesine çevirir.
+
+* **`format_extensions(extensions)`**
+  * **İşlevi:** Uzantı listesini okunabilir '; ' ile birleştirilmiş metin olarak döndürür.
+  * **Parametreler:**
+    * `extensions`: extensions parametre işlevi. Uzantı listesini okunabilir '; ' ile birleştirilmiş metin olarak döndürür.
+
+* **`normalize_rule(rule)`**
+  * **İşlevi:** Tek bir dosya türü renk kuralını doğrular ve standart sözlük biçimine dönüştürür.
+  * **Parametreler:**
+    * `rule`: rule parametre işlevi. Tek bir dosya türü renk kuralını doğrular ve standart sözlük biçimine dönüştürür.
+
+* **`clone_rules(rules)`**
+  * **İşlevi:** Kural listesinin bağımsız derin kopyasını döndürür.
+  * **Parametreler:**
+    * `rules`: rules parametre işlevi. Kural listesinin bağımsız derin kopyasını döndürür.
+
+* **`get_default_file_type_rules(search_dirs)`**
+  * **İşlevi:** ib_presets/ib_file_type_colors.json varsa onu, yoksa koddaki varsayılan renk kurallarını döndürür.
+  * **Parametreler:**
+    * `search_dirs`: search_dirs parametre işlevi. ib_presets/ib_file_type_colors.json varsa onu, yoksa koddaki varsayılan renk kurallarını döndürür.
+
+* **`get_active_file_type_rules()`**
+  * **İşlevi:** Program genelinde etkin olan dosya türü renk kurallarının kopyasını döndürür.
+
+* **`set_active_file_type_rules(rules)`**
+  * **İşlevi:** Etkin dosya türü renk kurallarını günceller ve kayıtlı tüm tablolarda etiketleri yeniler.
+  * **Parametreler:**
+    * `rules`: rules parametre işlevi. Etkin dosya türü renk kurallarını günceller ve kayıtlı tüm tablolarda etiketleri yeniler.
+
+* **`load_file_type_rules(db)`**
+  * **İşlevi:** Veritabanından kayıtlı dosya türü renk kurallarını okur; yoksa varsayılanları döndürür.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. Veritabanından kayıtlı dosya türü renk kurallarını okur; yoksa varsayılanları döndürür.
+
+* **`save_file_type_rules(db, rules)`**
+  * **İşlevi:** Dosya türü renk kurallarını JSON olarak veritabanına kaydeder.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. Dosya türü renk kurallarını JSON olarak veritabanına kaydeder.
+    * `rules`: rules parametre işlevi. Dosya türü renk kurallarını JSON olarak veritabanına kaydeder.
+
+* **`load_and_apply_file_type_rules(db)`**
+  * **İşlevi:** Veritabanındaki renk kurallarını yükleyip etkin hale getirir.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. Veritabanındaki renk kurallarını yükleyip etkin hale getirir.
+
+* **`find_rule_conflicts(rules, extensions, exclude_index)`**
+  * **İşlevi:** Verilen uzantılardan başka bir kuralda zaten tanımlı olan (indeks, uzantı) çiftlerini döndürür.
+  * **Parametreler:**
+    * `rules`: rules parametre işlevi. Verilen uzantılardan başka bir kuralda zaten tanımlı olan (indeks, uzantı) çiftlerini döndürür.
+    * `extensions`: extensions parametre işlevi. Verilen uzantılardan başka bir kuralda zaten tanımlı olan (indeks, uzantı) çiftlerini döndürür.
+    * `exclude_index`: exclude_index parametre işlevi. Verilen uzantılardan başka bir kuralda zaten tanımlı olan (indeks, uzantı) çiftlerini döndürür.
+
+* **`rule_tag_name(index)`**
+  * **İşlevi:** Belirtilen kural indeksi için Treeview tag adını üretir.
+  * **Parametreler:**
+    * `index`: İşlem yapılacak öğenin dizin indeksi (int).
+
+* **`configure_tree_file_type_tags(tree, rules)`**
+  * **İşlevi:** Verilen ttk.Treeview nesnesine tüm aktif dosya türü renk/stil tag tanımlarını uygular.
+  * **Parametreler:**
+    * `tree`: tree parametre işlevi. Verilen ttk.Treeview nesnesine tüm aktif dosya türü renk/stil tag tanımlarını uygular.
+    * `rules`: rules parametre işlevi. Verilen ttk.Treeview nesnesine tüm aktif dosya türü renk/stil tag tanımlarını uygular.
+
+* **`register_file_type_tree(tree, reapply_cb)`**
+  * **İşlevi:** Bir ttk.Treeview nesnesini canlı dosya türü renk ve satır etiketi güncellemeleri için kaydeder.
+  * **Parametreler:**
+    * `tree`: tree parametre işlevi. Bir ttk.Treeview nesnesini canlı dosya türü renk ve satır etiketi güncellemeleri için kaydeder.
+    * `reapply_cb`: reapply_cb parametre işlevi. Bir ttk.Treeview nesnesini canlı dosya türü renk ve satır etiketi güncellemeleri için kaydeder.
+
+* **`refresh_all_registered_trees()`**
+  * **İşlevi:** Kayıtlı ve hâlâ açık olan tüm tablolarda dosya türü renk tag'larını ve mevcut satırları canlı günceller.
+
+* **`reapply_tree_tags_from_map(tree, item_map)`**
+  * **İşlevi:** Verilen tablodaki mevcut satırların tag değerlerini güncel dosya türü kurallarına göre yeniden atar.
+  * **Parametreler:**
+    * `tree`: tree parametre işlevi. Verilen tablodaki mevcut satırların tag değerlerini güncel dosya türü kurallarına göre yeniden atar.
+    * `item_map`: item_map parametre işlevi. Verilen tablodaki mevcut satırların tag değerlerini güncel dosya türü kurallarına göre yeniden atar.
+
+* **`get_tags_for_filename(filename, is_folder, rules)`**
+  * **İşlevi:** Dosya adına karşılık gelen aktif renk kuralı tag'ını döndürür (klasörler için boş demet).
+  * **Parametreler:**
+    * `filename`: filename parametre işlevi. Dosya adına karşılık gelen aktif renk kuralı tag'ını döndürür (klasörler için boş demet).
+    * `is_folder`: is_folder parametre işlevi. Dosya adına karşılık gelen aktif renk kuralı tag'ını döndürür (klasörler için boş demet).
+    * `rules`: rules parametre işlevi. Dosya adına karşılık gelen aktif renk kuralı tag'ını döndürür (klasörler için boş demet).
+
+* **`export_rules_to_json(path, rules)`**
+  * **İşlevi:** Dosya türü renk kurallarını IB-FILE-TYPE-COLORS-V1 imzalı JSON dosyasına kaydeder.
+  * **Parametreler:**
+    * `path`: path parametre işlevi. Dosya türü renk kurallarını IB-FILE-TYPE-COLORS-V1 imzalı JSON dosyasına kaydeder.
+    * `rules`: rules parametre işlevi. Dosya türü renk kurallarını IB-FILE-TYPE-COLORS-V1 imzalı JSON dosyasına kaydeder.
+
+* **`import_rules_from_json(path)`**
+  * **İşlevi:** Yalnızca geçerli imzalı (IB-FILE-TYPE-COLORS-V1) ve SHA-256 doğrulamalı JSON dosyasından kuralları yükler.
+  * **Parametreler:**
+    * `path`: path parametre işlevi. Yalnızca geçerli imzalı (IB-FILE-TYPE-COLORS-V1) ve SHA-256 doğrulamalı JSON dosyasından kuralları yükler.
 
 ---
 
@@ -16789,6 +20048,11 @@ MobileFileExplorer ana ekranında Ayarlar, ilk açılış seçimi ve canlı men�
   * **`_bind_main_toolbar_widgets(self)`**
     * **İşlevi:** Menü karşılığı bulunan ana ekran araç çubuğu düğmelerini ToolbarBinder ile ilişkilendirir.
 
+  * **`show_profile_combo_context_menu(self, event)`**
+    * **İşlevi:** Profil seçim açılır kutusuna sağ tıklandığında profil işlemleri bağlam menüsünü açar.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
   * **`_prompt_first_run_menu_mode(self)`**
     * **İşlevi:** İlk açılışta temel kullanım modu (Gelişmiş / Sade) seçim penceresini gösterir.
 
@@ -16806,11 +20070,6 @@ MobileFileExplorer ana ekranında Ayarlar, ilk açılış seçimi ve canlı men�
   * **`refresh_dynamic_menus(self)`**
     * **İşlevi:** Ana pencere üst menüsünü, araç çubuğu düğmelerini, analiz görünürlüğünü ve mod rozetini canlı olarak yeniden inşa eder.
 
-  * **`show_profile_combo_context_menu(self, event)`**
-    * **İşlevi:** Profil seçim açılır kutusuna sağ tıklandığında profil işlemleri bağlam menüsünü açar.
-    * **Parametreler:**
-      * `event`: event parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
 ---
 
 ### [ib_menu_builder.py](ib_menu_builder.py)
@@ -16820,19 +20079,6 @@ MobileFileExplorer ana ekranında Ayarlar, ilk açılış seçimi ve canlı men�
 #### `MenuBuilder` (Sınıf)
 
 Bildirimsel MenuCatalog tanımlarından ortak stilli ve süzülmüş tk.Menu yapıları oluşturur.
-
-  * **`_populate_tree_entries(self, parent_menu, items, window, ctx, style, depth)`**
-    * **İşlevi:** Öğe listesini submenu_path hiyerarşisine göre ayırıcı temizliğiyle menüye ekler; eklenen gerçek öğe sayısını döndürür.
-    * **Parametreler:**
-      * `parent_menu`: parent_menu parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `window`: window parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `ctx`: ctx parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `style`: style parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `depth`: depth parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
-#### Bağımsız Fonksiyonlar
 
   * **`__init__(self, manager, catalog, menu_factory)`**
     * **İşlevi:** MenuBuilder örneğini yönetici, katalog ve isteğe bağlı menü fabrikasıyla (testler için) başlatır.
@@ -17078,6 +20324,13 @@ Seçili dosya veya klasörün içeriğini harici uygulama açmadan gösteren sa�
       * `item_data`: Seçili dosya hakkında ad, boyut ve tarih bilgilerini taşıyan sözlük.
       * `req_id`: Eski arka plan çizim sonuçlarını iptal etmek için kullanılan istek kimliği.
 
+  * **`_render_html_preview(self, file_path, item_data, req_id)`**
+    * **İşlevi:** HTML dosyasını gömülü Edge WebView2 ön izleme motoruyla (JS varsayılan kapalı) çizer.
+    * **Parametreler:**
+      * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+      * `item_data`: item_data parametre işlevi. HTML dosyasını gömülü Edge WebView2 ön izleme motoruyla (JS varsayılan kapalı) çizer.
+      * `req_id`: req_id parametre işlevi. HTML dosyasını gömülü Edge WebView2 ön izleme motoruyla (JS varsayılan kapalı) çizer.
+
   * **`_render_pdf_preview(self, file_path, item_data, req_id)`**
     * **İşlevi:** PDF belgesini ortak motor üzerinden senkron veya arka planda ön izleme olarak çizer.
     * **Parametreler:**
@@ -17110,6 +20363,89 @@ Seçili dosya veya klasörün içeriğini harici uygulama açmadan gösteren sa�
     * **Parametreler:**
       * `item_data`: MTP cihazından getirilecek dosyaya ait meta veri sözlüğü.
       * `req_id`: Güncel ön izleme isteği kimliği.
+
+---
+
+### [ib_table_style.py](ib_table_style.py)
+
+**Modül Tanımı:** Program genelindeki tüm ttk.Treeview tabloları için merkezi font boyutu, satır yüksekliği ve Ayarlar UI yardımcıları.
+
+#### Bağımsız Fonksiyonlar
+
+* **`normalize_table_font_size(value, default)`**
+  * **İşlevi:** Verilen tablo font boyutunu izin verilen [MIN, MAX] tam sayı aralığına sıkıştırır.
+  * **Parametreler:**
+    * `value`: Atanacak veya güncellenecek özellik değeri.
+    * `default`: Anahtar bulunamadığında döndürülecek varsayılan değer.
+
+* **`compute_table_rowheight(font_size)`**
+  * **İşlevi:** Verilen tablo font boyutuna göre dengeli satır yüksekliği (piksel) hesaplar.
+  * **Parametreler:**
+    * `font_size`: font_size parametre işlevi. Verilen tablo font boyutuna göre dengeli satır yüksekliği (piksel) hesaplar.
+
+* **`get_table_font_size()`**
+  * **İşlevi:** Program genelinde etkin olan merkezi tablo font boyutunu (pt) döndürür.
+
+* **`get_table_body_font(font_size)`**
+  * **İşlevi:** Tablo satırları için merkezi font demetini döndürür.
+  * **Parametreler:**
+    * `font_size`: font_size parametre işlevi. Tablo satırları için merkezi font demetini döndürür.
+
+* **`get_table_heading_font(font_size)`**
+  * **İşlevi:** Tablo sütun başlıkları için merkezi kalın font demetini döndürür.
+  * **Parametreler:**
+    * `font_size`: font_size parametre işlevi. Tablo sütun başlıkları için merkezi kalın font demetini döndürür.
+
+* **`register_treeview_style(style_name)`**
+  * **İşlevi:** Verilen Treeview (veya *.Heading) stil adını merkezi kayıt listesine ekler ve gövde adını döndürür.
+  * **Parametreler:**
+    * `style_name`: style_name parametre işlevi. Verilen Treeview (veya *.Heading) stil adını merkezi kayıt listesine ekler ve gövde adını döndürür.
+
+* **`apply_table_font_size(size, style)`**
+  * **İşlevi:** Merkezi tablo font boyutunu günceller ve kayıtlı tüm ttk.Treeview başlık/satır stillerine canlı uygular.
+  * **Parametreler:**
+    * `size`: Boyut, punto veya piksel büyüklüğü değeri.
+    * `style`: style parametre işlevi. Merkezi tablo font boyutunu günceller ve kayıtlı tüm ttk.Treeview başlık/satır stillerine canlı uygular.
+
+* **`load_table_font_size(db, default)`**
+  * **İşlevi:** Kayıtlı tablo font boyutunu veritabanından okur ve normalize ederek döndürür.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. Kayıtlı tablo font boyutunu veritabanından okur ve normalize ederek döndürür.
+    * `default`: Anahtar bulunamadığında döndürülecek varsayılan değer.
+
+* **`load_and_apply_table_font_size(db, style)`**
+  * **İşlevi:** Veritabanındaki tablo font boyutunu okuyup tüm kayıtlı Treeview stillerine uygular.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. Veritabanındaki tablo font boyutunu okuyup tüm kayıtlı Treeview stillerine uygular.
+    * `style`: style parametre işlevi. Veritabanındaki tablo font boyutunu okuyup tüm kayıtlı Treeview stillerine uygular.
+
+* **`save_table_font_size(db, size)`**
+  * **İşlevi:** Tablo font boyutunu veritabanına kalıcı olarak kaydeder.
+  * **Parametreler:**
+    * `db`: db parametre işlevi. Tablo font boyutunu veritabanına kalıcı olarak kaydeder.
+    * `size`: Boyut, punto veya piksel büyüklüğü değeri.
+
+* **`init_table_font_state(dialog)`**
+  * **İşlevi:** Ayarlar penceresi için başlangıç ve çalışma kopyası tablo font boyutlarını hazırlar.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+
+* **`build_table_font_row(dialog, parent)`**
+  * **İşlevi:** Ayarlar penceresindeki Arayüz sekmesine 'Tablo Font Boyutu' kaydırıcısını ekler.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+
+* **`apply_table_font_from_dialog(dialog, persist)`**
+  * **İşlevi:** Ayarlar penceresindeki çalışma tablo font boyutunu canlı uygular ve istenirse kaydeder.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
+    * `persist`: persist parametre işlevi. Ayarlar penceresindeki çalışma tablo font boyutunu canlı uygular ve istenirse kaydeder.
+
+* **`restore_table_font_from_dialog(dialog)`**
+  * **İşlevi:** Ayarlar penceresi iptal edildiğinde ilk tablo font boyutunu geri yükler.
+  * **Parametreler:**
+    * `dialog`: Açılan modal pencere veya ayarlar diyalog referansı.
 
 ---
 
@@ -17176,6 +20512,9 @@ Ana ekranın profil, hedef dizin, maskeli seçim ve tablo sıralama etkileşimle
 
   * **`open_json_editor_dialog(self)`**
     * **İşlevi:** Boş bir JSON editör penceresini düzenleme modunda açar.
+
+  * **`open_html_editor_dialog(self)`**
+    * **İşlevi:** Boş bir HTML editör penceresini iki bölmeli düzenleme modunda açar.
 
   * **`open_advanced_search_dialog(self)`**
     * **İşlevi:** Disk ve USB ortamları için bağımsız Gelişmiş Arama penceresini açar veya öne getirir.
@@ -17319,6 +20658,9 @@ MobileFileExplorer ana ekranının 4 katmanlı arayüz bileşenlerini oluşturan
   * **`build_main_ui(self)`**
     * **İşlevi:** Ana ekranın 4 katmanlı modern kullanıcı arayüzünü oluşturur.
 
+  * **`_attach_main_button_tooltips(self)`**
+    * **İşlevi:** Ana ekrandaki düğmelere başlık, açıklama ve kısayol bilgisi içeren zengin hover ipuçlarını bağlar.
+
   * **`build_main_ui_menus_and_shortcuts(self)`**
     * **İşlevi:** Ana pencere üst menüsünü ve ShortcutGuard korumalı klavye kısayollarını bağlar.
 
@@ -17351,16 +20693,13 @@ MobileFileExplorer ana ekranının 4 katmanlı arayüz bileşenlerini oluşturan
   * **`build_action_bar(self)`**
     * **İşlevi:** En alt bardaki Geri Dön / Analiz Et düğmeleri ile başlangıçta gizli Yedekle ve analiz rozetleri bölümünü oluşturur.
 
-  * **`create_context_menu(self)`**
-    * **İşlevi:** Sağ tıklama context menüsünü ve 'Dosya İşlemleri' alt menüsünü oluşturur.
-
-  * **`_attach_main_button_tooltips(self)`**
-    * **İşlevi:** Ana ekrandaki düğmelere başlık, açıklama ve kısayol bilgisi içeren zengin hover ipuçlarını bağlar.
-
   * **`set_analysis_results_visibility(self, visible)`**
     * **İşlevi:** Alt bardaki analiz rozetleri bilgi bölümünü ve Yedekle düğmesini görünür yapar veya gizler.
     * **Parametreler:**
-      * `visible`: visible parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `visible`: visible parametre işlevi. Alt bardaki analiz rozetleri bilgi bölümünü ve Yedekle düğmesini görünür yapar veya gizler.
+
+  * **`create_context_menu(self)`**
+    * **İşlevi:** Sağ tıklama context menüsünü ve 'Dosya İşlemleri' alt menüsünü oluşturur.
 
 ---
 
@@ -19580,13 +22919,53 @@ Ana pencereden bağımsız çalışan, aynı başlangıç geometrisine sahip Gel
     * **Parametreler:**
       * `cfg`: Doğrulanmış arama yapılandırmasını taşıyan SearchConfig nesnesi.
 
+  * **`_set_last_search_source(self, source)`**
+    * **İşlevi:** Son kullanılan arama giriş kutusu kaynağını ('mask' veya 'content') kaydeder.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. Son kullanılan arama giriş kutusu kaynağını ('mask' veya 'content') kaydeder.
+
+  * **`_on_search_input_focus_in(self, source, widget)`**
+    * **İşlevi:** Arama giriş kutusu odaklandığında kaynağı günceller ve kutuyu geçici olarak turuncu vurgular.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. Arama giriş kutusu odaklandığında kaynağı günceller ve kutuyu geçici olarak turuncu vurgular.
+      * `widget`: widget parametre işlevi. Arama giriş kutusu odaklandığında kaynağı günceller ve kutuyu geçici olarak turuncu vurgular.
+
+  * **`_flash_input_focus(self, widget)`**
+    * **İşlevi:** Verilen giriş kutusunu FOCUS_FLASH_DURATION_SEC süresince turuncu yapıp eski rengine döndürür.
+    * **Parametreler:**
+      * `widget`: widget parametre işlevi. Verilen giriş kutusunu FOCUS_FLASH_DURATION_SEC süresince turuncu yapıp eski rengine döndürür.
+
+  * **`_restore_input_focus_color(self, widget)`**
+    * **İşlevi:** Turuncu odak vurgusu bitince giriş kutusunun önceki renklerini geri yükler.
+    * **Parametreler:**
+      * `widget`: widget parametre işlevi. Turuncu odak vurgusu bitince giriş kutusunun önceki renklerini geri yükler.
+
+  * **`_start_search_from(self, source)`**
+    * **İşlevi:** Belirtilen arama kutusundan Enter ile aramayı başlatır ve olay yayılımını keser.
+    * **Parametreler:**
+      * `source`: source parametre işlevi. Belirtilen arama kutusundan Enter ile aramayı başlatır ve olay yayılımını keser.
+
+  * **`_sync_search_source_from_focus(self)`**
+    * **İşlevi:** Aktif odak Maske veya İçerik Metni kutusundaysa son arama kaynağını günceller.
+
+  * **`_is_focus_on_results_tree(self, event)`**
+    * **İşlevi:** Klavye odağının (veya ESC olayının) sonuç tablosu üzerinde olup olmadığını döndürür.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_focus_last_search_input(self)`**
+    * **İşlevi:** Odağı son arama yapılan Maske veya İçerik Metni kutusuna geri taşır.
+
+  * **`_focus_first_result_row(self)`**
+    * **İşlevi:** Arama tamamlandığında en az bir sonuç varsa ilk satırı seçip odağı tabloya taşır.
+
   * **`_bind_shortcuts(self)`**
     * **İşlevi:** Pencere içi klavye kısayollarını, Enter ile arama ve FocusIn kaynak takibini bağlar.
 
   * **`_on_escape_pressed(self, event)`**
     * **İşlevi:** Arama sürüyorsa durdurur; sonuç tablosundaysa son arama kutusuna döner; aksi halde pencereyi kapatır.
     * **Parametreler:**
-      * `event`: event parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
 
   * **`toggle_preview_panel(self)`**
     * **İşlevi:** Sağdaki gömülü Hızlı Ön İzleme bölmesini açar veya kapatır (F3).
@@ -19620,48 +22999,9 @@ Ana pencereden bağımsız çalışan, aynı başlangıç geometrisine sahip Gel
 
   * **`_show_errors_dialog(self)`**
     * **İşlevi:** Erişim hatası veya boyut sınırından atlanan dosya varsa özet bilgi kutusunda gösterir.
+
   * **`on_close(self)`**
     * **İşlevi:** Pencere kapatılırken aktif taramayı iptal eder, DOCX/UDF/PDF arama tercihlerini kaydeder ve referansı temizler.
-
-  * **`_set_last_search_source(self, source)`**
-    * **İşlevi:** Son kullanılan arama giriş kutusu kaynağını ('mask' veya 'content') kaydeder.
-    * **Parametreler:**
-      * `source`: source parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_start_search_from(self, source)`**
-    * **İşlevi:** Belirtilen arama kutusundan Enter ile aramayı başlatır ve olay yayılımını keser.
-    * **Parametreler:**
-      * `source`: source parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_sync_search_source_from_focus(self)`**
-    * **İşlevi:** Aktif odak Maske veya İçerik Metni kutusundaysa son arama kaynağını günceller.
-
-  * **`_is_focus_on_results_tree(self, event)`**
-    * **İşlevi:** Klavye odağının (veya ESC olayının) sonuç tablosu üzerinde olup olmadığını döndürür.
-    * **Parametreler:**
-      * `event`: event parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_focus_last_search_input(self)`**
-    * **İşlevi:** Odağı son arama yapılan Maske veya İçerik Metni kutusuna geri taşır.
-
-  * **`_focus_first_result_row(self)`**
-    * **İşlevi:** Arama tamamlandığında en az bir sonuç varsa ilk satırı seçip odağı tabloya taşır.
-
-  * **`_on_search_input_focus_in(self, source, widget)`**
-    * **İşlevi:** Arama giriş kutusu odaklandığında kaynağı günceller ve kutuyu geçici olarak turuncu vurgular.
-    * **Parametreler:**
-      * `source`: source parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `widget`: widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_flash_input_focus(self, widget)`**
-    * **İşlevi:** Verilen giriş kutusunu FOCUS_FLASH_DURATION_SEC süresince turuncu yapıp eski rengine döndürür.
-    * **Parametreler:**
-      * `widget`: widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_restore_input_focus_color(self, widget)`**
-    * **İşlevi:** Turuncu odak vurgusu bitince giriş kutusunun önceki renklerini geri yükler.
-    * **Parametreler:**
-      * `widget`: widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -19672,6 +23012,21 @@ Ana pencereden bağımsız çalışan, aynı başlangıç geometrisine sahip Gel
 #### `SearchExtraTabsMixin` (Sınıf)
 
 SearchFiltersPanel için içerik arama, ZIP içi tarama, şablonlar ve çoklu sürücü seçimi Mixin'i.
+
+  * **`_read_doc_search_pref(self, setting_key, default)`**
+    * **İşlevi:** Veritabanından belge içi arama onay kutusu tercihini okur.
+    * **Parametreler:**
+      * `setting_key`: setting_key parametre işlevi. Veritabanından belge içi arama onay kutusu tercihini okur.
+      * `default`: Anahtar bulunamadığında döndürülecek varsayılan değer.
+
+  * **`_save_doc_search_pref(self, setting_key, var)`**
+    * **İşlevi:** Belge içi arama onay kutusu değişikliğini veritabanına kaydeder.
+    * **Parametreler:**
+      * `setting_key`: setting_key parametre işlevi. Belge içi arama onay kutusu değişikliğini veritabanına kaydeder.
+      * `var`: var parametre işlevi. Belge içi arama onay kutusu değişikliğini veritabanına kaydeder.
+
+  * **`save_doc_search_prefs(self)`**
+    * **İşlevi:** DOCX, UDF ve PDF içi arama onay kutularının güncel konumlarını veritabanına kaydeder.
 
   * **`_init_extra_vars(self)`**
     * **İşlevi:** Dosya içi metin arama, ZIP tarama, kayıtlı DOCX/UDF/PDF tercihleri ve şablon değişkenlerini başlatır.
@@ -19685,6 +23040,9 @@ SearchFiltersPanel için içerik arama, ZIP içi tarama, şablonlar ve çoklu s�
     * **İşlevi:** 'Şablonlar' sekmesinin şablon yükleme, kaydetme ve silme arayüzünü oluşturur.
     * **Parametreler:**
       * `tab_frame`: Sekme bileşenlerinin yerleştirileceği çerçeve.
+
+  * **`_attach_filter_panel_tooltips(self)`**
+    * **İşlevi:** Arama üst çubuğu, tür çipleri, gelişmiş sekmeler ve boyut kısayol düğmelerine ipucu bağlar.
 
   * **`refresh_presets_dropdown(self)`**
     * **İşlevi:** Yerleşik şablonları ve DB'deki kullanıcı şablonlarını açılır kutuya doldurur.
@@ -19728,53 +23086,35 @@ SearchFiltersPanel için içerik arama, ZIP içi tarama, şablonlar ve çoklu s�
     * **Parametreler:**
       * `group_key`: Seçilen dosya türü grubunun anahtar adı (`all`, `code`, `folder` vb.).
 
-  * **`_attach_filter_panel_tooltips(self)`**
-    * **İşlevi:** Arama üst çubuğu, tür çipleri, gelişmiş sekmeler ve boyut kısayol düğmelerine ipucu bağlar.
-
-  * **`_read_doc_search_pref(self, setting_key, default)`**
-    * **İşlevi:** Veritabanından belge içi arama onay kutusu tercihini okur.
-    * **Parametreler:**
-      * `setting_key`: setting_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `default`: default parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_save_doc_search_pref(self, setting_key, var)`**
-    * **İşlevi:** Belge içi arama onay kutusu değişikliğini veritabanına kaydeder.
-    * **Parametreler:**
-      * `setting_key`: setting_key parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `var`: var parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`save_doc_search_prefs(self)`**
-    * **İşlevi:** DOCX, UDF ve PDF içi arama onay kutularının güncel konumlarını veritabanına kaydeder.
-
   * **`_delete_mask_history_value(self, value, delete_method_name, refresh_fn, var, default_value, protected_values)`**
     * **İşlevi:** Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür.
     * **Parametreler:**
-      * `value`: value parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `delete_method_name`: delete_method_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `refresh_fn`: refresh_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `var`: var parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `default_value`: default_value parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `protected_values`: protected_values parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `value`: Atanacak veya güncellenecek özellik değeri.
+      * `delete_method_name`: delete_method_name parametre işlevi. Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür.
+      * `refresh_fn`: refresh_fn parametre işlevi. Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür.
+      * `var`: var parametre işlevi. Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür.
+      * `default_value`: default_value parametre işlevi. Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür.
+      * `protected_values`: protected_values parametre işlevi. Seçili maske değerini geçmiş veritabanından siler, listeyi yeniler ve kutuyu varsayılana döndürür.
 
   * **`_show_mask_history_context_menu(self, event, delete_method_name, refresh_fn, var, default_value, protected_values)`**
     * **İşlevi:** Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar.
     * **Parametreler:**
-      * `event`: event parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `delete_method_name`: delete_method_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `refresh_fn`: refresh_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `var`: var parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `default_value`: default_value parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `protected_values`: protected_values parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+      * `delete_method_name`: delete_method_name parametre işlevi. Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar.
+      * `refresh_fn`: refresh_fn parametre işlevi. Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar.
+      * `var`: var parametre işlevi. Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar.
+      * `default_value`: default_value parametre işlevi. Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar.
+      * `protected_values`: protected_values parametre işlevi. Combobox üzerindeki seçili geçmiş değerini silmek için sağ tık bağlam menüsünü açar.
 
   * **`_bind_mask_history_context_menu(self, combo, delete_method_name, refresh_fn, var, default_value, protected_values)`**
     * **İşlevi:** Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü bağlar.
     * **Parametreler:**
-      * `combo`: combo parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `delete_method_name`: delete_method_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `refresh_fn`: refresh_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `var`: var parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `default_value`: default_value parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `protected_values`: protected_values parametre işlevi. [AÇIKLAMA BEKLİYOR]
+      * `combo`: combo parametre işlevi. Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar.
+      * `delete_method_name`: delete_method_name parametre işlevi. Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar.
+      * `refresh_fn`: refresh_fn parametre işlevi. Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar.
+      * `var`: var parametre işlevi. Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar.
+      * `default_value`: default_value parametre işlevi. Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar.
+      * `protected_values`: protected_values parametre işlevi. Maske veya Hariç Tut combobox'ına ortak sağ tık geçmiş silme menüsünü tekil olarak bağlar.
 
 ---
 
@@ -19912,8 +23252,14 @@ Klasör seçimi, maske geçmişi, hızlı tür çipleri ve gelişmiş filtre sek
       * `max_v`: En çok boyut değeri metni.
       * `max_u`: En çok boyut birimi (B, KB, MB, GB).
 
+  * **`_on_search_btn_click(self)`**
+    * **İşlevi:** Arama durumuna göre birleşik Ara / Durdur düğmesi tıklamasını yönlendirir.
+
   * **`toggle_advanced_panel(self)`**
     * **İşlevi:** Katlanabilir Gelişmiş Filtreler panelini açar veya kapatır.
+
+  * **`toggle_folder_type_filter(self)`**
+    * **İşlevi:** 'Klasör' tür filtresi düğmesini açıp kapatır (açıkken tekrar tıklanırsa 'all' durumuna döner).
 
   * **`select_type_group(self, group_key)`**
     * **İşlevi:** Tek tıkla dosya türü hızlı filtre çipini seçer.
@@ -19964,12 +23310,6 @@ Klasör seçimi, maske geçmişi, hızlı tür çipleri ve gelişmiş filtre sek
     * **Parametreler:**
       * `running`: Aramanın şu an çalışıp çalışmadığı.
 
-  * **`_on_search_btn_click(self)`**
-    * **İşlevi:** Arama durumuna göre birleşik Ara / Durdur düğmesi tıklamasını yönlendirir.
-
-  * **`toggle_folder_type_filter(self)`**
-    * **İşlevi:** 'Klasör' tür filtresi düğmesini açıp kapatır (açıkken tekrar tıklanırsa 'all' durumuna döner).
-
 ---
 
 ### [ib_src_preview_panel.py](ib_src_preview_panel.py)
@@ -20019,6 +23359,7 @@ Seçili arama sonucunun ön izlemesini ve metin araması eşleşme satırların�
     * **İşlevi:** Fare sürüklendikçe panel genişliğini sınırlar içinde günceller.
     * **Parametreler:**
       * `event`: Fare sürükleme olay nesnesi.
+
   * **`_on_sash_release(self, _event)`**
     * **İşlevi:** Sürükleme bittiğinde güncel görsel/metin ön izlemesini boyutlandırır.
     * **Parametreler:**
@@ -20160,6 +23501,9 @@ Arama sonuçlarını listeleyen, filtreleyen ve sıralayan panel bileşeni.
   * **`get_all_items(self)`**
     * **İşlevi:** Şu an tabloda görünür (süzülmüş) SearchResultItem listesini döndürür.
 
+  * **`focus_first_row(self)`**
+    * **İşlevi:** Sonuç tablosunda en az bir satır varsa ilk satırı seçip klavye odağını tabloya taşır.
+
   * **`remove_paths(self, full_paths)`**
     * **İşlevi:** Silinen veya taşınan dosya yollarını sonuç önbelleğinden ve tablodan çıkarır.
     * **Parametreler:**
@@ -20171,15 +23515,127 @@ Arama sonuçlarını listeleyen, filtreleyen ve sıralayan panel bileşeni.
       * `old_path`: Öğenin eski tam yolu.
       * `new_path`: Öğenin yeni tam yolu.
 
-  * **`focus_first_row(self)`**
-    * **İşlevi:** Sonuç tablosunda en az bir satır varsa ilk satırı seçip klavye odağını tabloya taşır.
-
 ---
 
 ### [ib_code_viewer_dialog.py](ib_code_viewer_dialog.py)
 
 **Modül Tanımı:** Python dosyaların
 **Modül Tanımı:** Python dosyalarının tamamını ana pencere boyutunda, satır numaraları, arama, satıra gitme, yakınlaştırma ve sağ tık bağlam menüsüyle gösteren
+
+---
+
+### [ib_convert_ui_helpers.py](ib_convert_ui_helpers.py)
+
+**Modül Tanımı:** Ana ekran ve görüntüleyiciler için DOCX/MD/HTML -> PDF, görsel biçim/PDF/OCR ve çoklu PDF birleştirme UI yardımcıları.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_resolve_single_item_then(app, item_info, status_msg, callback)`**
+  * **İşlevi:** Seçili öğe yerel diskteyse doğrudan, MTP cihazındaysa geçici klasöre çekip callback(path) çağırır.
+  * **Parametreler:**
+    * `item_info`: item_info parametre işlevi. Seçili öğe yerel diskteyse doğrudan, MTP cihazındaysa geçici klasöre çekip callback(path) çağırır.
+    * `status_msg`: status_msg parametre işlevi. Seçili öğe yerel diskteyse doğrudan, MTP cihazındaysa geçici klasöre çekip callback(path) çağırır.
+    * `callback`: İşlem tamamlandığında tetiklenecek geri çağırım fonksiyonu.
+
+* **`_collect_local_paths_for_multi(app, items, allowed_exts)`**
+  * **İşlevi:** Çoklu seçimdeki yerel dosya yollarını verilen uzantılara göre doğrular ve sıralı liste döndürür.
+  * **Parametreler:**
+    * `items`: items parametre işlevi. Çoklu seçimdeki yerel dosya yollarını verilen uzantılara göre doğrular ve sıralı liste döndürür.
+    * `allowed_exts`: allowed_exts parametre işlevi. Çoklu seçimdeki yerel dosya yollarını verilen uzantılara göre doğrular ve sıralı liste döndürür.
+
+* **`_ask_open_pdf_after(parent, pdf_path, page_count, ask_preview)`**
+  * **İşlevi:** PDF oluşturulduktan sonra istenirse yerleşik PDF Okuyucu penceresinde açmayı önerir.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `pdf_path`: pdf_path parametre işlevi. PDF oluşturulduktan sonra istenirse yerleşik PDF Okuyucu penceresinde açmayı önerir.
+    * `page_count`: page_count parametre işlevi. PDF oluşturulduktan sonra istenirse yerleşik PDF Okuyucu penceresinde açmayı önerir.
+    * `ask_preview`: ask_preview parametre işlevi. PDF oluşturulduktan sonra istenirse yerleşik PDF Okuyucu penceresinde açmayı önerir.
+
+* **`_prompt_pdf_dest(parent, src_path, stem_fallback)`**
+  * **İşlevi:** Tek bir kaynak dosya için PDF kayıt konumu diyalogu açar.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `src_path`: src_path parametre işlevi. Tek bir kaynak dosya için PDF kayıt konumu diyalogu açar.
+    * `stem_fallback`: stem_fallback parametre işlevi. Tek bir kaynak dosya için PDF kayıt konumu diyalogu açar.
+
+* **`convert_docx_path_to_pdf_ui(parent, docx_path, dest_path, ask_preview)`**
+  * **İşlevi:** Verilen .docx dosyasını MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `docx_path`: docx_path parametre işlevi. Verilen .docx dosyasını MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Verilen .docx dosyasını MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+    * `ask_preview`: ask_preview parametre işlevi. Verilen .docx dosyasını MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+
+* **`convert_docx_item_to_pdf_ui(app, item_info)`**
+  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki .docx dosyasını PDF olarak kaydeder.
+  * **Parametreler:**
+    * `item_info`: item_info parametre işlevi. Ana tabloda seçilen yerel veya MTP cihazındaki .docx dosyasını PDF olarak kaydeder.
+
+* **`convert_md_path_to_pdf_ui(parent, md_path, dest_path, ask_preview)`**
+  * **İşlevi:** Verilen Markdown (.md/.markdown) dosyasını açık tema A4 PDF olarak kaydeder.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `md_path`: md_path parametre işlevi. Verilen Markdown (.md/.markdown) dosyasını açık tema A4 PDF olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Verilen Markdown (.md/.markdown) dosyasını açık tema A4 PDF olarak kaydeder.
+    * `ask_preview`: ask_preview parametre işlevi. Verilen Markdown (.md/.markdown) dosyasını açık tema A4 PDF olarak kaydeder.
+
+* **`convert_md_item_to_pdf_ui(app, item_info)`**
+  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki Markdown dosyasını PDF olarak kaydeder.
+  * **Parametreler:**
+    * `item_info`: item_info parametre işlevi. Ana tabloda seçilen yerel veya MTP cihazındaki Markdown dosyasını PDF olarak kaydeder.
+
+* **`convert_html_path_to_pdf_ui(parent, html_path, dest_path, ask_preview)`**
+  * **İşlevi:** Verilen HTML (.html/.htm) dosyasını gömülü/göreli görselleriyle A4 PDF olarak kaydeder.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `html_path`: html_path parametre işlevi. Verilen HTML (.html/.htm) dosyasını gömülü/göreli görselleriyle A4 PDF olarak kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Verilen HTML (.html/.htm) dosyasını gömülü/göreli görselleriyle A4 PDF olarak kaydeder.
+    * `ask_preview`: ask_preview parametre işlevi. Verilen HTML (.html/.htm) dosyasını gömülü/göreli görselleriyle A4 PDF olarak kaydeder.
+
+* **`convert_html_item_to_pdf_ui(app, item_info)`**
+  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki HTML dosyasını PDF olarak kaydeder.
+  * **Parametreler:**
+    * `item_info`: item_info parametre işlevi. Ana tabloda seçilen yerel veya MTP cihazındaki HTML dosyasını PDF olarak kaydeder.
+
+* **`convert_image_path_format_ui(parent, image_path, dest_path, ask_preview)`**
+  * **İşlevi:** Verilen görseli hedef uzantıya göre farklı görsel biçimine veya tek sayfa A4 PDF'e dönüştürür.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `image_path`: image_path parametre işlevi. Verilen görseli hedef uzantıya göre farklı görsel biçimine veya tek sayfa A4 PDF'e dönüştürür.
+    * `dest_path`: dest_path parametre işlevi. Verilen görseli hedef uzantıya göre farklı görsel biçimine veya tek sayfa A4 PDF'e dönüştürür.
+    * `ask_preview`: ask_preview parametre işlevi. Verilen görseli hedef uzantıya göre farklı görsel biçimine veya tek sayfa A4 PDF'e dönüştürür.
+
+* **`convert_image_item_format_ui(app, item_info)`**
+  * **İşlevi:** Ana tabloda seçilen yerel veya MTP görselini farklı biçime veya PDF'e dönüştürür.
+  * **Parametreler:**
+    * `item_info`: item_info parametre işlevi. Ana tabloda seçilen yerel veya MTP görselini farklı biçime veya PDF'e dönüştürür.
+
+* **`convert_image_path_to_txt_ocr_ui(parent, image_path, dest_path)`**
+  * **İşlevi:** Verilen görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt dosyasına kaydeder.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `image_path`: image_path parametre işlevi. Verilen görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt dosyasına kaydeder.
+    * `dest_path`: dest_path parametre işlevi. Verilen görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt dosyasına kaydeder.
+
+* **`convert_image_item_to_txt_ocr_ui(app, item_info)`**
+  * **İşlevi:** Ana tabloda seçilen yerel veya MTP görselini OCR ile .txt dosyasına çevirir.
+  * **Parametreler:**
+    * `item_info`: item_info parametre işlevi. Ana tabloda seçilen yerel veya MTP görselini OCR ile .txt dosyasına çevirir.
+
+* **`convert_images_items_to_pdf_ui(app, items, dest_path, ask_preview)`**
+  * **İşlevi:** Ana tabloda seçili birden fazla yerel görseli tek bir A4 PDF dosyasında birleştirir.
+  * **Parametreler:**
+    * `items`: items parametre işlevi. Ana tabloda seçili birden fazla yerel görseli tek bir A4 PDF dosyasında birleştirir.
+    * `dest_path`: dest_path parametre işlevi. Ana tabloda seçili birden fazla yerel görseli tek bir A4 PDF dosyasında birleştirir.
+    * `ask_preview`: ask_preview parametre işlevi. Ana tabloda seçili birden fazla yerel görseli tek bir A4 PDF dosyasında birleştirir.
+
+* **`merge_selected_pdf_items_ui(app, items, dest_path, ask_preview)`**
+  * **İşlevi:** Ana tabloda seçili birden fazla yerel PDF dosyasını tek bir PDF dosyasında birleştirir.
+  * **Parametreler:**
+    * `items`: items parametre işlevi. Ana tabloda seçili birden fazla yerel PDF dosyasını tek bir PDF dosyasında birleştirir.
+    * `dest_path`: dest_path parametre işlevi. Ana tabloda seçili birden fazla yerel PDF dosyasını tek bir PDF dosyasında birleştirir.
+    * `ask_preview`: ask_preview parametre işlevi. Ana tabloda seçili birden fazla yerel PDF dosyasını tek bir PDF dosyasında birleştirir.
+
 ---
 
 ### [ib_docx_bookmark_helpers.py](ib_docx_bookmark_helpers.py)
@@ -20304,9 +23760,8 @@ tk.Text üzerinde ince piksel kalınlıklı yatay çizgileri ve kaydırmaya duya
       * `right_px`: Sağ dikey kenarlık için yön bazlı piksel kalınlığı (isteğe bağlı).
 
   * **`sync_rule_widths(self)`**
-    *
-  * **`sync_rule_widths(self)`**
     * **İşlevi:** Mevcut yatay çizgi çerçevelerinin genişliğini metin alanı genişliğine göre günceller.
+
   * **`sync_side_borders(self)`**
     * **İşlevi:** Dikey sol/sağ kenarlık çerçevelerini görünür satır konumlarına göre yeniden konumlandırır.
 
@@ -20455,6 +23910,12 @@ DocxViewerDialog için CF_HTML biçimli kopyalama, HTML/MD dışa aktarma ve yaz
       * `dest_path`: Oluşturulacak `.udf` hedef dosya yolu (boşsa kayıt iletişim kutusu açılır).
       * `ask_preview`: Dönüşüm tamamlandığında UDF Okuyucu ile ön izleme sorulup sorulmayacağı.
 
+  * **`export_document_as_pdf(self, dest_path, ask_preview)`**
+    * **İşlevi:** Açık Word belgesini MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+    * **Parametreler:**
+      * `dest_path`: dest_path parametre işlevi. Açık Word belgesini MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+      * `ask_preview`: ask_preview parametre işlevi. Açık Word belgesini MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
+
   * **`open_udf_preview(self, udf_path)`**
     * **İşlevi:** Kaydedilen .udf dosyasını uygulamanın salt-okunur UdfViewerDialog penceresinde açar.
     * **Parametreler:**
@@ -20465,12 +23926,6 @@ DocxViewerDialog için CF_HTML biçimli kopyalama, HTML/MD dışa aktarma ve yaz
     * **Parametreler:**
       * `_event`: İsteğe bağlı Tkinter olayı.
       * `mode`: Zorunlu yazdırma kipi (`"word"`, `"browser"` veya `None` ise otomatik seçim).
-
-  * **`export_document_as_pdf(self, dest_path, ask_preview)`**
-    * **İşlevi:** Açık Word belgesini MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
-    * **Parametreler:**
-      * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 #### Bağımsız Fonksiyonlar
 
@@ -20570,9 +24025,8 @@ Belge içi görseller için yakınlaştırma (%25-%400), 90° döndürme ve kayd
       * `deg`: Saat yönünde uygulanacak derece cinsinden döndürme açısı.
 
   * **`rotate_cw(self)`**
-    * **İş
-  * **`rotate_cw(self)`**
     * **İşlevi:** Görseli saat yönünde 90° döndürür.
+
   * **`rotate_ccw(self)`**
     * **İşlevi:** Görseli saat yönünün tersine 90° döndürür.
 
@@ -22150,7 +25604,8 @@ Word (.docx) dosyaları için İçindekiler ağacı, arama ve görselli tam ekra
   * **`_on_hyperlink_clicked(self, url)`**
     * **İşlevi:** Tıklanan Word köprüsünü güvenli şema denetimiyle açar ve durumu günceller.
     * **Parametreler:**
-      * `url`: 
+      * `url`: Web tarayıcısında açılacak veya bağlantıya atanacak hedef web adresi.
+
   * **`_copy_hyperlink_url(self, url)`**
     * **İşlevi:** Bağlantının hedef URL adresini panoya kopyalar.
     * **Parametreler:**
@@ -22317,6 +25772,73 @@ Word (.docx) dosyaları için İçindekiler ağacı, arama ve görselli tam ekra
 
 ---
 
+### [ib_html_preview_helper.py](ib_html_preview_helper.py)
+
+**Modül Tanımı:** Ana Ekran Ön İzleme ve Geniş Ön İzleme panelleri için gömülü Edge WebView2 HTML önizleme yardımcısı.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_read_html_file(file_path)`**
+  * **İşlevi:** Yerel HTML dosyasını UTF-8 / cp1254 yedeğiyle okur.
+  * **Parametreler:**
+    * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+
+* **`cleanup_html_preview_state(renderer)`**
+  * **İşlevi:** Aktif HTML önizleme WebView2 sürecini ve geçici dosyasını güvenli biçimde temizler.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. Aktif HTML önizleme WebView2 sürecini ve geçici dosyasını güvenli biçimde temizler.
+
+* **`render_html_preview(renderer, file_path, item_data, full_view_callback, req_id)`**
+  * **İşlevi:** HTML dosyasını gömülü Edge WebView2 (veya CSS değişken çözücülü tkinterweb yedeği) ile çizer.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. HTML dosyasını gömülü Edge WebView2 (veya CSS değişken çözücülü tkinterweb yedeği) ile çizer.
+    * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
+    * `item_data`: item_data parametre işlevi. HTML dosyasını gömülü Edge WebView2 (veya CSS değişken çözücülü tkinterweb yedeği) ile çizer.
+    * `full_view_callback`: full_view_callback parametre işlevi. HTML dosyasını gömülü Edge WebView2 (veya CSS değişken çözücülü tkinterweb yedeği) ile çizer.
+    * `req_id`: req_id parametre işlevi. HTML dosyasını gömülü Edge WebView2 (veya CSS değişken çözücülü tkinterweb yedeği) ile çizer.
+
+---
+
+### [ib_image_preview_helper.py](ib_image_preview_helper.py)
+
+**Modül Tanımı:** Ana ekran, Geniş Ön İzleme ve Gelişmiş Arama için çok sayfalı TIFF destekli görsel ön izleme yardımcısı.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_load_image_preview_payload(source, avail_w, avail_h, page_index)`**
+  * **İşlevi:** Görsel veya çok sayfalı TIFF için ölçeklenmiş ön izleme karesini ve sayfa bilgisini hazırlar.
+  * **Parametreler:**
+    * `source`: source parametre işlevi. Görsel veya çok sayfalı TIFF için ölçeklenmiş ön izleme karesini ve sayfa bilgisini hazırlar.
+    * `avail_w`: avail_w parametre işlevi. Görsel veya çok sayfalı TIFF için ölçeklenmiş ön izleme karesini ve sayfa bilgisini hazırlar.
+    * `avail_h`: avail_h parametre işlevi. Görsel veya çok sayfalı TIFF için ölçeklenmiş ön izleme karesini ve sayfa bilgisini hazırlar.
+    * `page_index`: page_index parametre işlevi. Görsel veya çok sayfalı TIFF için ölçeklenmiş ön izleme karesini ve sayfa bilgisini hazırlar.
+
+* **`_display_image_preview_payload(renderer, payload, source, item_data, req_id)`**
+  * **İşlevi:** Hazırlanan görsel ön izlemesini ve çok sayfalı TIFF ise sayfa gezinti şeridini kapsayıcıya yerleştirir.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. Hazırlanan görsel ön izlemesini ve çok sayfalı TIFF ise sayfa gezinti şeridini kapsayıcıya yerleştirir.
+    * `payload`: payload parametre işlevi. Hazırlanan görsel ön izlemesini ve çok sayfalı TIFF ise sayfa gezinti şeridini kapsayıcıya yerleştirir.
+    * `source`: source parametre işlevi. Hazırlanan görsel ön izlemesini ve çok sayfalı TIFF ise sayfa gezinti şeridini kapsayıcıya yerleştirir.
+    * `item_data`: item_data parametre işlevi. Hazırlanan görsel ön izlemesini ve çok sayfalı TIFF ise sayfa gezinti şeridini kapsayıcıya yerleştirir.
+    * `req_id`: req_id parametre işlevi. Hazırlanan görsel ön izlemesini ve çok sayfalı TIFF ise sayfa gezinti şeridini kapsayıcıya yerleştirir.
+
+* **`render_image_preview(renderer, source, item_data, req_id, page_index)`**
+  * **İşlevi:** Yerel görsel yolunu veya bellek baytlarını arka planda ölçekleyip ön izleme olarak gösterir.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. Yerel görsel yolunu veya bellek baytlarını arka planda ölçekleyip ön izleme olarak gösterir.
+    * `source`: source parametre işlevi. Yerel görsel yolunu veya bellek baytlarını arka planda ölçekleyip ön izleme olarak gösterir.
+    * `item_data`: item_data parametre işlevi. Yerel görsel yolunu veya bellek baytlarını arka planda ölçekleyip ön izleme olarak gösterir.
+    * `req_id`: req_id parametre işlevi. Yerel görsel yolunu veya bellek baytlarını arka planda ölçekleyip ön izleme olarak gösterir.
+    * `page_index`: page_index parametre işlevi. Yerel görsel yolunu veya bellek baytlarını arka planda ölçekleyip ön izleme olarak gösterir.
+
+* **`step_image_preview_page(renderer, delta)`**
+  * **İşlevi:** Aktif çok sayfalı TIFF ön izlemesinde önceki/sonraki sayfaya geçer.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. Aktif çok sayfalı TIFF ön izlemesinde önceki/sonraki sayfaya geçer.
+    * `delta`: delta parametre işlevi. Aktif çok sayfalı TIFF ön izlemesinde önceki/sonraki sayfaya geçer.
+
+---
+
 ### [ib_image_viewer_dialog.py](ib_image_viewer_dialog.py)
 
 **Modül Tanımı:** Görsel dosyaları için zoom, kaydırma, döndürme, aynalama ve klasör içi gezinmeli Görsel İnceleyici penceresi.
@@ -22359,6 +25881,14 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
     * **Parametreler:**
       * `file_path`: İşlem yapılacak veya açılacak dosyanın mutlak dosya yolu.
 
+  * **`_load_multipage_frame(self, page_idx)`**
+    * **İşlevi:** Çok sayfalı TIFF belgesinin belirtilen sayfasını sabit görüntü olarak yükler.
+    * **Parametreler:**
+      * `page_idx`: page_idx parametre işlevi. `load multipage frame` işlemini gerçekleştirir.
+
+  * **`_update_page_controls(self)`**
+    * **İşlevi:** Çok sayfalı TIFF gezinme şeridini görünür kılar/gizler ve sayaç ile düğmeleri günceller.
+
   * **`_schedule_next_anim_frame(self)`**
     * **İşlevi:** Animasyonlu GIF/WebP için sonraki karenin gösterimini zamanlar.
 
@@ -22393,16 +25923,46 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
   * **`_update_status_bar(self)`**
     * **İşlevi:** Alt durum çubuğundaki teknik görsel bilgilerini ve yakınlaştırma yüzdesini yeniler.
 
+  * **`apply_theme(self, theme_key)`**
+    * **İşlevi:** Aktif uygulama temasını Görsel İnceleyici araç çubuğu ve durum çubuğuna uygular.
+    * **Parametreler:**
+      * `theme_key`: Uygulanacak tema anahtarı (`str`, isteğe bağlı).
+
+  * **`_cleanup_and_destroy(self)`**
+    * **İşlevi:** Zamanlayıcıları ve görsel bellek referanslarını temizleyip pencereyi kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`open_image_item_in_viewer(app, item_info)`**
+  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki görüntü dosyasını Görsel İnceleyici penceresinde açar.
+  * **Parametreler:**
+    * `item_info`: Seçilen görüntü dosyasının ad, yol ve cihaz bilgilerini taşıyan sözlük.
+
+---
+
+### [ib_image_viewer_ops_mixin.py](ib_image_viewer_ops_mixin.py)
+
+**Modül Tanımı:** Görsel İnceleyici için gezinme, yakınlaştırma, döndürme, aynalama ve dönüştürme/dışa aktarma Mixin'i.
+
+#### `ImageViewerOpsMixin` (Sınıf)
+
+ImageViewerDialog için gezinme, zoom/pan, dönüşüm ve farklı biçim/PDF/OCR dışa aktarım metotları.
+
   * **`step_image(self, delta)`**
     * **İşlevi:** Klasördeki önceki (-1) veya sonraki (+1) görsele döngüsel olarak geçer.
     * **Parametreler:**
-      * `delta`: Görsel listesinde atlanacak adım (`-1` veya `+1`).
+      * `delta`: delta parametre işlevi. Klasördeki önceki (-1) veya sonraki (+1) görsele döngüsel olarak geçer.
+
+  * **`step_page(self, delta)`**
+    * **İşlevi:** Çok sayfalı TIFF belgesinde önceki (-1) veya sonraki (+1) sayfaya geçer.
+    * **Parametreler:**
+      * `delta`: delta parametre işlevi. Çok sayfalı TIFF belgesinde önceki (-1) veya sonraki (+1) sayfaya geçer.
 
   * **`set_zoom(self, zoom, fit_mode)`**
     * **İşlevi:** Yakınlaştırma oranını sınırlar içinde ayarlar ve tuvali yeniden çizer.
     * **Parametreler:**
-      * `zoom`: Uygulanacak yakınlaştırma katsayısı (`float`).
-      * `fit_mode`: Pencereye sığdırma modunun aktif olup olmadığı (`bool`).
+      * `zoom`: zoom parametre işlevi. Yakınlaştırma oranını sınırlar içinde ayarlar ve tuvali yeniden çizer.
+      * `fit_mode`: fit_mode parametre işlevi. Yakınlaştırma oranını sınırlar içinde ayarlar ve tuvali yeniden çizer.
 
   * **`zoom_in(self)`**
     * **İşlevi:** Yakınlaştırma oranını bir adım artırır.
@@ -22419,7 +25979,7 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
   * **`rotate_by(self, degrees)`**
     * **İşlevi:** Görünümü verilen derece kadar saat yönünde döndürür (orijinal dosyayı değiştirmez).
     * **Parametreler:**
-      * `degrees`: Saat yönünde döndürülecek açı (derece cinsinden `int`).
+      * `degrees`: degrees parametre işlevi. Görünümü verilen derece kadar saat yönünde döndürür (orijinal dosyayı değiştirmez).
 
   * **`toggle_flip_horizontal(self)`**
     * **İşlevi:** Yatay aynalama durumunu tersine çevirir.
@@ -22433,7 +25993,7 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
   * **`_on_canvas_configure(self, _event)`**
     * **İşlevi:** Pencere yeniden boyutlandığında sığdır modundaysa görseli yumuşakça yeniden ölçekler.
     * **Parametreler:**
-      * `_event`: Kullanılmayan Tkinter `<Configure>` olayı nesnesi.
+      * `_event`: _event parametre işlevi. Pencere yeniden boyutlandığında sığdır modundaysa görseli yumuşakça yeniden ölçekler.
 
   * **`_on_mouse_wheel(self, event)`**
     * **İşlevi:** Fare tekerleği ile yakınlaştırıp uzaklaştırır.
@@ -22443,12 +26003,14 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
   * **`_on_canvas_double_click(self, _event)`**
     * **İşlevi:** Tuvale çift tıklandığında Sığdır ile %100 görünüm arasında geçiş yapar.
     * **Parametreler:**
-      * `_event`: Kullanılmayan Tkinter çift tıklama olayı nesnesi.
+      * `_event`: _event parametre işlevi. Tuvale çift tıklandığında Sığdır ile %100 görünüm arasında geçiş yapar.
 
   * **`_on_pan_start(self, event)`**
     * **İşlevi:** Fare ile sürükleyerek kaydırma başlangıcını kaydeder.
     * **Parametreler:**
       * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_pan_drag(self, event)`**
     * **İşlevi:** Yakınlaştırılmış görseli fare hareketiyle pürüzsüz kaydırır.
     * **Parametreler:**
       * `event`: Tkinter fare veya klavye olay nesnesi (Event).
@@ -22456,22 +26018,59 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
   * **`_on_pan_end(self, _event)`**
     * **İşlevi:** Sürükleyerek kaydırmayı sonlandırır.
     * **Parametreler:**
-      * `_event`: Kullanılmayan Tkinter fare bırakma olayı nesnesi.
+      * `_event`: _event parametre işlevi. Sürükleyerek kaydırmayı sonlandırır.
 
-  * **`apply_theme(self, theme_key)`**
-    * **İşlevi:** Aktif uygulama temasını Görsel İnceleyici araç çubuğu ve durum çubuğuna uygular.
+  * **`_default_export_stem(self)`**
+    * **İşlevi:** Dışa aktarma diyalogları için uzantısız temel dosya adını döndürür.
+
+  * **`_open_image_export_menu(self)`**
+    * **İşlevi:** Araç çubuğundaki Dönüştür düğmesi altında temalı biçim/PDF/OCR açılır menüsünü gösterir.
+
+  * **`export_current_image_as(self, dest_path)`**
+    * **İşlevi:** Aktif dönüşümlü görseli seçilen hedef görsel biçiminde (veya tek sayfa PDF) kaydeder.
     * **Parametreler:**
-      * `theme_key`: Uygulanacak tema anahtarı (`str`, isteğe bağlı).
+      * `dest_path`: dest_path parametre işlevi. Aktif dönüşümlü görseli seçilen hedef görsel biçiminde (veya tek sayfa PDF) kaydeder.
 
-  * **`_cleanup_and_destroy(self)`**
-    * **İşlevi:** Zamanlayıcıları ve görsel bellek referanslarını temizleyip pencereyi kapatır.
+  * **`export_current_image_as_pdf(self, dest_path, ask_preview)`**
+    * **İşlevi:** Aktif dönüşümlü görseli tek sayfa A4 PDF olarak kaydeder; istenirse PDF Okuyucu'da açar.
+    * **Parametreler:**
+      * `dest_path`: dest_path parametre işlevi. Aktif dönüşümlü görseli tek sayfa A4 PDF olarak kaydeder; istenirse PDF Okuyucu'da açar.
+      * `ask_preview`: ask_preview parametre işlevi. Aktif dönüşümlü görseli tek sayfa A4 PDF olarak kaydeder; istenirse PDF Okuyucu'da açar.
+
+  * **`export_all_pages_as_pdf(self, dest_path, ask_preview)`**
+    * **İşlevi:** Çok sayfalı TIFF belgesindeki tüm sayfaları tek PDF dosyasında ayrı sayfalar olarak kaydeder.
+    * **Parametreler:**
+      * `dest_path`: dest_path parametre işlevi. Çok sayfalı TIFF belgesindeki tüm sayfaları tek PDF dosyasında ayrı sayfalar olarak kaydeder.
+      * `ask_preview`: ask_preview parametre işlevi. Çok sayfalı TIFF belgesindeki tüm sayfaları tek PDF dosyasında ayrı sayfalar olarak kaydeder.
+
+  * **`export_all_pages_ocr_txt(self, dest_path)`**
+    * **İşlevi:** Çok sayfalı TIFF belgesindeki tüm sayfaları Türkçe OCR ile tek UTF-8 .txt dosyasına kaydeder.
+    * **Parametreler:**
+      * `dest_path`: dest_path parametre işlevi. Çok sayfalı TIFF belgesindeki tüm sayfaları Türkçe OCR ile tek UTF-8 .txt dosyasına kaydeder.
+
+  * **`export_current_image_ocr_txt(self, dest_path)`**
+    * **İşlevi:** Aktif dönüşümlü görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt olarak kaydeder.
+    * **Parametreler:**
+      * `dest_path`: dest_path parametre işlevi. Aktif dönüşümlü görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt olarak kaydeder.
+
+---
+
+### [ib_image_viewer_toolbar.py](ib_image_viewer_toolbar.py)
+
+**Modül Tanımı:** Görsel İnceleyici için kompakt 2 satırlı araç çubuğu ve çok sayfalı TIFF sayfa şeridi oluşturucu.
 
 #### Bağımsız Fonksiyonlar
 
-* **`open_image_item_in_viewer(app, item_info)`**
-  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki görüntü dosyasını Görsel İnceleyici penceresinde açar.
+* **`build_image_viewer_toolbar(viewer)`**
+  * **İşlevi:** Görsel İnceleyici üst araç çubuğunu 2 kompakt satır ve çok sayfalı TIFF gezinme şeridi olarak oluşturur.
   * **Parametreler:**
-    * `item_info`: Seçilen görüntü dosyasının ad, yol ve cihaz bilgilerini taşıyan sözlük.
+    * `viewer`: viewer parametre işlevi. Görsel İnceleyici üst araç çubuğunu 2 kompakt satır ve çok sayfalı TIFF gezinme şeridi olarak oluşturur.
+
+* **`apply_image_viewer_toolbar_theme(viewer, theme)`**
+  * **İşlevi:** Aktif temayı Görsel İnceleyici araç çubuğu ve çok sayfalı TIFF sayfa şeridine uygular.
+  * **Parametreler:**
+    * `viewer`: viewer parametre işlevi. Aktif temayı Görsel İnceleyici araç çubuğu ve çok sayfalı TIFF sayfa şeridine uygular.
+    * `theme`: theme parametre işlevi. Aktif temayı Görsel İnceleyici araç çubuğu ve çok sayfalı TIFF sayfa şeridine uygular.
 
 ---
 
@@ -22604,6 +26203,7 @@ Ham JSON kod editörü, satır numarası sütunu, canlı doğrulama ve biçimlen
     * **İşlevi:** Canlı JSON doğrulama ve tekrarlanan anahtar taramasını 250 ms gecikmeyle zamanlar.
     * **Parametreler:**
       * `delay_ms`: Zamanlanmış geri çağırım veya debounce için milisaniye cinsinden gecikme süresi.
+
   * **`run_json_validation(self, interactive)`**
     * **İşlevi:** Mevcut içeriği doğrular; hata/mükerrer anahtar vurgularını, durum rozetini ve minified bandını günceller.
     * **Parametreler:**
@@ -22739,10 +26339,10 @@ Etkileşimli düğüm ekle/düzenle/sil, hızlı JSON onarım, JSONPath sorgu, T
   * **`_select_first_jsonpath_result(self)`**
     * **İşlevi:** Sorgu kutusunda Enter basıldığında ilk eşleşen düğüme zıplar.
 
-  * **`_on_filter_select(self, _event)`**
+  * **`_on_jsonpath_result_select(self, _event)`**
     * **İşlevi:** Filtre listesinden seçilen düğüme hem ağaçta hem kodda atlar.
     * **Parametreler:**
-      * `_event`: Tkinter olay bağlamından gelen isteğe bağlı olay nesnesi (kullanılmayabilir).
+      * `_event`: _event parametre işlevi. Filtre listesinden seçilen düğüme hem ağaçta hem kodda atlar.
 
   * **`_build_table_view_ui(self, parent_frame)`**
     * **İşlevi:** Nesne dizileri için sıralanabilir/filtrelenebilir Tablo Görünümü ve CSV dışa aktarma panelini oluşturur.
@@ -23599,11 +27199,6 @@ Markdown editörü için dosya/DB içerik yönetimi, atomik kayıt, Dirty State 
 
 #### Bağımsız Fonksiyonlar
 
-* **`_slugify(text)`**
-  * **İşlevi:** Başlık metnini Markdown iç bağlantı (`#anchor`) kimliğine dönüştürür.
-  * **Parametreler:**
-    * `text`: Dönüştürülecek başlık metni.
-
 * **`_bind_link(tb, tag_name, target, anchors)`**
   * **İşlevi:** Tıklanabilir iç (#anchor) veya dış (http/https) bağlantı etiketi bağlar.
   * **Parametreler:**
@@ -23668,6 +27263,7 @@ Markdown editörü için dosya/DB içerik yönetimi, atomik kayıt, Dirty State 
 #### `MarkdownViewerDialog` (Sınıf)
 
 Markdown belgelerini dosya veya veritabanı içeriğinden biçimli görüntüleyen, düzenleyen ve dosyaya
+
   * **`__init__(self, parent, file_path, item_data, diff_line_tags, content, document_title, read_only, source_context, on_save_callback, base_dir)`**
     * **İşlevi:** Markdown görüntüleyici/editör penceresini dosya veya veritabanı içeriğiyle başlatır.
     * **Parametreler:**
@@ -24537,6 +28133,12 @@ Markdown Editör için sözdizimi vurgulama, açılır/kapanır satır numaralar
     * **Parametreler:**
       * `target_path`: Hedef HTML dosya yolu (`None` ise dosya kaydetme diyaloğu açılır).
 
+  * **`export_to_pdf(self, target_path, ask_preview)`**
+    * **İşlevi:** Mevcut Markdown belgesini açık tema A4 PDF dosyası olarak dışa aktarır.
+    * **Parametreler:**
+      * `target_path`: target_path parametre işlevi. Mevcut Markdown belgesini açık tema A4 PDF dosyası olarak dışa aktarır.
+      * `ask_preview`: ask_preview parametre işlevi. Mevcut Markdown belgesini açık tema A4 PDF dosyası olarak dışa aktarır.
+
   * **`preview_in_browser(self, _event)`**
     * **İşlevi:** Belgeyi tam HTML5 + CSS çıktısına dönüştürüp geçici dosyada varsayılan web tarayıcısında açar.
     * **Parametreler:**
@@ -24546,12 +28148,6 @@ Markdown Editör için sözdizimi vurgulama, açılır/kapanır satır numaralar
     * **İşlevi:** Markdown sözdizimi kopya kağıdını ve tüm klavye kısayollarını iki sekmeli yardım penceresinde gösterir (`F1`).
     * **Parametreler:**
       * `_event`: Klavye olayı nesnesi.
-
-  * **`export_to_pdf(self, target_path, ask_preview)`**
-    * **İşlevi:** Mevcut Markdown belgesini açık tema A4 PDF dosyası olarak dışa aktarır.
-    * **Parametreler:**
-      * `target_path`: target_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 #### Bağımsız Fonksiyonlar
 
@@ -25912,13 +29508,14 @@ Taralı PDF bilgilendirme şeridi, sayfa/bölge OCR ve geçici aramalı sonuç p
 
 #### Bağımsız Fonksiyonlar
 
-* **`_load_pdf_page_payload(source, avail_w, avail_h, page_index)`**
+* **`_load_pdf_page_payload(source, avail_w, avail_h, page_index, allow_risky)`**
   * **İşlevi:** Belirtilen PDF kaynağı ve hedef kutu boyutlarına göre tek sayfalık ön izleme verisi hazırlar.
   * **Parametreler:**
     * `source`: Ön izlenecek PDF dosya yolu veya bellek içi bayt akışı.
     * `avail_w`: Ön izleme alanının kullanılabilir genişliği (piksel).
     * `avail_h`: Ön izleme alanının kullanılabilir yüksekliği (piksel).
     * `page_index`: İşlenecek 0-tabanlı PDF sayfa indeksi.
+    * `allow_risky`: allow_risky parametre işlevi. Belirtilen PDF kaynağı ve hedef kutu boyutlarına göre tek sayfalık ön izleme verisi hazırlar.
 
 * **`_display_pdf_payload(renderer, payload, source, item_data, full_view_callback, req_id)`**
   * **İşlevi:** Hazırlanan PDF ön izleme görselini ve sayfa gezinti şeridini kapsayıcıya yerleştirir.
@@ -25930,7 +29527,7 @@ Taralı PDF bilgilendirme şeridi, sayfa/bölge OCR ve geçici aramalı sonuç p
     * `full_view_callback`: Tam ekran PDF okuyucu açma geri çağrı fonksiyonu.
     * `req_id`: Eski arka plan sonuçlarını elemek için kullanılan istek kimliği.
 
-* **`render_pdf_preview(renderer, source, item_data, full_view_callback, req_id, page_index)`**
+* **`render_pdf_preview(renderer, source, item_data, full_view_callback, req_id, page_index, allow_risky)`**
   * **İşlevi:** PDF kaynağını boyutuna göre senkron veya arka planda ölçekleyip ön izleme panelinde gösterir.
   * **Parametreler:**
     * `renderer`: Ön izleme çizimini yöneten bileşen referansı.
@@ -25939,6 +29536,7 @@ Taralı PDF bilgilendirme şeridi, sayfa/bölge OCR ve geçici aramalı sonuç p
     * `full_view_callback`: Tam ekran okuyucu açma geri çağrı fonksiyonu.
     * `req_id`: Eski arka plan sonuçlarını iptal etmek için kullanılan istek kimliği.
     * `page_index`: İşlenecek 0-tabanlı PDF sayfa indeksi.
+    * `allow_risky`: allow_risky parametre işlevi. PDF kaynağını boyutuna göre senkron veya arka planda ölçekleyip ön izleme panelinde gösterir.
 
 * **`step_pdf_preview_page(renderer, delta)`**
   * **İşlevi:** Aktif PDF ön izlemesinde önceki/sonraki sayfaya geçer.
@@ -26080,6 +29678,83 @@ PdfViewerDialog için gelişmiş arama, sarı/turuncu koordinatlı vurgu ve sonu
     * `use_regex`: Düzenli ifade (Regex) arama bayrağı.
     * `turkish_insensitive`: Türkçe karakter (`İ/i-I/ı`) duyarsız arama bayrağı.
     * `max_matches`: Döndürülecek azami eşleşme sayısı.
+
+---
+
+### [ib_pdf_security_dialog.py](ib_pdf_security_dialog.py)
+
+**Modül Tanımı:** PDF aktif kod / JavaScript tespiti için güvenlik uyarı penceresi ve okuyucu üst şeridi.
+
+#### `PdfScriptDetailsDialog` (Sınıf)
+
+PDF içindeki JavaScript ve aktif eylem metinlerini çalıştırmadan gösteren ortak salt-okunur inceleme penceresi.
+
+  * **`__init__(self, parent, file_name, findings, source, engine, password)`**
+    * **İşlevi:** Script detay penceresini verilen bulgu listesi veya PDF kaynağıyla başlatır.
+    * **Parametreler:**
+      * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+      * `file_name`: file_name parametre işlevi. Script detay penceresini verilen bulgu listesi veya PDF kaynağıyla başlatır.
+      * `findings`: findings parametre işlevi. Script detay penceresini verilen bulgu listesi veya PDF kaynağıyla başlatır.
+      * `source`: source parametre işlevi. Script detay penceresini verilen bulgu listesi veya PDF kaynağıyla başlatır.
+      * `engine`: engine parametre işlevi. Script detay penceresini verilen bulgu listesi veya PDF kaynağıyla başlatır.
+      * `password`: password parametre işlevi. Script detay penceresini verilen bulgu listesi veya PDF kaynağıyla başlatır.
+
+  * **`_build_ui(self)`**
+    * **İşlevi:** Üst güvenlik şeridi, bulgular tablosu, salt-okunur kod alanı ve alt düğme çubuğunu kurar.
+
+  * **`_set_code_text(self, text)`**
+    * **İşlevi:** Salt-okunur kod kutusunun içeriğini güvenle günceller.
+    * **Parametreler:**
+      * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+
+  * **`_show_finding(self, idx)`**
+    * **İşlevi:** Seçili bulgunun özetini, çözülmüş kod metnini ve varsa ham PDF sözlüğünü gösterir.
+    * **Parametreler:**
+      * `idx`: Öğenin veya sayfanın liste içerisindeki sıra indeksi (int).
+
+  * **`_on_finding_selected(self, _event)`**
+    * **İşlevi:** Tablo satırı değiştiğinde alt kod alanını günceller.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Tablo satırı değiştiğinde alt kod alanını günceller.
+
+  * **`_copy_all(self)`**
+    * **İşlevi:** Tüm script bulgularını biçimli metin olarak panoya kopyalar.
+
+  * **`_close(self)`**
+    * **İşlevi:** Varsa grab kilidini üst pencereye iade edip inceleme penceresini kapatır.
+
+#### Bağımsız Fonksiyonlar
+
+* **`open_pdf_script_inspector_dialog(parent, file_name, source, engine, password, findings)`**
+  * **İşlevi:** Ön izleme ve PDF Okuyucu tarafından ortak kullanılan salt-okunur script detay penceresini açar.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `file_name`: file_name parametre işlevi. Ön izleme ve PDF Okuyucu tarafından ortak kullanılan salt-okunur script detay penceresini açar.
+    * `source`: source parametre işlevi. Ön izleme ve PDF Okuyucu tarafından ortak kullanılan salt-okunur script detay penceresini açar.
+    * `engine`: engine parametre işlevi. Ön izleme ve PDF Okuyucu tarafından ortak kullanılan salt-okunur script detay penceresini açar.
+    * `password`: password parametre işlevi. Ön izleme ve PDF Okuyucu tarafından ortak kullanılan salt-okunur script detay penceresini açar.
+    * `findings`: findings parametre işlevi. Ön izleme ve PDF Okuyucu tarafından ortak kullanılan salt-okunur script detay penceresini açar.
+
+* **`confirm_open_risky_pdf_dialog(parent, file_name, risks, mode, source, engine, password)`**
+  * **İşlevi:** Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+  * **Parametreler:**
+    * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
+    * `file_name`: file_name parametre işlevi. Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+    * `risks`: risks parametre işlevi. Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+    * `mode`: mode parametre işlevi. Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+    * `source`: source parametre işlevi. Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+    * `engine`: engine parametre işlevi. Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+    * `password`: password parametre işlevi. Riskli PDF açılmadan veya harici uygulamaya gönderilmeden önce dikkat çekici güvenlik uyarısı gösterir.
+
+* **`build_pdf_security_banner(viewer)`**
+  * **İşlevi:** PDF Okuyucu üst alanında kapatılabilir aktif kod / script güvenlik uyarı şeridini oluşturur.
+  * **Parametreler:**
+    * `viewer`: viewer parametre işlevi. PDF Okuyucu üst alanında kapatılabilir aktif kod / script güvenlik uyarı şeridini oluşturur.
+
+* **`refresh_pdf_security_banner(viewer)`**
+  * **İşlevi:** Tespit edilen risk listesine göre PDF güvenlik uyarı şeridini gösterir veya gizler.
+  * **Parametreler:**
+    * `viewer`: viewer parametre işlevi. Tespit edilen risk listesine göre PDF güvenlik uyarı şeridini gösterir veya gizler.
 
 ---
 
@@ -26521,7 +30196,7 @@ Sürekli/Tek/Çift sayfa düzeni, zoom/sığdır, döndürme ve okuma temaları 
   * **`_load_preferences(self)`**
     * **İşlevi:** Tema, yakınlaştırma, sayfa düzeni ve kapak tercihlerini veritabanından yükler.
 
-  * **`__init__(self, parent, file_path, item_data, password, engine)`**
+  * **`__init__(self, parent, file_path, item_data, password, engine, allow_risky)`**
     * **İşlevi:** PDF okuyucu penceresini başlatır; şifreli dosya ise gerekirse parola sorar.
     * **Parametreler:**
       * `parent`: Üst pencere veya taşıyıcı arayüz bileşeni referansı.
@@ -26529,6 +30204,7 @@ Sürekli/Tek/Çift sayfa düzeni, zoom/sığdır, döndürme ve okuma temaları 
       * `item_data`: Seçili dosya meta bilgilerini taşıyan isteğe bağlı sözlük.
       * `password`: Şifreli PDF için isteğe bağlı parola (`str`).
       * `engine`: Önceden açılmış isteğe bağlı `PdfEngineDocument` örneği.
+      * `allow_risky`: allow_risky parametre işlevi. PDF okuyucu penceresini başlatır; şifreli dosya ise gerekirse parola sorar.
 
   * **`_load_engine_metadata(self)`**
     * **İşlevi:** Açık PDF motorundan belge meta verilerini ve sayfa boyut listesini yükler.
@@ -26550,17 +30226,23 @@ Sürekli/Tek/Çift sayfa düzeni, zoom/sığdır, döndürme ve okuma temaları 
     * **Parametreler:**
       * `_event`: İsteğe bağlı Tkinter olayı.
 
+  * **`open_script_inspector(self, _event)`**
+    * **İşlevi:** PDF içindeki script/aktif kod metinlerini salt-okunur ortak pencerede açar.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. PDF içindeki script/aktif kod metinlerini salt-okunur ortak pencerede açar.
+
   * **`_open_in_external_app(self)`**
     * **İşlevi:** PDF dosyasını işletim sistemindeki varsayılan PDF uygulamasıyla açar.
 
 #### Bağımsız Fonksiyonlar
 
-* **`open_pdf_item_in_viewer(parent, item_data, password)`**
+* **`open_pdf_item_in_viewer(parent, item_data, password, allow_risky)`**
   * **İşlevi:** Gezgin veya arama öğesini çözümleyip salt-okunur PdfViewerDialog penceresinde açar.
   * **Parametreler:**
     * `parent`: Diyalogun bağlı olduğu üst pencere bileşeni.
     * `item_data`: Seçili dosya meta bilgilerini taşıyan sözlük.
     * `password`: Şifreli PDF dosyası için isteğe bağlı parola.
+    * `allow_risky`: allow_risky parametre işlevi. Gezgin veya arama öğesini çözümleyip salt-okunur PdfViewerDialog penceresinde açar.
 
 ---
 
@@ -26704,15 +30386,6 @@ Tüm ön izleme pencereleri için Word, JSON, Python, Markdown, Görsel, ZIP ve 
       * `full_view_callback`: Tam ekran görüntüleyici açma geri çağrı fonksiyonu.
       * `req_id`: Eski arka plan sonuçlarını elemek için kullanılan istek kimliği.
 
-  * **`_display_udf(self, doc, item_data, req_id, highlight_pattern, full_view_callback)`**
-    * **İşlevi:** Ayrıştırılmış UDF (.udf) belgesini beyaz kağıt üzerinde gösterir ve varsa arama terimini vurgular.
-    * **Parametreler:**
-      * `doc`: Ayrıştırılmış UDF belge nesnesi.
-      * `item_data`: Dosya meta bilgilerini taşıyan sözlük.
-      * `req_id`: İstek geçerliliğini doğrulayan istek kimliği.
-      * `highlight_pattern`: İsteğe bağlı vurgulanacak arama terimi/deseni.
-      * `full_view_callback`: Tam ekran görüntüleyici açma geri çağrı fonksiyonu.
-
   * **`render_pdf(self, source, item_data, full_view_callback, req_id, page_index)`**
     * **İşlevi:** PDF dosyasını veya ham baytlarını ortak yardımcı üzerinden ön izleme olarak çizer.
     * **Parametreler:**
@@ -26730,26 +30403,13 @@ Tüm ön izleme pencereleri için Word, JSON, Python, Markdown, Görsel, ZIP ve 
       * `highlight_pattern`: Arşiv listesi içinde vurgulanacak isteğe bağlı arama deseni.
       * `req_id`: İstek geçerliliğini doğrulayan istek kimliği.
 
-  * **`render_image_source(self, source, item_data, req_id)`**
+  * **`render_image_source(self, source, item_data, req_id, page_index)`**
     * **İşlevi:** Yerel görsel yolunu veya bellek baytlarını Pillow (PIL) ile ölçekleyip arka planda ön izleme hazırlar.
     * **Parametreler:**
       * `source`: Görsel dosya yolu (`str`) veya ham görsel baytları (`bytes`).
       * `item_data`: Görsel dosyaya ait özet meta veri sözlüğü.
       * `req_id`: İstek yarışlarını önleyen güncel istek kimliği.
-
-  * **`_show_image_result(self, pil_img, dims, item_data, req_id)`**
-    * **İşlevi:** Arka planda hazırlanan PIL görselini ve çözünürlük bilgisini kapsayıcıya çizer.
-    * **Parametreler:**
-      * `pil_img`: Ölçeklenmiş ve RGB/RGBA biçimine dönüştürülmüş PIL görseli.
-      * `dims`: Görselin orijinal genişlik x yükseklik metni.
-      * `item_data`: Görsel dosyaya ait özet meta veri sözlüğü.
-      * `req_id`: İstek geçerliliğini doğrulayan istek kimliği.
-
-  * **`_show_image_error(self, item_data, req_id)`**
-    * **İşlevi:** Görsel ön izleme oluşturulamazsa kullanıcıya hata bilgisini gösterir.
-    * **Parametreler:**
-      * `item_data`: Görsel dosyaya ait özet meta veri sözlüğü.
-      * `req_id`: İstek geçerliliğini doğrulayan istek kimliği.
+      * `page_index`: page_index parametre işlevi. Yerel görsel yolunu veya bellek baytlarını ortak yardımcı üzerinden ön izleme olarak çizer.
 
   * **`render_bytes(self, raw_bytes, ext, item_data, highlight_pattern, binary_message, req_id)`**
     * **İşlevi:** Bellek içi ham baytları (ör. ZIP arşivi üyesi) uzantısına göre ilgili ortak ön izleyiciye yönlendirir.
@@ -27016,6 +30676,68 @@ Açık UDF belgesinin özelliklerini, SHA-256 özetlerini, ZIP üyelerini ve fon
 
 ---
 
+### [ib_udf_justify.py](ib_udf_justify.py)
+
+**Modül Tanımı:** Tk Text üzerinde UDF iki yana yaslı (justify) paragraflar için yaklaşık satır boşluk dağıtımı ve şeffaf arama yardımcıları.
+
+#### Bağımsız Fonksiyonlar
+
+* **`strip_justify_spacers(text)`**
+  * **İşlevi:** Metindeki iki yana yaslama amaçlı ince/kıl boşluk karakterlerini temizler.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+
+* **`_build_spacer_stripped_map(raw_text)`**
+  * **İşlevi:** Boşluk karakterleri ayıklanmış metni ve temiz->ham indeks eşleme tablosunu döndürür.
+  * **Parametreler:**
+    * `raw_text`: raw_text parametre işlevi. Boşluk karakterleri ayıklanmış metni ve temiz->ham indeks eşleme tablosunu döndürür.
+
+* **`find_matches_ignoring_spacers(raw_text, query, find_fn, **kw)`**
+  * **İşlevi:** Arama işlemini yaslama boşluklarını yok sayarak çalıştırır ve ham metin ofsetleriyle döndürür.
+  * **Parametreler:**
+    * `raw_text`: raw_text parametre işlevi. Arama işlemini yaslama boşluklarını yok sayarak çalıştırır ve ham metin ofsetleriyle döndürür.
+    * `query`: query parametre işlevi. Arama işlemini yaslama boşluklarını yok sayarak çalıştırır ve ham metin ofsetleriyle döndürür.
+    * `find_fn`: find_fn parametre işlevi. Arama işlemini yaslama boşluklarını yok sayarak çalıştırır ve ham metin ofsetleriyle döndürür.
+    * `kw`: kw parametre işlevi. Arama işlemini yaslama boşluklarını yok sayarak çalıştırır ve ham metin ofsetleriyle döndürür.
+
+* **`apply_pattern_highlight_ignoring_spacers(text_widget, pattern, tag_name, is_light_bg)`**
+  * **İşlevi:** Derlenmiş regex desenini yaslama boşluklarını yok sayarak Tk Text bileşeninde vurgular.
+  * **Parametreler:**
+    * `text_widget`: text_widget parametre işlevi. Derlenmiş regex desenini yaslama boşluklarını yok sayarak Tk Text bileşeninde vurgular.
+    * `pattern`: pattern parametre işlevi. Derlenmiş regex desenini yaslama boşluklarını yok sayarak Tk Text bileşeninde vurgular.
+    * `tag_name`: tag_name parametre işlevi. Derlenmiş regex desenini yaslama boşluklarını yok sayarak Tk Text bileşeninde vurgular.
+    * `is_light_bg`: is_light_bg parametre işlevi. Derlenmiş regex desenini yaslama boşluklarını yok sayarak Tk Text bileşeninde vurgular.
+
+* **`_get_cached_tk_font(tb, font_cache, run, base_font_size)`**
+  * **İşlevi:** Run tipografisiyle eşleşen önbellekli tkfont.Font nesnesini döndürür.
+  * **Parametreler:**
+    * `tb`: tb parametre işlevi. Run tipografisiyle eşleşen önbellekli tkfont.Font nesnesini döndürür.
+    * `font_cache`: font_cache parametre işlevi. Run tipografisiyle eşleşen önbellekli tkfont.Font nesnesini döndürür.
+    * `run`: run parametre işlevi. Run tipografisiyle eşleşen önbellekli tkfont.Font nesnesini döndürür.
+    * `base_font_size`: base_font_size parametre işlevi. Run tipografisiyle eşleşen önbellekli tkfont.Font nesnesini döndürür.
+
+* **`_tokenize_runs_for_justify(runs)`**
+  * **İşlevi:** Run listesini biçim geçişlerini bölmeden kelime ve tek boşluk tokenlarına ayırır.
+  * **Parametreler:**
+    * `runs`: runs parametre işlevi. Run listesini biçim geçişlerini bölmeden kelime ve tek boşluk tokenlarına ayırır.
+
+* **`_choose_spacer_unit(ref_font)`**
+  * **İşlevi:** En ince okunabilir yaslama boşluğunu ve piksel genişliğini döndürür.
+  * **Parametreler:**
+    * `ref_font`: ref_font parametre işlevi. En ince okunabilir yaslama boşluğunu ve piksel genişliğini döndürür.
+
+* **`justify_paragraph_runs(tb, runs, base_font_size, avail_px, font_cache, first_line_indent_px)`**
+  * **İşlevi:** İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+  * **Parametreler:**
+    * `tb`: tb parametre işlevi. İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+    * `runs`: runs parametre işlevi. İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+    * `base_font_size`: base_font_size parametre işlevi. İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+    * `avail_px`: avail_px parametre işlevi. İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+    * `font_cache`: font_cache parametre işlevi. İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+    * `first_line_indent_px`: first_line_indent_px parametre işlevi. İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
+
+---
+
 ### [ib_udf_layout_mixin.py](ib_udf_layout_mixin.py)
 
 **Modül Tanımı:** UDF (.udf) okuyucu için A4 Sayfa Düzeni ↔ Akışkan Düzen geçiş Mixin'i.
@@ -27046,6 +30768,24 @@ UdfViewerDialog için kalıcı A4/Akışkan sayfa düzeni ve kenar boşluğu yö
   * **`_effective_a4_width(self)`**
     * **İşlevi:** DPI ölçeği, sayfa yönü ve yakınlaştırma oranına göre A4 kağıt genişliğini piksel olarak hesaplar.
 
+  * **`_compute_a4_margins_px(self)`**
+    * **İşlevi:** UDF <pageFormat> kenar boşluklarını aktif A4 genişliğine ölçekleyerek (sol, sağ, üst, alt) piksel olarak döndürür.
+
+  * **`_effective_max_image_width(self)`**
+    * **İşlevi:** Aktif kağıt genişliği ve yatay iç boşluklara göre gömülü görsellerin azami piksel genişliğini döndürür.
+
+  * **`_effective_justify_width_px(self)`**
+    * **İşlevi:** İki yana yaslama boşluk dağıtımı için kullanılabilir metin satır genişliğini piksel cinsinden döndürür.
+
+  * **`_schedule_min_left_margin_check(self)`**
+    * **İşlevi:** Pencere hazır olduktan sonra sol kenar boşluğu eşik kontrolünü güvenli biçimde planlar.
+
+  * **`_cancel_min_left_margin_check(self)`**
+    * **İşlevi:** Bekleyen sol kenar boşluğu onay zamanlayıcısını iptal eder.
+
+  * **`_check_and_prompt_min_left_margin(self)`**
+    * **İşlevi:** Sol kenar boşluğu ön değerden küçükse kullanıcı onayıyla yalnızca bellekte günceller; diske dokunmaz.
+
   * **`_sync_page_layout_geometry(self, event)`**
     * **İşlevi:** Sahne çerçevesi yeniden boyutlandırıldığında A4/Akışkan kağıt yerleşimini günceller.
     * **Parametreler:**
@@ -27060,24 +30800,6 @@ UdfViewerDialog için kalıcı A4/Akışkan sayfa düzeni ve kenar boşluğu yö
       * `force`: Koşul değişmese de işlemin zorla çalıştırılacağını belirten bayrak.
       * `stage_w`: Sahne çerçevesinin güncel genişliği (piksel).
       * `stage_h`: Sahne çerçevesinin güncel yüksekliği (piksel).
-
-  * **`_effective_max_image_width(self)`**
-    * **İşlevi:** Aktif kağıt genişliği ve yatay iç boşluklara göre gömülü görsellerin azami piksel genişliğini döndürür.
-
-  * **`_compute_a4_margins_px(self)`**
-    * **İşlevi:** UDF <pageFormat> kenar boşluklarını aktif A4 genişliğine ölçekleyerek (sol, sağ, üst, alt) piksel olarak döndürür.
-
-  * **`_schedule_min_left_margin_check(self)`**
-    * **İşlevi:** Pencere hazır olduktan sonra sol kenar boşluğu eşik kontrolünü güvenli biçimde planlar.
-
-  * **`_cancel_min_left_margin_check(self)`**
-    * **İşlevi:** Bekleyen sol kenar boşluğu onay zamanlayıcısını iptal eder.
-
-  * **`_check_and_prompt_min_left_margin(self)`**
-    * **İşlevi:** Sol kenar boşluğu ön değerden küçükse kullanıcı onayıyla yalnızca bellekte günceller; diske dokunmaz.
-
-  * **`_effective_justify_width_px(self)`**
-    * **İşlevi:** İki yana yaslama boşluk dağıtımı için kullanılabilir metin satır genişliğini piksel cinsinden döndürür.
 
 ---
 
@@ -27110,10 +30832,10 @@ UdfViewerDialog için dava künyesi kartı, künye kopyalama ve atlanabilir huku
     * **Parametreler:**
       * `_event`: İsteğe bağlı Tkinter ağaç seçim olayı.
 
-  * **`_jump_to_legal_ref(self, ref)`**
+  * **`_jump_to_legal_reference(self, ref)`**
     * **İşlevi:** Seçilen hukuki referansa belge metninde veya tablo hücresinde atlayıp kısa süreli vurgular.
     * **Parametreler:**
-      * `ref`: Belge içinde atlanacak hukuki referans kaydı nesnesi.
+      * `ref`: ref parametre işlevi. Seçilen hukuki referansa belge metninde veya tablo hücresinde atlayıp kısa süreli vurgular.
 
 ---
 
@@ -27287,7 +31009,7 @@ UdfViewerDialog için okuma rahatlığı, gezinme ve dış değişiklik izleme �
   * **`_restore_reading_position(self)`**
     * **İşlevi:** Kayıtlı son okuma konumunu yükler ve belgeyi o konuma kaydırır.
 
-  * **`_load_bookmarks(self)`**
+  * **`_load_saved_bookmarks(self)`**
     * **İşlevi:** Geçerli belgeye ait kayıtlı yer imlerini veritabanından yükler.
 
   * **`_save_bookmarks(self)`**
@@ -27370,6 +31092,40 @@ UdfViewerDialog için okuma rahatlığı, gezinme ve dış değişiklik izleme �
 
 ---
 
+### [ib_udf_preview_helper.py](ib_udf_preview_helper.py)
+
+**Modül Tanımı:** Ana ekran ve Gelişmiş Arama ön izleme panelleri için zengin UDF (.udf) çizim yardımcısı.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_compute_preview_a4_metrics(renderer, doc)`**
+  * **İşlevi:** Ön izleme alanı genişliği ve DPI ölçeğine göre ortalanmış A4 kağıt ve kenar boşluğu metriklerini hesaplar.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. Ön izleme alanı genişliği ve DPI ölçeğine göre ortalanmış A4 kağıt ve kenar boşluğu metriklerini hesaplar.
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+
+* **`render_udf_preview(renderer, source, item_data, highlight_pattern, full_view_callback, req_id)`**
+  * **İşlevi:** UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+    * `source`: source parametre işlevi. UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+    * `item_data`: item_data parametre işlevi. UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+    * `highlight_pattern`: highlight_pattern parametre işlevi. UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+    * `full_view_callback`: full_view_callback parametre işlevi. UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+    * `req_id`: req_id parametre işlevi. UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
+
+* **`_display_udf_preview(renderer, doc, item_data, req_id, highlight_pattern, full_view_callback)`**
+  * **İşlevi:** Ayrıştırılmış zengin UDF belgesini ön izleme panelinde UDF Okuyucu motoruyla çizer.
+  * **Parametreler:**
+    * `renderer`: renderer parametre işlevi. Ayrıştırılmış zengin UDF belgesini ön izleme panelinde UDF Okuyucu motoruyla çizer.
+    * `doc`: PyMuPDF fitz.Document belge örneği referansı.
+    * `item_data`: item_data parametre işlevi. Ayrıştırılmış zengin UDF belgesini ön izleme panelinde UDF Okuyucu motoruyla çizer.
+    * `req_id`: req_id parametre işlevi. Ayrıştırılmış zengin UDF belgesini ön izleme panelinde UDF Okuyucu motoruyla çizer.
+    * `highlight_pattern`: highlight_pattern parametre işlevi. Ayrıştırılmış zengin UDF belgesini ön izleme panelinde UDF Okuyucu motoruyla çizer.
+    * `full_view_callback`: full_view_callback parametre işlevi. Ayrıştırılmış zengin UDF belgesini ön izleme panelinde UDF Okuyucu motoruyla çizer.
+
+---
+
 ### [ib_udf_redaction_mixin.py](ib_udf_redaction_mixin.py)
 
 **Modül Tanımı:** UDF (.udf) okuyucu için KVKK uyumlu salt-okunur maskeleme penceresi ve Mixin'i.
@@ -27446,26 +31202,46 @@ UdfViewerDialog için KVKK maskeli önizleme, panoya kopyalama ve HTML/TXT dış
     * `theme_key`: Aktif okuma teması anahtarı (`white`, `sepia`, `dark`).
     * `palette`: Tema renk paleti sözlüğü.
 
-* **`_get_or_create_para_tag(tb, cache, para)`**
+* **`_resolve_pt_to_px(tb, zoom_percent)`**
+  * **İşlevi:** Aktif Tk DPI ölçeğine ve yakınlaştırma oranına göre 1 punto için piksel katsayısını döndürür.
+  * **Parametreler:**
+    * `tb`: tb parametre işlevi. Aktif Tk DPI ölçeğine ve yakınlaştırma oranına göre 1 punto için piksel katsayısını döndürür.
+    * `zoom_percent`: zoom_percent parametre işlevi. Aktif Tk DPI ölçeğine ve yakınlaştırma oranına göre 1 punto için piksel katsayısını döndürür.
+
+* **`_get_or_create_para_tag(tb, cache, para, pt_to_px)`**
   * **İşlevi:** Paragraf hizalama, girinti ve satır aralığı için önbellekli dinamik Tk Text etiketi döndürür.
   * **Parametreler:**
     * `tb`: Etiketin yapılandırılacağı hedef `tk.Text` bileşeni.
     * `cache`: Oluşturulan paragraf etiket adlarının saklandığı önbellek sözlüğü.
     * `para`: Hizalama ve girinti bilgileri okunacak `UdfParagraph` nesnesi.
+    * `pt_to_px`: pt_to_px parametre işlevi. Paragraf hizalama, asılı girinti, sekme durakları (TabSet) ve satır aralığı için önbellekli Tk etiketi döndürür.
 
-* **`_estimate_para_height_px(para, font_size, avail_w_px)`**
-  * **İşlevi:** Tahmini sayfa sonu hesaplaması için tek bir paragrafın piksel yüksekliğini hesaplar.
+* **`_usable_page_height_pt(pf, page_num)`**
+  * **İşlevi:** Sayfa numarasına göre üst/alt kenar boşlukları ve başlık/altlık ofsetleri düşülmüş kullanılabilir yüksekliği döndürür.
   * **Parametreler:**
-    * `para`: Yüksekliği hesaplanacak `UdfParagraph` nesnesi.
-    * `font_size`: Etkin yazı tipi boyutu (punto).
-    * `avail_w_px`: Satır kaydırma için kullanılabilir içerik genişliği (piksel).
+    * `pf`: pf parametre işlevi. Sayfa numarasına göre üst/alt kenar boşlukları ve başlık/altlık ofsetleri düşülmüş kullanılabilir yüksekliği döndürür.
+    * `page_num`: İşlem yapılan sayfanın numarası veya indeksi.
 
-* **`_insert_page_break_banner(tb, page_num, palette)`**
+* **`_estimate_image_height_pt(uimg, avail_w_pt)`**
+  * **İşlevi:** Gömülü UDF görselinin gövde genişliğine göre ölçeklenmiş tahmini yüksekliğini punto cinsinden döndürür.
+  * **Parametreler:**
+    * `uimg`: uimg parametre işlevi. Gömülü UDF görselinin gövde genişliğine göre ölçeklenmiş tahmini yüksekliğini punto cinsinden döndürür.
+    * `avail_w_pt`: avail_w_pt parametre işlevi. Gömülü UDF görselinin gövde genişliğine göre ölçeklenmiş tahmini yüksekliğini punto cinsinden döndürür.
+
+* **`_estimate_para_text_height_pt(para, avail_w_pt, base_font_pt)`**
+  * **İşlevi:** Paragrafın satır kaydırması, en büyük punto ve boşluklarıyla tahmini metin yüksekliğini punto cinsinden kestirir.
+  * **Parametreler:**
+    * `para`: para parametre işlevi. Paragrafın satır kaydırması, baskın/en büyük punto ve boşluklarıyla tahmini metin yüksekliğini punto cinsinden kestirir.
+    * `avail_w_pt`: avail_w_pt parametre işlevi. Paragrafın satır kaydırması, baskın/en büyük punto ve boşluklarıyla tahmini metin yüksekliğini punto cinsinden kestirir.
+    * `base_font_pt`: base_font_pt parametre işlevi. Paragrafın satır kaydırması, baskın/en büyük punto ve boşluklarıyla tahmini metin yüksekliğini punto cinsinden kestirir.
+
+* **`_insert_page_break_banner(tb, page_num, palette, total_pages)`**
   * **İşlevi:** A4 görünümünde tahmini sayfa geçişi ayırıcısı yerleştirir.
   * **Parametreler:**
     * `tb`: Sayfa ayırıcısının ekleneceği hedef `tk.Text` bileşeni.
     * `page_num`: İşlem yapılan sayfanın numarası veya indeksi.
     * `palette`: Tema renk paleti sözlüğü.
+    * `total_pages`: total_pages parametre işlevi. A4 görünümünde tahmini sayfa geçişi ayırıcısı yerleştirir ve mark adını döndürür.
 
 * **`render_udf_visual_table(tb, table, font_size, theme_key, palette, cell_texts_out, target_width_px, table_index, on_table_rclick)`**
   * **İşlevi:** UdfTable nesnesini kenarlık modu ve sütun oranlarıyla görsel tk.Frame ızgarası olarak çizer.
@@ -27488,7 +31264,7 @@ UdfViewerDialog için KVKK maskeli önizleme, panoya kopyalama ve HTML/TXT dış
     * `find_fn`: Hücre içinde eşleşmeleri bulan yardımcı arama fonksiyonu.
     * `kwargs`: Üst sınıfa veya alt bileşene aktarılacak ek anahtar-değer parametreleri.
 
-* **`render_udf_elements_rich(doc, tb, font_size, theme_key, palette, max_img_w, photo_refs, image_marks, on_image_dblclick, on_image_rclick, is_heading_fn, insert_image_fn, fallback_table_fn, zoom_percent, show_page_breaks, page_stats_out, cell_texts_out, on_table_rclick)`**
+* **`render_udf_elements_rich(doc, tb, font_size, theme_key, palette, max_img_w, photo_refs, image_marks, on_image_dblclick, on_image_rclick, is_heading_fn, insert_image_fn, fallback_table_fn, zoom_percent, show_page_breaks, page_stats_out, cell_texts_out, on_table_rclick, justify_width_px)`**
   * **İşlevi:** UdfDocument öğelerini renk, stil kalıtımı, görsel tablo ve tahmini sayfa sonlarıyla çizer.
   * **Parametreler:**
     * `doc`: İşlenecek ayrıştırılmış belge nesnesi.
@@ -27509,6 +31285,7 @@ UdfViewerDialog için KVKK maskeli önizleme, panoya kopyalama ve HTML/TXT dış
     * `page_stats_out`: Hesaplanan sayfa istatistiklerinin yazıldığı çıktı sözlüğü.
     * `cell_texts_out`: Arama için toplanan tablo hücresi `tk.Text` bileşen listesi.
     * `on_table_rclick`: Görsel tablo üzerine sağ tıklandığında çağrılacak işleyici.
+    * `justify_width_px`: justify_width_px parametre işlevi. UdfDocument öğelerini renk, stil kalıtımı, görsel tablo ve tahmini sayfa sonlarıyla çizer.
 
 * **`run_udf_combined_search(dlg, q, find_fn)`**
   * **İşlevi:** Ana metin ve görsel tablo hücrelerinde birlikte arama yapıp aktif eşleşmeyi ve sayacı günceller.
@@ -27516,31 +31293,6 @@ UdfViewerDialog için KVKK maskeli önizleme, panoya kopyalama ve HTML/TXT dış
     * `dlg`: Arama yapılacak okuyucu penceresi nesnesi.
     * `q`: Aranacak metin veya desen sorgusu.
     * `find_fn`: Eşleşmeleri bulan yardımcı arama fonksiyonu.
-
-* **`_resolve_pt_to_px(tb, zoom_percent)`**
-  * **İşlevi:** Aktif Tk DPI ölçeğine ve yakınlaştırma oranına göre 1 punto için piksel katsayısını döndürür.
-  * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `zoom_percent`: zoom_percent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_usable_page_height_pt(pf, page_num)`**
-  * **İşlevi:** Sayfa numarasına göre üst/alt kenar boşlukları ve başlık/altlık ofsetleri düşülmüş kullanılabilir yüksekliği döndürür.
-  * **Parametreler:**
-    * `pf`: pf parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `page_num`: page_num parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_estimate_image_height_pt(uimg, avail_w_pt)`**
-  * **İşlevi:** Gömülü UDF görselinin gövde genişliğine göre ölçeklenmiş tahmini yüksekliğini punto cinsinden döndürür.
-  * **Parametreler:**
-    * `uimg`: uimg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `avail_w_pt`: avail_w_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_estimate_para_text_height_pt(para, avail_w_pt, base_font_pt)`**
-  * **İşlevi:** Paragrafın satır kaydırması, en büyük punto ve boşluklarıyla tahmini metin yüksekliğini punto cinsinden kestirir.
-  * **Parametreler:**
-    * `para`: para parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `avail_w_pt`: avail_w_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_font_pt`: base_font_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -27595,9 +31347,7 @@ UdfViewerDialog için kapsamlı arama ve bağlam özetli sonuç çekmecesi sağl
     * **İşlevi:** Çekmeceden seçilen eşleşmeye ana metin veya tablo hücresi içinde atlayıp vurgular.
     * **Parametreler:**
       * `idx`: Öğenin veya sayfanın l
----
 
-### [ib_udf_signature_dialog.py]
 ---
 
 ### [ib_udf_signature_dialog.py](ib_udf_signature_dialog.py)
@@ -27778,12 +31528,6 @@ UDF (.udf) belgeleri için gezinme paneli, gelişmiş arama, tema, yakınlaştı
   * **`_toggle_whole_word(self)`**
     * **İşlevi:** Tam kelime eşleşmesini değiştirir.
 
-  * **`_toggle_regex(self)`**
-    * **İşlevi:** Düzenli ifade (Regex) arama modunu değiştirir.
-
-  * **`_toggle_turkish_insensitive(self)`**
-    * **İşlevi:** Türkçe İ/i-I/ı aksan duyarsız arama modunu değiştirir.
-
   * **`_on_font_size_changed(self, value)`**
     * **İşlevi:** Yazı boyutu açılır kutusundan seçilen değeri kaydedip belgeyi yeniden çizer.
     * **Parametreler:**
@@ -27860,7 +31604,7 @@ UDF (.udf) belgeleri için gezinme paneli, gelişmiş arama, tema, yakınlaştı
     * `tb`: Tablonun yazılacağı hedef `tk.Text` bileşeni.
     * `table`: Çizilecek `UdfTable` tablo nesnesi.
 
-* **`_insert_inline_udf_image(tb, uimg, palette, max_img_w, photo_refs, image_marks, on_dblclick, on_rclick)`**
+* **`_insert_inline_udf_image(tb, uimg, palette, max_img_w, photo_refs, image_marks, on_dblclick, on_rclick, zoom_percent)`**
   * **İşlevi:** Tek bir UdfImage nesnesini ölçekleyip tk.Text içine etkileşimli olarak yerleştirir.
   * **Parametreler:**
     * `tb`: Görselin ekleneceği hedef `tk.Text` bileşeni.
@@ -27871,8 +31615,9 @@ UDF (.udf) belgeleri için gezinme paneli, gelişmiş arama, tema, yakınlaştı
     * `image_marks`: Görsel konum işaretlerinin saklandığı sözlük.
     * `on_dblclick`: Görsele çift tıklandığında çağrılacak işleyici.
     * `on_rclick`: Görsele sağ tıklandığında çağrılacak işleyici.
+    * `zoom_percent`: zoom_percent parametre işlevi. Tek bir UdfImage nesnesini DPI ve yakınlaştırmaya göre ölçekleyip çerçevesiz tk.Text içine yerleştirir.
 
-* **`render_udf_to_text(doc, text_widget, font_size, theme_palette, max_img_w, photo_refs, image_marks, on_image_dblclick, on_image_rclick, theme_key, zoom_percent, show_page_breaks, page_stats_out, cell_texts_out, on_table_rclick)`**
+* **`render_udf_to_text(doc, text_widget, font_size, theme_palette, max_img_w, photo_refs, image_marks, on_image_dblclick, on_image_rclick, theme_key, zoom_percent, show_page_breaks, page_stats_out, cell_texts_out, on_table_rclick, justify_width_px)`**
   * **İşlevi:** Ayrıştırılmış UdfDocument içeriğini biçimli olarak tk.Text içine çizer ve TOC listesini döndürür.
   * **Parametreler:**
     * `doc`: İşlenecek ayrıştırılmış belge nesnesi.
@@ -27890,6 +31635,7 @@ UDF (.udf) belgeleri için gezinme paneli, gelişmiş arama, tema, yakınlaştı
     * `page_stats_out`: Hesaplanan sayfa istatistiklerinin yazıldığı çıktı sözlüğü.
     * `cell_texts_out`: Arama için toplanan tablo hücresi `tk.Text` bileşen listesi.
     * `on_table_rclick`: Görsel tablo üzerine sağ tıklandığında çağrılacak işleyici.
+    * `justify_width_px`: justify_width_px parametre işlevi. Ayrıştırılmış UdfDocument içeriğini biçimli olarak tk.Text içine çizer ve TOC listesini döndürür.
 
 * **`export_udf_as_txt(doc, dest_path)`**
   * **İşlevi:** UDF belgesinin düz metin içeriğini UTF-8 olarak verilen dosya yoluna kaydeder.
@@ -27961,6 +31707,27 @@ UdfViewerDialog için Dosya, Düzen, Görünüm, Dışa Aktar ve Yardım menü �
     * **Parametreler:**
       * `uimg`: Panoya kopyalanacak gömülü `UdfImage` görsel nesnesi.
 
+  * **`_on_doc_text_mouse_press(self, _event)`**
+    * **İşlevi:** Ana metne tıklandığında tablo hücre seçimlerini temizler ve Ctrl+C için odağı doc_text'e verir.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. Ana metne tıklandığında tablo hücre seçimlerini temizler ve Ctrl+C için odağı doc_text'e verir.
+
+  * **`_update_selection_status(self, text_widget)`**
+    * **İşlevi:** Verilen metin bileşenindeki seçili kelime ve karakter sayısını durum çubuğuna yazar.
+    * **Parametreler:**
+      * `text_widget`: text_widget parametre işlevi. Verilen metin bileşenindeki seçili kelime ve karakter sayısını durum çubuğuna yazar.
+
+  * **`_get_table_cell_selection_text(self)`**
+    * **İşlevi:** Görsel tablo hücrelerinden aktif veya ilk seçili metni döndürür.
+
+  * **`_on_viewer_copy_shortcut(self, _event)`**
+    * **İşlevi:** UDF ana metin veya tablo hücresindeki seçili metni Ctrl+C ile panoya kopyalar.
+    * **Parametreler:**
+      * `_event`: _event parametre işlevi. UDF ana metin veya tablo hücresindeki seçili metni Ctrl+C ile panoya kopyalar.
+
+  * **`_bind_table_cell_interactions(self)`**
+    * **İşlevi:** Görsel tablo hücrelerine odaklanma, seçim, Ctrl+C kopyalama ve kaydırma olaylarını bağlar.
+
   * **`_bind_shortcuts(self)`**
     * **İşlevi:** Klavye kısayollarını pencere ve arama kutusuna bağlar.
 
@@ -27974,27 +31741,6 @@ UdfViewerDialog için Dosya, Düzen, Görünüm, Dışa Aktar ve Yardım menü �
 
   * **`_attach_toolbar_tooltips(self)`**
     * **İşlevi:** Araç çubuğundaki tüm düğme, arama seçeneği ve rozetlere kısayollu zengin ipuçları bağlar.
-
-  * **`_on_doc_text_mouse_press(self, _event)`**
-    * **İşlevi:** Ana metne tıklandığında tablo hücre seçimlerini temizler ve Ctrl+C için odağı doc_text'e verir.
-    * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_bind_table_cell_interactions(self)`**
-    * **İşlevi:** Görsel tablo hücrelerine odaklanma, seçim, Ctrl+C kopyalama ve kaydırma olaylarını bağlar.
-
-  * **`_get_table_cell_selection_text(self)`**
-    * **İşlevi:** Görsel tablo hücrelerinden aktif veya ilk seçili metni döndürür.
-
-  * **`_update_selection_status(self, text_widget)`**
-    * **İşlevi:** Verilen metin bileşenindeki seçili kelime ve karakter sayısını durum çubuğuna yazar.
-    * **Parametreler:**
-      * `text_widget`: text_widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`_on_viewer_copy_shortcut(self, _event)`**
-    * **İşlevi:** UDF ana metin veya tablo hücresindeki seçili metni Ctrl+C ile panoya kopyalar.
-    * **Parametreler:**
-      * `_event`: _event parametre işlevi. [AÇIKLAMA BEKLİYOR]
 
 ---
 
@@ -28237,1111 +31983,5 @@ Mobil cihazları (MTP) ve yerel diskleri görüntüleyen, analiz eden ve yedekle
 
   * **`show_file_properties(self)`**
     * **İşlevi:** Seçili öğeler arasında klasör varsa özyinelemeli canlı tarama penceresini, yoksa dosya özetini gösterir.
-
----
-
-### [ib_doc_pdf_export.py](ib_doc_pdf_export.py)
-
-**Modül Tanımı:** Ek kütüphanesiz (PyMuPDF Story) yüksek sadakatli DOCX, HTML ve Markdown -> A4 PDF dönüştürücü motoru.
-
-#### Bağımsız Fonksiyonlar
-
-* **`_norm_hex(raw)`**
-  * **İşlevi:** RRGGBB veya #RGB renk değerini doğrular; geçersizse boş dize döndürür.
-  * **Parametreler:**
-    * `raw`: raw parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_map_font_family(family_name, available_families)`**
-  * **İşlevi:** Belge font ailesini kayıtlı Türkçe TrueType @font-face adına eşler.
-  * **Parametreler:**
-    * `family_name`: family_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `available_families`: available_families parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_build_font_archive(default_family)`**
-  * **İşlevi:** Windows TrueType Türkçe fontlarını fitz.Archive nesnesine ve @font-face CSS dizgesine yükler.
-  * **Parametreler:**
-    * `default_family`: default_family parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_escape_story_text(text)`**
-  * **İşlevi:** Metni HTML'e kaçışlar ve fitz.Story sekme sorununu önlemek için sekmeleri boşluğa çevirir.
-  * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_safe_href(url)`**
-  * **İşlevi:** Yalnızca güvenli bağlantı şemalarına (http, https, mailto) izin verir.
-  * **Parametreler:**
-    * `url`: url parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_normalize_image_bytes_for_story(raw, ext_hint)`**
-  * **İşlevi:** Görsel baytlarını PyMuPDF Story ile tam uyumlu PNG veya JPEG formatına normalize eder.
-  * **Parametreler:**
-    * `raw`: raw parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ext_hint`: ext_hint parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_pack_html_images_for_story(html_str, arch, base_dir)`**
-  * **İşlevi:** HTML içindeki data-URI base64 ve yerel görsel yollarını fitz.Archive içine paketler.
-  * **Parametreler:**
-    * `html_str`: html_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `arch`: arch parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_render_story_to_pdf(html_pages, css_str, arch, dest_path, title, creator, margins_pt)`**
-  * **İşlevi:** Bir veya daha fazla HTML bölümünü (açık sayfa sonlarıyla) PyMuPDF Story ile A4 PDF olarak kaydeder.
-  * **Parametreler:**
-    * `html_pages`: html_pages parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `css_str`: css_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `arch`: arch parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `creator`: creator parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `margins_pt`: margins_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_build_docx_pdf_css(font_css)`**
-  * **İşlevi:** DOCX -> A4 PDF dönüşümü için baskıya uygun Word benzeri temel CSS tanımlarını döndürür.
-  * **Parametreler:**
-    * `font_css`: font_css parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_render_docx_run_for_pdf(run, docx_path, arch, available_families, img_counter, pending_break)`**
-  * **İşlevi:** Tek bir DocxRichRun öğesini yüksek sadakatli Story HTML parçasına dönüştürür.
-  * **Parametreler:**
-    * `run`: run parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `docx_path`: docx_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `arch`: arch parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `available_families`: available_families parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `img_counter`: img_counter parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pending_break`: pending_break parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_render_docx_para_for_pdf(para, docx_path, arch, available_families, img_counter, pending_break)`**
-  * **İşlevi:** DocxRichParagraph öğesini hizalama, girinti, aralık, kenarlık ve sayfa sonu ile HTML'e çevirir.
-  * **Parametreler:**
-    * `para`: para parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `docx_path`: docx_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `arch`: arch parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `available_families`: available_families parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `img_counter`: img_counter parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pending_break`: pending_break parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_cell_border_css(tbl, cell, has_borders)`**
-  * **İşlevi:** Tablo hücresinin gerçek kenarlık ve arka plan rengi CSS bildirimlerini üretir.
-  * **Parametreler:**
-    * `tbl`: tbl parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `cell`: cell parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `has_borders`: has_borders parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_render_docx_table_for_pdf(tbl, docx_path, arch, available_families, img_counter, pending_break)`**
-  * **İşlevi:** DocxRichTable öğesini sütun genişlikleri, gridSpan, kenarlık ve iç içe tablolarla HTML'e çevirir.
-  * **Parametreler:**
-    * `tbl`: tbl parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `docx_path`: docx_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `arch`: arch parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `available_families`: available_families parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `img_counter`: img_counter parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pending_break`: pending_break parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_build_docx_story_pages(rich_doc, docx_path, arch, available_families)`**
-  * **İşlevi:** DocxRichDocument nesnesini sayfa sonlarına göre bölünmüş Story HTML sayfaları listesine çevirir.
-  * **Parametreler:**
-    * `rich_doc`: rich_doc parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `docx_path`: docx_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `arch`: arch parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `available_families`: available_families parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`export_docx_to_pdf_file(docx_path, dest_pdf_path, rich_doc, title)`**
-  * **İşlevi:** Word (.docx) belgesini MS Word olmadan PyMuPDF Story ile yüksek sadakatli aranabilir A4 PDF'e çevirir.
-  * **Parametreler:**
-    * `docx_path`: docx_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_pdf_path`: dest_pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `rich_doc`: rich_doc parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_build_light_print_css(font_css)`**
-  * **İşlevi:** HTML ve Markdown belgelerini koyu tema yerine temiz açık zeminli A4 PDF'e dökmek için CSS üretir.
-  * **Parametreler:**
-    * `font_css`: font_css parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`export_html_to_pdf(html_str, dest_pdf_path, title, base_dir, force_light_print_css)`**
-  * **İşlevi:** HTML metnini gömülü base64 veya yerel görselleriyle birlikte aranabilir A4 PDF olarak kaydeder.
-  * **Parametreler:**
-    * `html_str`: html_str parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_pdf_path`: dest_pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `force_light_print_css`: force_light_print_css parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`export_html_file_to_pdf(html_path, dest_pdf_path)`**
-  * **İşlevi:** Diskteki bir .html/.htm dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
-  * **Parametreler:**
-    * `html_path`: html_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_pdf_path`: dest_pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`export_markdown_text_to_pdf(md_text, dest_pdf_path, title, base_dir)`**
-  * **İşlevi:** Markdown metnini açık tema baskı CSS'iyle aranabilir A4 PDF dosyasına dönüştürür.
-  * **Parametreler:**
-    * `md_text`: md_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_pdf_path`: dest_pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_dir`: base_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`export_markdown_file_to_pdf(md_path, dest_pdf_path, title)`**
-  * **İşlevi:** Diskteki bir .md/.markdown dosyasını okuyup göreli görselleriyle aranabilir A4 PDF'e çevirir.
-  * **Parametreler:**
-    * `md_path`: md_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_pdf_path`: dest_pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_is_manual_page_break(run)`**
-  * **İşlevi:** Run öğesinin Word'ün geçici ipucu değil, gerçek (manuel) sayfa sonu olup olmadığını döndürür.
-  * **Parametreler:**
-    * `run`: run parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_image_converter.py](ib_image_converter.py)
-
-**Modül Tanımı:** Görseller arası biçim dönüşümü, tek/çoklu görsel -> PDF birleştirme ve görsel -> OCR (.txt) motoru.
-
-#### Bağımsız Fonksiyonlar
-
-* **`_same_path(path_a, path_b)`**
-  * **İşlevi:** İki dosya yolunun aynı fiziksel konuma işaret edip etmediğini doğrular.
-  * **Parametreler:**
-    * `path_a`: path_a parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `path_b`: path_b parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`prepare_pil_image_for_format(img, target_fmt, bg_color)`**
-  * **İşlevi:** Hedef görsel biçiminin renk/alfa desteğine göre Pillow görüntüsünü güvenli moda dönüştürür.
-  * **Parametreler:**
-    * `img`: img parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `target_fmt`: target_fmt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `bg_color`: bg_color parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_pil_to_pdf_bytes(img, fit_page, margin_pt)`**
-  * **İşlevi:** Tek bir Pillow görselini PyMuPDF ile PDF baytlarına (A4 orantılı veya özgün boyut) dönüştürür.
-  * **Parametreler:**
-    * `img`: img parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `fit_page`: fit_page parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `margin_pt`: margin_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_insert_pil_page_into_pdf(pdf_doc, img, fit_page, margin_pt)`**
-  * **İşlevi:** Tek bir Pillow görselini açık PyMuPDF belgesine yeni bir sayfa olarak ekler.
-  * **Parametreler:**
-    * `pdf_doc`: pdf_doc parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `img`: img parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `fit_page`: fit_page parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `margin_pt`: margin_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`save_pil_image_to_path(img, dest_path, quality, max_size)`**
-  * **İşlevi:** Bellekteki Pillow görüntüsünü uzantıya göre görsel dosyası veya tek sayfa A4 PDF olarak kaydeder.
-  * **Parametreler:**
-    * `img`: img parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `quality`: quality parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_size`: max_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_image_file(src_path, dest_path, quality, max_size)`**
-  * **İşlevi:** Diskteki bir görseli EXIF yönelimini düzelterek hedef görsel biçimine veya tek sayfa PDF'e çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `quality`: quality parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `max_size`: max_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_images_to_pdf(image_paths, dest_pdf_path, fit_page, margin_pt, title)`**
-  * **İşlevi:** Bir veya daha fazla görsel dosyasını verilen sırada tek bir PDF dosyasında birleştirir.
-  * **Parametreler:**
-    * `image_paths`: image_paths parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_pdf_path`: dest_pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `fit_page`: fit_page parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `margin_pt`: margin_pt parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `title`: title parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`export_image_ocr_to_text(src_path, dest_txt_path, preferred_lang, pil_image)`**
-  * **İşlevi:** Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile okuyup UTF-8 .txt dosyasına kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_txt_path`: dest_txt_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `preferred_lang`: preferred_lang parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pil_image`: pil_image parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_convert_ui_helpers.py](ib_convert_ui_helpers.py)
-
-**Modül Tanımı:** Ana ekran ve görüntüleyiciler için DOCX/MD/HTML -> PDF, görsel biçim/PDF/OCR ve çoklu PDF birleştirme UI yardımcıları.
-
-#### Bağımsız Fonksiyonlar
-
-* **`_resolve_single_item_then(app, item_info, status_msg, callback)`**
-  * **İşlevi:** Seçili öğe yerel diskteyse doğrudan, MTP cihazındaysa geçici klasöre çekip callback(path) çağırır.
-  * **Parametreler:**
-    * `item_info`: item_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `status_msg`: status_msg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `callback`: callback parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_collect_local_paths_for_multi(app, items, allowed_exts)`**
-  * **İşlevi:** Çoklu seçimdeki yerel dosya yollarını verilen uzantılara göre doğrular ve sıralı liste döndürür.
-  * **Parametreler:**
-    * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `allowed_exts`: allowed_exts parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_ask_open_pdf_after(parent, pdf_path, page_count, ask_preview)`**
-  * **İşlevi:** PDF oluşturulduktan sonra istenirse yerleşik PDF Okuyucu penceresinde açmayı önerir.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pdf_path`: pdf_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `page_count`: page_count parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_prompt_pdf_dest(parent, src_path, stem_fallback)`**
-  * **İşlevi:** Tek bir kaynak dosya için PDF kayıt konumu diyalogu açar.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `stem_fallback`: stem_fallback parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_docx_path_to_pdf_ui(parent, docx_path, dest_path, ask_preview)`**
-  * **İşlevi:** Verilen .docx dosyasını MS Word gerekmeden yüksek sadakatli aranabilir A4 PDF olarak kaydeder.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `docx_path`: docx_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_docx_item_to_pdf_ui(app, item_info)`**
-  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki .docx dosyasını PDF olarak kaydeder.
-  * **Parametreler:**
-    * `item_info`: item_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_md_path_to_pdf_ui(parent, md_path, dest_path, ask_preview)`**
-  * **İşlevi:** Verilen Markdown (.md/.markdown) dosyasını açık tema A4 PDF olarak kaydeder.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `md_path`: md_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_md_item_to_pdf_ui(app, item_info)`**
-  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki Markdown dosyasını PDF olarak kaydeder.
-  * **Parametreler:**
-    * `item_info`: item_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_html_path_to_pdf_ui(parent, html_path, dest_path, ask_preview)`**
-  * **İşlevi:** Verilen HTML (.html/.htm) dosyasını gömülü/göreli görselleriyle A4 PDF olarak kaydeder.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `html_path`: html_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_html_item_to_pdf_ui(app, item_info)`**
-  * **İşlevi:** Ana tabloda seçilen yerel veya MTP cihazındaki HTML dosyasını PDF olarak kaydeder.
-  * **Parametreler:**
-    * `item_info`: item_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_image_path_format_ui(parent, image_path, dest_path, ask_preview)`**
-  * **İşlevi:** Verilen görseli hedef uzantıya göre farklı görsel biçimine veya tek sayfa A4 PDF'e dönüştürür.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `image_path`: image_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_image_item_format_ui(app, item_info)`**
-  * **İşlevi:** Ana tabloda seçilen yerel veya MTP görselini farklı biçime veya PDF'e dönüştürür.
-  * **Parametreler:**
-    * `item_info`: item_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_image_path_to_txt_ocr_ui(parent, image_path, dest_path)`**
-  * **İşlevi:** Verilen görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt dosyasına kaydeder.
-  * **Parametreler:**
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `image_path`: image_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_image_item_to_txt_ocr_ui(app, item_info)`**
-  * **İşlevi:** Ana tabloda seçilen yerel veya MTP görselini OCR ile .txt dosyasına çevirir.
-  * **Parametreler:**
-    * `item_info`: item_info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`convert_images_items_to_pdf_ui(app, items, dest_path, ask_preview)`**
-  * **İşlevi:** Ana tabloda seçili birden fazla yerel görseli tek bir A4 PDF dosyasında birleştirir.
-  * **Parametreler:**
-    * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`merge_selected_pdf_items_ui(app, items, dest_path, ask_preview)`**
-  * **İşlevi:** Ana tabloda seçili birden fazla yerel PDF dosyasını tek bir PDF dosyasında birleştirir.
-  * **Parametreler:**
-    * `items`: items parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_image_viewer_ops_mixin.py](ib_image_viewer_ops_mixin.py)
-
-**Modül Tanımı:** Görsel İnceleyici için gezinme, yakınlaştırma, döndürme, aynalama ve dönüştürme/dışa aktarma Mixin'i.
-
-#### `ImageViewerOpsMixin` (Sınıf)
-
-ImageViewerDialog için gezinme, zoom/pan, dönüşüm ve farklı biçim/PDF/OCR dışa aktarım metotları.
-
-  * **`_default_export_stem(self)`**
-    * **İşlevi:** Dışa aktarma diyalogları için uzantısız temel dosya adını döndürür.
-
-  * **`_open_image_export_menu(self)`**
-    * **İşlevi:** Araç çubuğundaki Dönüştür düğmesi altında temalı biçim/PDF/OCR açılır menüsünü gösterir.
-
-  * **`export_current_image_as(self, dest_path)`**
-    * **İşlevi:** Aktif dönüşümlü görseli seçilen hedef görsel biçiminde (veya tek sayfa PDF) kaydeder.
-    * **Parametreler:**
-      * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`export_current_image_as_pdf(self, dest_path, ask_preview)`**
-    * **İşlevi:** Aktif dönüşümlü görseli tek sayfa A4 PDF olarak kaydeder; istenirse PDF Okuyucu'da açar.
-    * **Parametreler:**
-      * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `ask_preview`: ask_preview parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`export_current_image_ocr_txt(self, dest_path)`**
-    * **İşlevi:** Aktif dönüşümlü görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt olarak kaydeder.
-    * **Parametreler:**
-      * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_md_constants.py](ib_md_constants.py)
-
-**Modül Tanımı:** UI ve Tkinter bağımlılığı olmadan Markdown sabitleri (emoji haritası, uyarı stilleri ve başlık slugify).
-
-#### Bağımsız Fonksiyonlar
-
-* **`slugify_md_heading(text)`**
-  * **İşlevi:** Başlık metnini Markdown iç bağlantı (#anchor) kimliğine dönüştürür.
-  * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_converter_models.py](ib_converter_models.py)
-
-**Modül Tanımı:** CLI dosya dönüştürme sistemi için veri modelleri ve standart çıkış kodu sabitleri.
-
-#### `ConvertOptions` (Sınıf)
-
-Tekli ve toplu CLI dönüşümleri için ortak çalışma seçeneklerini taşır.
-
-#### `ConversionRoute` (Sınıf)
-
-Kaynak ve hedef uzantı arasındaki dönüşüm rotasını (tek veya çok adımlı) tanımlar.
-
-#### `ConversionTask` (Sınıf)
-
-Çalıştırılmaya hazır tek bir dönüşüm veya birleştirme görevini temsil eder.
-
-#### `ConversionResult` (Sınıf)
-
-Tek bir dönüşüm görevinin başarı durumunu, üretilen dosyalarını ve süre bilgisini taşır.
-
-#### `BatchSummary` (Sınıf)
-
-Toplu CLI dönüşüm çalıştırmasının toplulaştırılmış sonuç özetini taşır.
-
-
-
-
-
-
-#### Bağımsız Fonksiyonlar
-
-* **`normalize_ext(ext_or_path)`**
-  * **İşlevi:** Uzantı ('pdf', '.PDF') veya dosya yolunu küçük harfli noktalı uzantıya ('.pdf') normalize eder.
-  * **Parametreler:**
-    * `ext_or_path`: ext_or_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_converter_handlers_doc.py](ib_converter_handlers_doc.py)
-
-**Modül Tanımı:** UI'sız saf Python belge dönüştürücü sarmalayıcıları (DOCX, UDF, PDF, Markdown, HTML).
-
-#### Bağımsız Fonksiyonlar
-
-* **`handle_docx_to_pdf(src_path, dest_path, _options)`**
-  * **İşlevi:** Word (.docx) belgesini MS Word olmadan aranabilir A4 PDF dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_docx_to_udf(src_path, dest_path, _options)`**
-  * **İşlevi:** Word (.docx) belgesini imzasız UDF (.udf) dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_docx_to_html(src_path, dest_path, _options)`**
-  * **İşlevi:** Word (.docx) belgesini gömülü base64 görselli tek HTML dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_docx_to_md(src_path, dest_path)`**
-  * **İşlevi:** Word (.docx) belgesini Markdown (.md) dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_docx_to_txt(src_path, dest_path, _options)`**
-  * **İşlevi:** Word (.docx) belgesinin paragraf ve tablo düz metinlerini UTF-8 .txt olarak kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_docx_to_csv(src_path, dest_path, _options)`**
-  * **İşlevi:** Word (.docx) içindeki tabloları UTF-8 BOM CSV dosyalarına (tek/numaralı) aktarır.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_udf_to_pdf(src_path, dest_path, _options)`**
-  * **İşlevi:** UDF (.udf) belgesini doğrudan aranabilir A4 PDF dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_udf_to_docx(src_path, dest_path, _options)`**
-  * **İşlevi:** UDF (.udf) belgesini saf stdlib OOXML ile Word (.docx) dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_udf_to_html(src_path, dest_path, _options)`**
-  * **İşlevi:** UDF (.udf) belgesini A4 baskı CSS'li HTML dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_udf_to_md(src_path, dest_path, _options)`**
-  * **İşlevi:** UDF (.udf) belgesini Markdown (.md) dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_udf_to_txt(src_path, dest_path, _options)`**
-  * **İşlevi:** UDF (.udf) belgesinin düz metnini UTF-8 .txt dosyasına kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_udf_to_csv(src_path, dest_path, _options)`**
-  * **İşlevi:** UDF (.udf) içindeki tabloları UTF-8 BOM CSV dosyalarına (tek/numaralı) aktarır.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_pdf_to_txt(src_path, dest_path, options)`**
-  * **İşlevi:** PDF belgesinin metin içeriğini (--pages, --ocr, --ocr-auto destekli) UTF-8 .txt olarak kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_pdf_to_md(src_path, dest_path, options)`**
-  * **İşlevi:** PDF belgesini (--pages, --ocr, --ocr-auto destekli) Markdown (.md) dosyasına kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_pdf_to_images(src_path, dest_path, options)`**
-  * **İşlevi:** PDF sayfalarını (--pages, --dpi destekli) PNG/JPEG görsellerine (<ad>_s001.<ext>) dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_pdf_to_csv(src_path, dest_path, options)`**
-  * **İşlevi:** PDF sayfalarındaki tabloları (--pages, --table-index destekli) UTF-8 BOM CSV'ye aktarır.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_md_to_pdf(src_path, dest_path, _options)`**
-  * **İşlevi:** Markdown (.md/.markdown) dosyasını açık tema baskı CSS'iyle A4 PDF'e dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_md_to_html(src_path, dest_path, _options)`**
-  * **İşlevi:** Markdown (.md/.markdown) dosyasını tek HTML5 belgesine dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_md_to_txt(src_path, dest_path, _options)`**
-  * **İşlevi:** Markdown dosyasını biçim işaretlerini temizleyerek UTF-8 .txt olarak kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_html_to_pdf(src_path, dest_path, _options)`**
-  * **İşlevi:** HTML (.html/.htm) dosyasını base64 ve yerel görselleriyle A4 PDF'e dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_html_to_txt(src_path, dest_path, _options)`**
-  * **İşlevi:** HTML dosyasının görünür metnini UTF-8 .txt olarak kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_select_tables(tables, table_index)`**
-  * **İşlevi:** table_index ('all' veya 1-tabanlı numara) değerine göre dışa aktarılacak tabloları seçer.
-  * **Parametreler:**
-    * `tables`: tables parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `table_index`: table_index parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_resolve_pdf_page_indices(eng, pages_spec)`**
-  * **İşlevi:** PDF sayfa aralığı dizesini 0-tabanlı indeks listesine çevirir; boşsa tüm sayfaları döndürür.
-  * **Parametreler:**
-    * `eng`: eng parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pages_spec`: pages_spec parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_should_use_pdf_ocr(eng, options)`**
-  * **İşlevi:** ocr veya --ocr-auto (taralı PDF algılama) seçeneğine göre OCR gerekip gerekmediğini döndürür.
-  * **Parametreler:**
-    * `eng`: eng parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_ocr_pdf_pages_to_sections(eng, indices, dpi, lang)`**
-  * **İşlevi:** Belirtilen PDF sayfalarına Windows yerleşik OCR uygulayıp (sayfa_no, metin) listesi döndürür.
-  * **Parametreler:**
-    * `eng`: eng parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `indices`: indices parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dpi`: dpi parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `lang`: lang parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_txt_to_md(src_path, dest_path, _options)`**
-  * **İşlevi:** Düz metin (veya OCR .txt) dosyasını başlıklı temiz Markdown (.md) belgesine dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `_options`: _options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`build_redaction_options(options)`**
-  * **İşlevi:** ConvertOptions içindeki KVKK ayarlarından RedactionOptions nesnesi oluşturur.
-  * **Parametreler:**
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_load_udf_doc(src_path, include_rich, options)`**
-  * **İşlevi:** UDF belgesini ayrıştırır; --kvkk-mask aktifse redakte edilmiş kopyayı ve maskeleme sayısını döndürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `include_rich`: include_rich parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_kvkk_msg(base_msg, options, count)`**
-  * **İşlevi:** KVKK maskeleme aktifse sonuç mesajına maskeleme sayısını ekler.
-  * **Parametreler:**
-    * `base_msg`: base_msg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `count`: count parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_kvkk_route(base_route, options)`**
-  * **İşlevi:** KVKK maskeleme aktifse rota etiketine '(KVKK)' ekler.
-  * **Parametreler:**
-    * `base_route`: base_route parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_pdf_to_pdf(src_path, dest_path, options)`**
-  * **İşlevi:** PDF sayfa bölme (--pages) ve/veya fiziksel KVKK maskeleme (--kvkk-mask) işlemini uygular.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_converter_handlers_data.py](ib_converter_handlers_data.py)
-
-**Modül Tanımı:** UI'sız saf Python veri/görsel dönüştürücü sarmalayıcıları (JSON, JSONL/NDJSON, Görseller).
-
-#### Bağımsız Fonksiyonlar
-
-* **`handle_json_to_csv(src_path, dest_path, options)`**
-  * **İşlevi:** JSON/JSONL/NDJSON içindeki nesne dizisini Excel uyumlu UTF-8 BOM CSV dosyasına dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_json_to_json(src_path, dest_path, options)`**
-  * **İşlevi:** JSON/JSONL dosyasını biçimlendirir, sıkıştırır veya onararak atomik biçimde kaydeder.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_image_to_image(src_path, dest_path, options)`**
-  * **İşlevi:** Görsel dosyasını hedef görsel biçimine dönüştürür.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_image_to_pdf(src_path, dest_path, options)`**
-  * **İşlevi:** Tek bir görsel dosyasını tek sayfa A4 (veya özgün boyut) PDF dosyasına çevirir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`handle_image_to_txt(src_path, dest_path, options)`**
-  * **İşlevi:** Görsel üzerindeki yazıları Windows yerleşik Türkçe OCR ile UTF-8 .txt dosyasına aktarır.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_converter_registry.py](ib_converter_registry.py)
-
-**Modül Tanımı:** Merkezi (kaynak_uzantı, hedef_uzantı) CLI dönüşüm kayıt defteri ve tekli çevrim yönlendiricisi.
-
-#### `ConverterEntry` (Sınıf)
-
-Kayıtlı tek bir (src_ext, dst_ext) dönüştürücü tanımını tutar.
-
-#### `ConverterRegistry` (Sınıf)
-
-Desteklenen tüm dosya dönüşüm çiftlerini yönetir ve uzantıya göre doğru motoru çağırır.
-
-  * **`resolve_route(self, src_ext, dst_ext, options, max_hops)`**
-    * **İşlevi:** Kaynak ve hedef uzantı arasında doğrudan veya BFS tabanlı en kısa dönüşüm rotasını çözer.
-    * **Parametreler:**
-      * `src_ext`: src_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `dst_ext`: dst_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `max_hops`: max_hops parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`convert_with_route(self, src_path, dest_path, route, options)`**
-    * **İşlevi:** Çözümlenmiş tek veya çok adımlı dönüşüm rotasını geçici ara klasör temizliğiyle yürütür.
-    * **Parametreler:**
-      * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `route`: route parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`get_supported_targets(self, src_ext, include_chained)`**
-    * **İşlevi:** Verilen kaynak uzantı için doğrudan (ve istenirse BFS zincirli) hedef uzantıları döndürür.
-    * **Parametreler:**
-      * `src_ext`: src_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-      * `include_chained`: include_chained parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-  * **`describe_formats(self, from_exts)`**
-    * **İşlevi:** Doğrudan, zincirli, çoktan-teke dönüşüm rotalarını ve özel CLI bayraklarını sözlük olarak döndürür.
-    * **Parametreler:**
-      * `from_exts`: from_exts parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-#### Bağımsız Fonksiyonlar
-
-* **`build_default_registry()`**
-  * **İşlevi:** Projenin tüm doğrudan (Bölüm 1-A + 1-B) dönüştürücüleriyle dolu varsayılan kayıt defterini üretir.
-
-* **`get_default_registry()`**
-  * **İşlevi:** Tekil varsayılan ConverterRegistry örneğini döndürür.
-
-* **`_fmt_ext(ext)`**
-  * **İşlevi:** Uzantıyı rota gösterimi için büyük harfli kısa etikete (.pdf -> PDF) çevirir.
-  * **Parametreler:**
-    * `ext`: ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_describe_direct_route(src_ext, dst_ext, options)`**
-  * **İşlevi:** Doğrudan dönüşüm adımının kullanıcı dostu rota açıklamasını üretir.
-  * **Parametreler:**
-    * `src_ext`: src_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `dst_ext`: dst_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_describe_multi_route(steps, options)`**
-  * **İşlevi:** Çok adımlı rota tuple'ından okunaklı zincir metni (ör. PNG -> [OCR] -> TXT -> MD) üretir.
-  * **Parametreler:**
-    * `steps`: steps parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
-
-
----
-
-### [ib_converter_cli.py](ib_converter_cli.py)
-
-**Modül Tanımı:** Intelligent Backup tekli CLI dosya dönüştürme komutu ('convert') ayrıştırıcısı ve çalıştırıcısı.
-
-#### Bağımsız Fonksiyonlar
-
-* **`parse_convert_args(argv)`**
-  * **İşlevi:** 'convert' alt komutu argümanlarını (tekli, toplu, zincirli ve format-özel bayraklar) ayrıştırır.
-  * **Parametreler:**
-    * `argv`: argv parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`resolve_single_target_path(src_path, target_arg, to_ext)`**
-  * **İşlevi:** Kaynak dosya, opsiyonel hedef yol ve --to uzantısından kesin (hedef_yol, hedef_uzantı) çiftini üretir.
-  * **Parametreler:**
-    * `src_path`: src_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `target_arg`: target_arg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `to_ext`: to_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`run_convert_cli(argv)`**
-  * **İşlevi:** 'convert' CLI komutunu UI ve kilit yüklemeden çalıştırır ve standart çıkış kodu (0/1/2) döndürür.
-  * **Parametreler:**
-    * `argv`: argv parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_format_outputs_desc(outputs)`**
-  * **İşlevi:** Çıktı dosya listesini konsolda okunaklı kısa metne çevirir.
-  * **Parametreler:**
-    * `outputs`: outputs parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`parse_resize_arg(raw)`**
-  * **İşlevi:** '--resize WxH' değerini (genişlik, yükseklik) tuple'ına çevirir; boşsa None döndürür.
-  * **Parametreler:**
-    * `raw`: raw parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_build_options_from_args(args)`**
-  * **İşlevi:** Ayrıştırılmış CLI argümanlarını doğrulayarak ConvertOptions nesnesine dönüştürür.
-  * **Parametreler:**
-    * `args`: args parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_parse_redact_custom(raw_list)`**
-  * **İşlevi:** redact-custom değerlerini virgül/noktalı virgülle ayırıp tekilleştirilmiş tuple döndürür.
-  * **Parametreler:**
-    * `raw_list`: raw_list parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`format_supported_formats_table(info)`**
-  * **İşlevi:** Desteklenen doğrudan/zincirli dönüşüm rotalarını ve bayrakları okunaklı Türkçe tablo olarak biçimlendirir.
-  * **Parametreler:**
-    * `info`: info parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`build_json_report_payload(summary, exit_code, options, errors)`**
-  * **İşlevi:** Toplu dönüşüm sonucu ve çıkış kodundan otomasyon dostu JSON rapor sözlüğü üretir.
-  * **Parametreler:**
-    * `summary`: summary parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `exit_code`: exit_code parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `errors`: errors parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`emit_json_report(payload, target)`**
-  * **İşlevi:** JSON rapor sözlüğünü stdout'a ('-') veya UTF-8 dosyaya yazar; hata olursa metnini döndürür.
-  * **Parametreler:**
-    * `payload`: payload parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `target`: target parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_print_progress_line(done, total, res, quiet, verbose)`**
-  * **İşlevi:** Tekil dönüşüm sonucunu [i/N] ilerleme önekiyle konsola yazdırır.
-  * **Parametreler:**
-    * `done`: done parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `total`: total parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `res`: res parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `quiet`: quiet parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `verbose`: verbose parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_converter_batch.py](ib_converter_batch.py)
-
-**Modül Tanımı:** Toplu (batch) dosya çevrimi, wildcard genişletme, hiyerarşi koruma, çoktan-teke birleştirme ve çakışma yönetimi.
-
-#### `PlannedOperation` (Sınıf)
-
-Çalıştırılmaya veya --dry-run ile önizlenmeye hazır tekil/çoktan-teke dönüşüm planı.
-
-#### Bağımsız Fonksiyonlar
-
-* **`_same_abs_path(path_a, path_b)`**
-  * **İşlevi:** İki yolun aynı fiziksel dosyayı gösterip göstermediğini kontrol eder.
-  * **Parametreler:**
-    * `path_a`: path_a parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `path_b`: path_b parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_is_dir_like_target(raw_target)`**
-  * **İşlevi:** Hedef dizenin bir klasör yolunu ifade edip etmediğini uzantı ve ayraçlardan belirler.
-  * **Parametreler:**
-    * `raw_target`: raw_target parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_parse_from_filter(from_ext)`**
-  * **İşlevi:** from filtresindeki tek veya virgülle ayrılmış uzantıları normalize edilmiş kümeye dönüştürür.
-  * **Parametreler:**
-    * `from_ext`: from_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_wildcard_base_root(pattern)`**
-  * **İşlevi:** Joker karakter içeren bir yol deseninin sabit üst klasör kökünü döndürür.
-  * **Parametreler:**
-    * `pattern`: pattern parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`split_cli_paths_and_target(paths, output_arg, to_ext)`**
-  * **İşlevi:** Konumsal CLI yol listesini (kaynak_girdileri, hedef_argümanı) ikilisine ayrıştırır.
-  * **Parametreler:**
-    * `paths`: paths parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `output_arg`: output_arg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `to_ext`: to_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`expand_source_inputs(raw_sources, from_ext, recursive, registry, target_ext)`**
-  * **İşlevi:** Dosya, klasör ve wildcard desenlerini Windows uyumlu biçimde (dosya_yolu, kök_dizin) listesine açar.
-  * **Parametreler:**
-    * `raw_sources`: raw_sources parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `from_ext`: from_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `recursive`: recursive parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `registry`: registry parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `target_ext`: target_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`resolve_conflict_path(dest_path, on_conflict, reserved_paths)`**
-  * **İşlevi:** Hedef dosya çakışmasını rename/skip/overwrite politikasına göre çözer.
-  * **Parametreler:**
-    * `dest_path`: dest_path parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `on_conflict`: on_conflict parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `reserved_paths`: reserved_paths parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`plan_batch_operations(raw_sources, target_arg, to_ext, from_ext, recursive, on_conflict, registry)`**
-  * **İşlevi:** Kaynak ve hedef girdilerden doğrulanmış dönüşüm/birleştirme plan listesi üretir.
-  * **Parametreler:**
-    * `raw_sources`: raw_sources parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `target_arg`: target_arg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `to_ext`: to_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `from_ext`: from_ext parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `recursive`: recursive parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `on_conflict`: on_conflict parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `registry`: registry parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_run_many_to_one(op, options)`**
-  * **İşlevi:** Çoklu görsel veya çoklu PDF dosyalarını tek hedef PDF'te (gerekirse atomik) birleştirir.
-  * **Parametreler:**
-    * `op`: op parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_run_single_with_atomic_guard(op, options, reg)`**
-  * **İşlevi:** Tekli dönüşümü çalıştırır; kaynak=hedef OVERWRITE durumunda geçici dosya ile atomik değiştirir.
-  * **Parametreler:**
-    * `op`: op parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `reg`: reg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`execute_batch_operations(operations, options, registry)`**
-  * **İşlevi:** Planlanan dönüşüm/birleştirme işlemlerini (--dry-run ve çakışma aksiyonlarına uyarak) yürütür.
-  * **Parametreler:**
-    * `operations`: operations parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `registry`: registry parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_needs_serial_lock(op, options)`**
-  * **İşlevi:** Windows WinRT OCR veya iş parçacığına duyarlı görevler için seri kilit gerekip gerekmediğini döndürür.
-  * **Parametreler:**
-    * `op`: op parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_execute_single_operation(op, options, reg)`**
-  * **İşlevi:** Tek bir planlanmış dönüşüm görevini hata izolasyonu ve OCR seri kilidiyle çalıştırır.
-  * **Parametreler:**
-    * `op`: op parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `options`: options parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `reg`: reg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
-
----
-
-### [ib_cli_main.py](ib_cli_main.py)
-
-**Modül Tanımı:** Intelligent Backup GUI'siz dosya dönüştürme CLI giriş noktası (ibc.bat / ibc.exe).
-
-#### Bağımsız Fonksiyonlar
-
-* **`main(argv)`**
-  * **İşlevi:** Komut satırı argümanlarını tkinter/SingleInstanceLock yüklemeden convert motoruna iletir.
-  * **Parametreler:**
-    * `argv`: argv parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
----
-
-### [ib_settings_defaults_tab.py](ib_settings_defaults_tab.py)
-
-**Modül Tanımı:** Ayarlar penceresi 'Ön Değerler' sekmesi ve UDF kenar boşluğu ayar yardımcıları.
-
-#### Bağımsız Fonksiyonlar
-
-* **`parse_udf_min_left_margin_cm(raw_val, default)`**
-  * **İşlevi:** Virgül veya nokta içeren cm değerini güvenli [0.0, 6.0] aralığına dönüştürür.
-  * **Parametreler:**
-    * `raw_val`: raw_val parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `default`: default parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`format_cm_value(val)`**
-  * **İşlevi:** Santimetre değerini gereksiz sıfırlar olmadan kısa biçimde döndürür.
-  * **Parametreler:**
-    * `val`: val parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`load_udf_min_left_margin_cm(db, fallback_obj)`**
-  * **İşlevi:** UDF minimum sol kenar boşluğu eşiğini veritabanından veya ana pencereden okur.
-  * **Parametreler:**
-    * `db`: db parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `fallback_obj`: fallback_obj parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`save_udf_min_left_margin_cm(db, value_cm)`**
-  * **İşlevi:** UDF minimum sol kenar boşluğu eşiğini güvenli aralığa sıkıştırıp veritabanına kaydeder.
-  * **Parametreler:**
-    * `db`: db parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `value_cm`: value_cm parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`build_defaults_tab(dialog, parent)`**
-  * **İşlevi:** Ayarlar penceresinin 'Ön Değerler' sekmesindeki UDF kenar boşluğu ayarlarını oluşturur.
-  * **Parametreler:**
-    * `dialog`: dialog parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `parent`: parent parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_udf_justify.py](ib_udf_justify.py)
-
-**Modül Tanımı:** Tk Text üzerinde UDF iki yana yaslı (justify) paragraflar için yaklaşık satır boşluk dağıtımı ve şeffaf arama yardımcıları.
-
-#### Bağımsız Fonksiyonlar
-
-* **`strip_justify_spacers(text)`**
-  * **İşlevi:** Metindeki iki yana yaslama amaçlı ince/kıl boşluk karakterlerini temizler.
-  * **Parametreler:**
-    * `text`: text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`find_matches_ignoring_spacers(raw_text, query, find_fn, **kw)`**
-  * **İşlevi:** Arama işlemini yaslama boşluklarını yok sayarak çalıştırır ve ham metin ofsetleriyle döndürür.
-  * **Parametreler:**
-    * `raw_text`: raw_text parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `query`: query parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `find_fn`: find_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `kw`: kw parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`apply_pattern_highlight_ignoring_spacers(text_widget, pattern, tag_name, is_light_bg)`**
-  * **İşlevi:** Derlenmiş regex desenini yaslama boşluklarını yok sayarak Tk Text bileşeninde vurgular.
-  * **Parametreler:**
-    * `text_widget`: text_widget parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `pattern`: pattern parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `tag_name`: tag_name parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_light_bg`: is_light_bg parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`justify_paragraph_runs(tb, runs, base_font_size, avail_px, font_cache, first_line_indent_px)`**
-  * **İşlevi:** İki yana yaslı (Alignment=3) paragrafta son satır dışındaki satırlara ince boşluk dağıtır.
-  * **Parametreler:**
-    * `tb`: tb parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `runs`: runs parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `base_font_size`: base_font_size parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `avail_px`: avail_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `font_cache`: font_cache parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `first_line_indent_px`: first_line_indent_px parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_udf_preview_helper.py](ib_udf_preview_helper.py)
-
-**Modül Tanımı:** Ana ekran ve Gelişmiş Arama ön izleme panelleri için zengin UDF (.udf) çizim yardımcısı.
-
-#### Bağımsız Fonksiyonlar
-
-* **`render_udf_preview(renderer, source, item_data, highlight_pattern, full_view_callback, req_id)`**
-  * **İşlevi:** UDF (.udf) belgesini boyutuna göre senkron veya arka planda zengin UDF motoruyla ön izler.
-  * **Parametreler:**
-    * `renderer`: renderer parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `source`: source parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `item_data`: item_data parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `highlight_pattern`: highlight_pattern parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `full_view_callback`: full_view_callback parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `req_id`: req_id parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`_compute_preview_a4_metrics(renderer, doc)`**
-  * **İşlevi:** Ön izleme alanı genişliği ve DPI ölçeğine göre ortalanmış A4 kağıt ve kenar boşluğu metriklerini hesaplar.
-  * **Parametreler:**
-    * `renderer`: renderer parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `doc`: doc parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_file_delete_dialog.py](ib_file_delete_dialog.py)
-
-**Modül Tanımı:** Ana ekranda dosya(lar) silinmeden önce gösterilen dikkat çekici onay penceresi.
-
-#### Bağımsız Fonksiyonlar
-
-* **`_resolve_item_size_bytes(item, is_local, local_dir, resolve_path_fn)`**
-  * **İşlevi:** Dosya öğesinden sayısal size_bytes, sayısal size veya yerel disk üzerinden bayt boyutunu okur.
-  * **Parametreler:**
-    * `item`: item parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `is_local`: is_local parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `local_dir`: local_dir parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `resolve_path_fn`: resolve_path_fn parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
----
-
-### [ib_menu_presets.py](ib_menu_presets.py)
-
-**Modül Tanımı:** Kurulum paketiyle dağıtılan yerleşik menü kullanım paketlerini (ib_menu_presets/) tarayan ve doğrulayan modül.
-
-#### `BundledMenuPreset` (Sınıf)
-
-ib_menu_presets klasöründen yüklenmiş, SHA-256 doğrulamalı tek bir kullanım paketi tanımı.
-
-#### `MenuPresetRegistry` (Sınıf)
-
-Yerleşik kullanım paketlerini tarayıp bellek içinde önbellekleyen kayıt yöneticisi.
-
-
-#### Bağımsız Fonksiyonlar
-
-* **`get_bundled_presets_dirs(extra_dirs)`**
-  * **İşlevi:** Yerleşik menü paketlerinin aranacağı mevcut dizinleri öncelik sırasıyla (tekrarsız) döndürür.
-  * **Parametreler:**
-    * `extra_dirs`: extra_dirs parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-* **`load_bundled_presets(catalog, search_dirs)`**
-  * **İşlevi:** Belirtilen katalog ve dizinler için yeni bir MenuPresetRegistry örneği yükleyip döndürür.
-  * **Parametreler:**
-    * `catalog`: catalog parametre işlevi. [AÇIKLAMA BEKLİYOR]
-    * `search_dirs`: search_dirs parametre işlevi. [AÇIKLAMA BEKLİYOR]
-
-
 
 ---
