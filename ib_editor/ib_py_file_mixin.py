@@ -89,6 +89,8 @@ class PyEditorFileMixin:
             self._schedule_rehighlight()
         if hasattr(self, "_schedule_syntax_check"):
             self._schedule_syntax_check()
+        if hasattr(self, "schedule_fold_refresh"):
+            self.schedule_fold_refresh()
         if getattr(self, "live_diff_enabled", False) and hasattr(self, "refresh_live_diff_highlights"):
             if not hasattr(self, "_live_diff_debouncer"):
                 from ib_ui.explorer.ib_window_utils import Debouncer

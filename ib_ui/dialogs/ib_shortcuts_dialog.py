@@ -32,7 +32,7 @@ class ShortcutsDialog(ctk.CTkToplevel):
         ("Ctrl + Shift + Q", "Ana Pencere", "Geniş Ön İzleme modunu açar/kapatır (ağaç, filtre, yer imi ve rozetleri gizler)."),
         ("Space / Shift+Space", "Geniş Ön İzleme", "Odağı tablodan çıkarmadan sağdaki ön izlemeyi sayfa sayfa kaydırır."),
         ("Shift+PgUp/PgDn / Ctrl+↑↓", "Sağ Tablo", "Odağı tablodan çıkarmadan açık ön izleme içeriğini kaydırır."),
-        ("ESC (Geniş Ön İzleme)", "Ana Pencere", "Geniş Ön İzleme modundan çıkar ve normal düzeni geri yükler."),
+        ("ESC (Ön İzleme / Geniş)", "Ana Pencere", "Açık olan Geniş Ön İzleme modunu veya sağ Hızlı Ön İzleme panelini kapatır."),
         ("Ctrl + F", "Ana Pencere", "Sağ tablonun üstündeki hızlı klasör içi filtre kutusuna odaklanır."),
         ("Ctrl + Shift + F", "Ana Pencere", "Disk ve USB ortamları için bağımsız Gelişmiş Arama penceresini açar."),
         ("Ctrl + T / Ctrl + W", "Ana Pencere", "Yeni klasör sekmesi açar veya aktif sekmeyi kapatır."),

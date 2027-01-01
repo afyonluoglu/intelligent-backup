@@ -8,6 +8,7 @@ from ib_editor.ib_py_diagnostics import PyDiagnosticsMixin
 from ib_editor.ib_py_editor_ops import PyEditorOpsMixin
 from ib_editor.ib_py_file_mixin import PyEditorFileMixin
 from ib_editor.ib_py_findbar_mixin import PyEditorFindBarMixin
+from ib_editor.ib_py_folding_mixin import PyEditorFoldingMixin
 from ib_editor.ib_py_formatter import PyFormatterMixin
 from ib_editor.ib_py_goto_mixin import PyEditorGotoMixin
 from ib_editor.ib_py_menu_mixin import PyEditorMenuMixin
@@ -52,7 +53,7 @@ class PyEditorDialog(
     ctk.CTkToplevel, PyEditorToolbarMixin, PyEditorFindBarMixin, PyEditorFileMixin,
     PyEditorOpsMixin, PyDiagnosticsMixin, PyFormatterMixin, PyBackupIntegrationMixin,
     PyEditorMenuMixin, PyRunnerControllerMixin, PyEditorTabsMixin, PyEditorGotoMixin,
-    ViewerBaseMixin,
+    PyEditorFoldingMixin, ViewerBaseMixin,
 ):
     """Python dosyalarını satır numaralı, sözdizimi renkli görüntüleyen ve bağlam korumalı düzenleme sunan pencere."""
 
@@ -104,6 +105,7 @@ class PyEditorDialog(
         self._init_backup_integration_state()
         self._init_tabs_state()
         self._init_goto_state()
+        self._init_folding_state()
 
         self.font_size = load_saved_font_size(self.db, "code_viewer_font_size", default=13, min_size=9, max_size=24)
         self.wrap_enabled = False
@@ -210,6 +212,7 @@ class PyEditorDialog(
         )
         self.h_scroll.config(command=self.code_text.xview)
         self.gutter.bind("<MouseWheel>", lambda e: self.code_text.yview_scroll(int(-1 * (e.delta / 120)), "units"))
+        self._bind_folding_gutter_events()
 
         self.context_menu = Menu(
             self, tearoff=0, background="#333842", foreground="white",
@@ -442,13 +445,7 @@ class PyEditorDialog(
             first_frac = self.code_text.yview()[0]
         except tk.TclError:
             first_frac = 0.0
-        nums = "\n".join(str(i) for i in range(1, max(2, target_lines + 1)))
-        self.gutter.configure(state="normal", width=max(4, len(str(target_lines)) + 2))
-        self.gutter.delete("1.0", "end")
-        self.gutter.insert("1.0", nums)
-        self.gutter.tag_configure("right", justify="right")
-        self.gutter.tag_add("right", "1.0", "end")
-        self.gutter.configure(state="disabled")
+        self._render_gutter_with_folds(target_lines)
         self.gutter.yview_moveto(first_frac)
         self._gutter_line_count = target_lines
         self._apply_gutter_error_marker()
@@ -473,6 +470,7 @@ class PyEditorDialog(
             self._suppress_modified = False
 
         self._update_gutter(force=True)
+        self.refresh_fold_regions(preserve_folded=False)
         self.run_syntax_check()
         self._update_cursor_status()
 
@@ -485,12 +483,16 @@ class PyEditorDialog(
         """Kod alanı kaydırıldığında dikey scrollbar, satır numarası sütunu ve büyük dosya renklendirmesini senkronize eder."""
         self.v_scroll.set(first, last)
         self.gutter.yview_moveto(first)
+        if hasattr(self, "_refresh_fold_badges"):
+            self._refresh_fold_badges()
         if self.line_count >= self._large_file_line_threshold:
             self._schedule_rehighlight(delay_ms=150)
 
     def _sync_xscroll(self, first, last):
         """Kod alanı yatay kaydırıldığında yatay scrollbar ile dikey satır uzunluğu kılavuz çizgisini senkronize eder."""
         self.h_scroll.set(first, last)
+        if hasattr(self, "_refresh_fold_badges"):
+            self._refresh_fold_badges()
         if hasattr(self, "_update_line_guide_ruler"):
             self._update_line_guide_ruler()
 
@@ -499,6 +501,13 @@ class PyEditorDialog(
         pos = self.code_text.index("insert").split(".")
         line_no = pos[0] if pos else "1"
         col_no = str(int(pos[1]) + 1) if len(pos) > 1 else "1"
+        try:
+            ln_int = int(line_no)
+            if hasattr(self, "_is_line_hidden_by_fold") and self._is_line_hidden_by_fold(ln_int):
+                self.ensure_line_visible(ln_int)
+                self.code_text.see(f"{ln_int}.0")
+        except (ValueError, tk.TclError):
+            pass
         self.code_text.tag_remove("active_line", "1.0", "end")
         self.code_text.tag_add("active_line", f"{line_no}.0", f"{line_no}.0 lineend+1c")
         if hasattr(self, "_highlight_matching_bracket"):
@@ -586,7 +595,7 @@ class PyEditorDialog(
 
     def destroy(self):
         """Pencere doğrudan yok edilirken bekleyen renklendirme, sözdizimi ve konsol zamanlayıcılarını iptal eder."""
-        for attr in ("_rehighlight_after_id", "_syntax_check_after_id", "_runner_poll_after_id"):
+        for attr in ("_rehighlight_after_id", "_syntax_check_after_id", "_runner_poll_after_id", "_fold_refresh_after_id", "_goto_tooltip_after_id"):
             job_id = getattr(self, attr, None)
             if job_id is not None:
                 try:
@@ -594,4 +603,8 @@ class PyEditorDialog(
                 except tk.TclError:
                     pass
                 setattr(self, attr, None)
+        if hasattr(self, "_hide_goto_tooltip"):
+            self._hide_goto_tooltip()
+        if hasattr(self, "_clear_all_fold_badges"):
+            self._clear_all_fold_badges()
         super().destroy()

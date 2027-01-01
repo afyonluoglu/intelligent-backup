@@ -324,6 +324,7 @@ class PyEditorMenuMixin:
         self.bind("<Control-Shift-Tab>", lambda _e=None: self.cycle_tab(-1))
         self.bind("<KeyRelease-Control_L>", self._clear_goto_hover)
         self.bind("<KeyRelease-Control_R>", self._clear_goto_hover)
+        self.bind("<KeyPress>", self._handle_fold_keypress, add="+")
         self.bind("<FocusIn>", self._on_window_focus_in)
         self.bind("<Control-MouseWheel>", self._on_ctrl_mousewheel)
         self.bind("<F3>", lambda _e=None: (self.find_next(), "break")[1])
@@ -342,6 +343,8 @@ class PyEditorMenuMixin:
         _gbind(("<Control-f>", "<Control-F>"), "py.edit.find", lambda _e=None: self._focus_search())
         _gbind(("<Control-h>", "<Control-H>"), "py.edit.replace", lambda _e=None: self.toggle_replace_bar())
         _gbind(("<Control-Shift-o>", "<Control-Shift-O>"), "py.view.outline", lambda _e=None: self.toggle_outline_panel())
+        _gbind(("<Control-Shift-8>", "<Control-Shift-parenleft>"), "py.view.fold.collapse", lambda _e=None: self.fold_current_block())
+        _gbind(("<Control-Shift-9>", "<Control-Shift-parenright>"), "py.view.fold.expand", lambda _e=None: self.unfold_current_block())
         _gbind(("<Control-Shift-f>", "<Control-Shift-F>"), "py.edit.format", self.format_or_clean_code)
         _gbind(("<Control-Shift-c>", "<Control-Shift-C>"), "py.edit.copy_rich", lambda _e=None: self.copy_rich_code_for_word())
         _gbind(("<Control-Shift-d>", "<Control-Shift-D>"), "py.backup.live_diff", lambda _e=None: self._on_live_diff_shortcut())
@@ -364,15 +367,22 @@ class PyEditorMenuMixin:
     def apply_editor_font_size(self):
         """Kod alanı, satır numaraları, konsol, Outline paneli ve durum çubuğunun yazı tipini tek boyutta eşitler."""
         sz = self.font_size
+        search_bold_font = ("Consolas", sz, "bold")
         self.code_text.configure(font=("Consolas", sz))
+        for _tag in ("search_match", "search_current", "search_active"):
+            self.code_text.tag_configure(_tag, font=search_bold_font)
         for tab in getattr(self, "_tabs", []):
             tw = tab.get("text_widget")
             if tw is not None and tw is not self.code_text:
                 try:
                     tw.configure(font=("Consolas", sz))
+                    for _tag in ("search_match", "search_current", "search_active"):
+                        tw.tag_configure(_tag, font=search_bold_font)
                 except tk.TclError:
                     pass
         self.gutter.configure(font=("Consolas", sz))
+        for _tag in ("fold_marker_open", "fold_marker_closed"):
+            self.gutter.tag_configure(_tag, font=search_bold_font)
         if hasattr(self, "console_panel") and hasattr(self.console_panel, "set_font_size"):
             self.console_panel.set_font_size(sz)
         if hasattr(self, "outline_listbox"):
@@ -394,3 +404,5 @@ class PyEditorMenuMixin:
                 getattr(self, attr).configure(font=fnt)
         if hasattr(self, "_update_line_guide_ruler"):
             self._update_line_guide_ruler()
+        if hasattr(self, "_refresh_fold_badges"):
+            self._refresh_fold_badges()

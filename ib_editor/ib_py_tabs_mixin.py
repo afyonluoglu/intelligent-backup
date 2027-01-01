@@ -98,16 +98,21 @@ class PyEditorTabsMixin:
             yscrollcommand=self._sync_yscroll,
             xscrollcommand=self._sync_xscroll,
         )
-        txt.tag_configure("search_match", background="#613214", foreground="#ffffff")
-        txt.tag_configure("search_current", background="#a35d00", foreground="#ffffff")
+        search_bold_font = ("Consolas", self.font_size, "bold")
+        txt.tag_configure("search_match", background="#1565c0", foreground="#ffffff", font=search_bold_font)
+        txt.tag_configure("search_current", background="#2979ff", foreground="#ffffff", font=search_bold_font)
+        txt.tag_configure("search_active", background="#2979ff", foreground="#ffffff", font=search_bold_font)
         txt.tag_configure("active_line", background="#262930")
         txt.tag_configure("syntax_error_line", background="#4d1f24", underline=True)
         txt.tag_configure("line_guide_overflow", background="#2d261c")
+        setup_python_syntax_tags(txt)
         txt.tag_lower("active_line")
         txt.tag_raise("line_guide_overflow")
         txt.tag_raise("syntax_error_line")
+        txt.tag_raise("search_match")
+        txt.tag_raise("search_current")
+        txt.tag_raise("search_active")
         txt.tag_raise("sel")
-        setup_python_syntax_tags(txt)
 
         txt.bind("<Key>", self._on_code_key)
         txt.bind("<<Modified>>", self._on_text_modified)
@@ -127,7 +132,7 @@ class PyEditorTabsMixin:
         txt.bind("<Button-1>", lambda _e: self.after(10, self._update_cursor_status))
         txt.bind("<KeyRelease>", lambda _e: self._update_cursor_status())
         txt.bind("<Button-3>", self.show_context_menu)
-        txt.bind("<Configure>", lambda _e: self._update_line_guide_ruler(), add="+")
+        txt.bind("<Configure>", lambda _e: (self._update_line_guide_ruler(), self._refresh_fold_badges() if hasattr(self, "_refresh_fold_badges") else None), add="+")
 
         prev_code_text = getattr(self, "code_text", None)
         self.code_text = txt
@@ -171,6 +176,7 @@ class PyEditorTabsMixin:
             "insert_idx": "1.0",
             "live_diff_enabled": False,
             "_backup_version_entry": None,
+            "folded_lines": set(),
         }
 
     def _register_initial_tab(self):
@@ -215,6 +221,7 @@ class PyEditorTabsMixin:
         tab["_last_prompted_external_sig"] = getattr(self, "_last_prompted_external_sig", None)
         tab["live_diff_enabled"] = bool(getattr(self, "live_diff_enabled", False))
         tab["_backup_version_entry"] = getattr(self, "_backup_version_entry", None)
+        tab["folded_lines"] = set(getattr(self, "_folded_lines", set()))
         try:
             tab["yview_first"] = float(self.code_text.yview()[0])
             tab["xview_first"] = float(self.code_text.xview()[0])
@@ -271,6 +278,8 @@ class PyEditorTabsMixin:
                 self.console_panel.config_bar.cwd_var.set(fdir)
 
         self._update_gutter(force=True)
+        if hasattr(self, "_restore_tab_folding_state"):
+            self._restore_tab_folding_state(tab.get("folded_lines", set()))
         self._refresh_mode_ui()
         if hasattr(self, "run_syntax_check"):
             self.run_syntax_check()
@@ -350,6 +359,8 @@ class PyEditorTabsMixin:
             self.code_text.edit_modified(False)
             self._suppress_modified = False
         self._update_gutter(force=True)
+        if hasattr(self, "_restore_tab_folding_state"):
+            self._restore_tab_folding_state(tab.get("folded_lines", set()))
         self._update_cursor_status()
         self.refresh_tab_bar()
         return tab["id"]

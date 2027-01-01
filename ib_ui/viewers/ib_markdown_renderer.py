@@ -25,11 +25,13 @@ from ib_ui.viewers.ib_md_render_utils import (
     _setup_markdown_tags,
 )
 
+_MD_URL_PART = r"(?:[^()\n]|\([^()\n]*\))+"
+
 INLINE_PATTERN = re.compile(
     r"(\\[\\`*_{}\[\]()#+\-.!~])"
     r"|(`[^`]+`)"
-    r"|(!\[[^\]]*\]\([^)]+\))"
-    r"|(\[[^\]]+\]\([^)]+\))"
+    rf"|(!\[[^\]]*\]\({_MD_URL_PART}\))"
+    rf"|(\[[^\]]+\]\({_MD_URL_PART}\))"
     r"|(\[[^\]]+\]\[[^\]]+\])"
     r"|(\[\^[^\]]+\])"
     r"|((?<!\*)\*\*\*(?!\s)(?:(?!\*\*\*|<|>)[^\n])+(?<!\s)\*\*\*(?!\*)|(?<!\w)___(?!\s)[^_\n<>]+(?<!\s)___(?!\w))"
@@ -83,7 +85,7 @@ def _insert_inline(tb, text, base_tags, refs, anchors, dyn_counter, base_dir=Non
         elif m.group(2):  # `inline code`
             tb.insert("end", f" {tok[1:-1]} ", tuple(base_tags) + ("md_code_inline",))
         elif m.group(3):  # ![alt](url)
-            inner = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", tok)
+            inner = re.match(rf"!\[([^\]]*)\]\(({_MD_URL_PART})\)", tok)
             alt, url = (inner.group(1) or "Görsel", inner.group(2).strip()) if inner else ("Görsel", "")
             badge = create_shields_badge_widget(tb, url, alt_text=alt)
             if badge is not None:
@@ -95,7 +97,7 @@ def _insert_inline(tb, text, base_tags, refs, anchors, dyn_counter, base_dir=Non
                 _bind_link(tb, ltag, url, anchors)
                 insert_text_with_color_emojis(tb, f"🖼️ [{alt}]", tuple(base_tags) + ("md_link", ltag), base_size=bs)
         elif m.group(4):  # [text](url)
-            inner = re.match(r"\[([^\]]+)\]\(([^)]+)\)", tok)
+            inner = re.match(rf"\[([^\]]+)\]\(({_MD_URL_PART})\)", tok)
             lbl, url = (inner.group(1), inner.group(2).strip()) if inner else (tok, "")
             ltag = f"md_lnk_{dyn_counter[0]}"
             dyn_counter[0] += 1
@@ -283,7 +285,7 @@ def _render_table(tb, table_lines, base_dir=None, img_max_w=400):
         cleaned = cell_txt.strip()
         if not cleaned or "`" in cleaned:
             return None
-        m_im = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", cleaned)
+        m_im = re.fullmatch(rf"!\[([^\]]*)\]\(({_MD_URL_PART})\)", cleaned)
         if not m_im:
             return None
         return m_im.group(1), m_im.group(2).strip()
@@ -498,7 +500,7 @@ def render_markdown_to_text(textbox, md_text, base_size=11, toc_out=None, base_d
             continue
 
         # Tek başına yerel görsel satırı ![alt](src)
-        m_solo_img = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", stripped)
+        m_solo_img = re.match(rf"^!\[([^\]]*)\]\(({_MD_URL_PART})\)\s*$", stripped)
         if m_solo_img and base_dir:
             photo = _load_md_photo(tb, m_solo_img.group(2).strip(), base_dir, max_w=img_max_w, max_h=340)
             if photo is not None:

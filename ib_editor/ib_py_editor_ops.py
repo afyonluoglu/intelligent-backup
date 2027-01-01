@@ -265,6 +265,7 @@ class PyEditorOpsMixin:
             return
         txt_w.tag_remove("search_match", "1.0", "end")
         txt_w.tag_remove("search_current", "1.0", "end")
+        txt_w.tag_remove("search_active", "1.0", "end")
         self._search_matches = []
         self._search_idx = -1
         if hasattr(self, "replace_status_lbl"):

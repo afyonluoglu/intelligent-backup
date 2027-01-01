@@ -725,6 +725,10 @@ Toplu yedekleme sonunda her profil için özet tabloya işlenen durum kaydı.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`_build_usb_snapshot_from_devices(device_list)`**
   * **İşlevi:** Cihaz listesindeki usb_identity kayıtlarından bağlı USB haritası oluşturur.
   * **Parametreler:**
@@ -903,6 +907,10 @@ Toplu yedekleme sonunda her profil için özet tabloya işlenen durum kaydı.
 #### `PlannedOperation` (Sınıf)
 
 Çalıştırılmaya veya --dry-run ile önizlenmeye hazır tekil/çoktan-teke dönüşüm planı.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -1487,6 +1495,10 @@ Toplu CLI dönüşüm çalıştırmasının toplulaştırılmış sonuç özetin
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`normalize_ext(ext_or_path)`**
   * **İşlevi:** Uzantı ('pdf', '.PDF') veya dosya yolunu küçük harfli noktalı uzantıya ('.pdf') normalize eder.
   * **Parametreler:**
@@ -1829,6 +1841,10 @@ Karşılaştırma sonucunda tek bir eşleşmiş, eklenmiş, silinmiş veya deği
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`_merge_spans(spans)`**
   * **İşlevi:** Bitişik veya çakışan karakter aralıklarını tek bir temiz aralık listesinde birleştirir.
   * **Parametreler:**
@@ -2078,6 +2094,10 @@ Belge Özellikleri ve Teknik Denetçi penceresinin tüm OOXML, güvenlik ve font
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`_compute_file_sha256(file_path)`**
   * **İşlevi:** Dosyanın SHA-256 özetini 64 KB parçalar halinde belleği yormadan hesaplar.
   * **Parametreler:**
@@ -2138,6 +2158,10 @@ Word belgesinin yazar, başlık, kelime/paragraf/tablo sayıları, sayfa kutusu 
 #### `DocxDocument` (Sınıf)
 
 Ayrıştırılmış Word (.docx) belgesinin bloklarını, medya listesini, meta verisini ve varsa hatasını taşır.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -2257,6 +2281,10 @@ Düzleştirilmiş zengin Word paragrafını yön bazlı tablo kenarlıkları, bo
 #### `DocxRichDiffResult` (Sınıf)
 
 Zengin Word karşılaştırmasının tüm satırlarını, medya farklarını ve özet istatistiklerini taşır.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5064,6 +5092,10 @@ PDF belgesindeki gömülü görsel varlığını temsil eder.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`_format_pdf_mod_date(raw_date)`**
   * **İşlevi:** PDF tarih dizgesini (D:YYYYMMDDHHmmSS...) okunabilir DD.MM.YYYY HH:MM biçimine çevirir.
   * **Parametreler:**
@@ -5150,6 +5182,10 @@ Metin karşılaştırma tablosundaki tek bir satır farkı kaydını temsil eder
 #### `PdfVisualPageDiff` (Sınıf)
 
 İki PDF sürümünün tek bir sayfası için piksel tabanlı görsel fark sonucunu taşır.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5481,6 +5517,10 @@ PDF dosyasının 4 sekmeli teknik denetim raporunu taşır.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`_format_pdf_date(raw)`**
   * **İşlevi:** PDF tarih dizgesini (D:YYYYMMDDHHmmSS...) okunabilir DD.MM.YYYY HH:MM biçimine çevirir.
   * **Parametreler:**
@@ -5589,6 +5629,10 @@ PDF belgesinin dava künyesi özetini ve sayfa eşlemeli hukuki referans listesi
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`analyze_pdf_legal_document(engine, file_path, ocr_texts)`**
   * **İşlevi:** Açık PDF sayfalarını (gerekirse OCR önbelleğiyle) analiz edip hukuki künye ve referansları çıkarır.
   * **Parametreler:**
@@ -5630,6 +5674,10 @@ _GUID sınıfı, ilgili işlevleri ve süreçleri yönetir.
 #### `_WinRtRect` (Sınıf)
 
 _WinRtRect sınıfı, ilgili işlevleri ve süreçleri yönetir.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5726,6 +5774,10 @@ Bir PDF sayfasından otomatik algılanan tek bir tablonun verilerini temsil eder
 
 PDF KVKK tarama veya fiziksel maskeleme (True Redaction) işlem sonucunu taşır.
 
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5896,6 +5948,10 @@ PDF KVKK tarama veya fiziksel maskeleme (True Redaction) işlem sonucunu taşır
 #### `PdfScriptFinding` (Sınıf)
 
 PDF nesnesinden statik olarak çıkarılmış tek bir script veya aktif eylem bulgusunu taşır.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -6251,6 +6307,10 @@ Tek bir dosya veya arşiv üyesi için içerik arama sonucunu temsil eder.
 #### `ContentSearchOptions` (Sınıf)
 
 Dosya içi metin arama seçeneklerini taşır (docx, udf ve pdf desteği dahil).
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -6944,6 +7004,10 @@ content.xml içindeki <data> bloğundan çıkarılan skaler alanları ve tekrarl
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`_local_tag(tag)`**
   * **İşlevi:** XML etiketinden ad alanı önekini temizleyerek yerel etiket adını döndürür.
   * **Parametreler:**
@@ -7275,6 +7339,10 @@ UDF belgesindeki tablo satır ve hücrelerini (list[list[list[UdfParagraph]]]) t
 #### `UdfDocument` (Sınıf)
 
 Ayrıştırılmış UDF (.udf) belgesinin metnini, paragraflarını, özet bilgilerini ve varsa hatasını taşır.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -9125,6 +9193,10 @@ HTML/CSS kaynağı içinde tespit edilen tek bir renk ifadesi ve konumu.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`normalize_css_color_to_hex(raw)`**
   * **İşlevi:** Hex, rgb(...) veya bilinen CSS renk adını '#rrggbb' biçimine çevirir.
   * **Parametreler:**
@@ -9633,6 +9705,10 @@ HtmlEditorDialog için şablon/Emmet yardımcısı, görsel ekleme, tek dosya pa
 #### `HighlightToken` (Sınıf)
 
 Belirli bir karakter aralığına uygulanacak sözdizimi renk etiketi.
+
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -10596,7 +10672,7 @@ Python editörü için başlangıçta gizli, seçili kelimeyi otomatik dolduran 
     * **İşlevi:** Başlangıçta gizli, Ctrl+F / Ctrl+H ile açılan birleşik Bul ve Değiştir şeridini oluşturur.
 
   * **`_prefill_search_from_selection(self)`**
-    * **İşlevi:** Editörde tek satırlık seçili bir kelime/ifade varsa arama kutusunu otomatik doldurur.
+    * **İşlevi:** Editörde seçili metni veya imlecin üzerinde bulunduğu kelimeyi arama kutusuna otomatik doldurur.
 
   * **`toggle_find_bar(self, show, prefill_selection)`**
     * **İşlevi:** Birleşik Bul şeridini açar veya kapatır; açılırken seçili kelimeyi otomatik doldurabilir.
@@ -10614,6 +10690,248 @@ Python editörü için başlangıçta gizli, seçili kelimeyi otomatik dolduran 
     * **İşlevi:** Birleşik şeridin içindeki Değiştir (Ctrl+H) alt satırını açar veya kapatır.
     * **Parametreler:**
       * `show`: İlgili panelin/çubuğun açık mı (`True`) kapalı mı (`False`) olacağını belirler (`None` ise tersine çevirir).
+
+---
+
+### [ib_py_folding_engine.py](ib_py_folding_engine.py)
+
+**Modül Tanımı:** Python Editör için UI/Tkinter bağımsız, AST + girinti yedekli kod katlama (folding) bölgesi analiz motoru.
+
+#### `FoldRegion` (Sınıf)
+
+Tek bir katlanabilir kod bloğunun satır sınırlarını ve tür bilgisini tutar.
+
+  * **`hidden_count(self)`**
+    * **İşlevi:** Katlandığında gizlenecek satır sayısını döndürür.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_put_region(regions, candidate)`**
+  * **İşlevi:** Aynı başlangıç satırı çakışıyorsa daha yüksek öncelikli katlama bölgesini korur.
+  * **Parametreler:**
+    * `regions`: Başlangıç satırından `FoldRegion` nesnesine eşleme sözlüğü.
+    * `candidate`: Eklenmek istenen aday `FoldRegion` katlama bölgesi.
+
+* **`_extract_region_markers(lines, regions)`**
+  * **İşlevi:** Yorum satırlarındaki `# region ...` ve `# endregion` çiftlerini iç içe destekle çıkarır.
+  * **Parametreler:**
+    * `lines`: Kaynak kodun satır listesi.
+    * `regions`: Çıkarılan katlama bölgelerinin yazılacağı sözlük.
+
+* **`_find_clause_header_line(lines, body_first_line, keyword, min_line)`**
+  * **İşlevi:** Bir AST alt gövdesinden (else/finally) geriye doğru giderek ilgili başlık satırını bulur.
+  * **Parametreler:**
+    * `lines`: Kaynak kodun satır listesi.
+    * `body_first_line`: Alt gövdenin ilk ifade satır numarası (1 tabanlı).
+    * `keyword`: Aranan anahtar kelime (`else` veya `finally`).
+    * `min_line`: Geriye doğru taramanın duracağı en küçük satır numarası.
+
+* **`_last_stmt_end_line(stmts)`**
+  * **İşlevi:** İfade listesindeki son düğümün bitiş satır numarasını döndürür.
+  * **Parametreler:**
+    * `stmts`: AST ifade (`ast.stmt`) düğümleri listesi.
+
+* **`_extract_import_groups(stmts, regions)`**
+  * **İşlevi:** Üst seviye ardışık 2 veya daha fazla import satırını tek katlanabilir grup olarak ekler.
+  * **Parametreler:**
+    * `stmts`: Modül gövdesindeki AST ifade düğümleri listesi.
+    * `regions`: Çıkarılan katlama bölgelerinin yazılacağı sözlük.
+
+* **`_extract_ast_regions(tree, lines, regions)`**
+  * **İşlevi:** AST ağacından sınıf, fonksiyon, kontrol akışı, docstring, import grubu ve çok satırlı literal bloklarını çıkarır.
+  * **Parametreler:**
+    * `tree`: Ayrıştırılmış Python `ast.Module` sözdizimi ağacı.
+    * `lines`: Kaynak kodun satır listesi.
+    * `regions`: Çıkarılan katlama bölgelerinin yazılacağı sözlük.
+
+* **`_extract_indentation_fallback_regions(lines, regions)`**
+  * **İşlevi:** AST ayrıştırması başarısız olduğunda (SyntaxError) girinti tabanlı katlanabilir blokları çıkarır.
+  * **Parametreler:**
+    * `lines`: Kaynak kodun satır listesi.
+    * `regions`: Çıkarılan katlama bölgelerinin yazılacağı sözlük.
+
+* **`extract_python_fold_regions(source)`**
+  * **İşlevi:** Verilen Python kaynak kodundaki tüm katlanabilir blokları başlangıç satırına göre haritalar.
+  * **Parametreler:**
+    * `source`: Analiz edilecek ham Python kaynak kodu metni.
+
+* **`find_enclosing_fold_start(regions, line_no)`**
+  * **İşlevi:** Verilen satırın kendisini veya onu kapsayan en içteki katlanabilir bloğun başlangıç satırını döndürür.
+  * **Parametreler:**
+    * `regions`: Mevcut katlama bölgeleri sözlüğü.
+    * `line_no`: Aranan 1 tabanlı satır numarası.
+
+* **`filter_regions_by_kind(regions, kinds)`**
+  * **İşlevi:** Verilen türlere uyan katlanabilir blokların başlangıç satırlarını artan sırada döndürür.
+  * **Parametreler:**
+    * `regions`: Mevcut katlama bölgeleri sözlüğü.
+    * `kinds`: Filtrelenecek blok türleri koleksiyonu (`class`, `def`, `docstring`, `imports` vb.).
+
+* **`remap_folded_lines(old_folded, new_regions)`**
+  * **İşlevi:** Yeni bölge haritasında hâlâ geçerli olan katlı başlangıç satırlarını döndürür.
+  * **Parametreler:**
+    * `old_folded`: Önceki katlı başlangıç satırları koleksiyonu.
+    * `new_regions`: Yeniden hesaplanmış katlama bölgeleri sözlüğü.
+
+---
+
+### [ib_py_folding_mixin.py](ib_py_folding_mixin.py)
+
+**Modül Tanımı:** Python Editör için sol oluk (▾/▸) kod katlama, yüzer özet rozeti ve otomatik açılma Mixin'i.
+
+#### `PyEditorFoldingMixin` (Sınıf)
+
+PyEditorDialog için kod bloklarını katlama/açma, oluk işaretleri ve otomatik açılma işlevlerini sağlar.
+
+  * **`_init_folding_state(self)`**
+    * **İşlevi:** Kod katlama bölge haritasını, katlı satır kümesini ve rozet önbelleğini başlatır.
+
+  * **`_bind_folding_gutter_events(self)`**
+    * **İşlevi:** Sol satır numarası oluğuna katlama işareti tıklama ve el imleci olaylarını tek seferlik bağlar.
+
+  * **`_gutter_line_at_event(self, event)`**
+    * **İşlevi:** Oluk üzerindeki fare olayının karşılık geldiği gerçek dosya satır numarasını döndürür.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_gutter_fold_click(self, event)`**
+    * **İşlevi:** Sol oluktaki katlanabilir bir satıra tıklandığında ilgili bloğu katlar veya açar.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_gutter_fold_motion(self, event)`**
+    * **İşlevi:** Fare katlanabilir bir oluk satırındayken imleci el (hand2) şekline çevirir.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_gutter_fold_leave(self, _event)`**
+    * **İşlevi:** Fare oluktan ayrıldığında imleci varsayılan görünüme döndürür.
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter fare ayrılma olay nesnesi.
+
+  * **`_fold_range_tk_indices(self, region)`**
+    * **İşlevi:** Verilen bölgenin gizlenecek (elide) Tkinter başlangıç ve bitiş indekslerini döndürür.
+    * **Parametreler:**
+      * `region`: Katlanacak veya açılacak `FoldRegion` nesnesi.
+
+  * **`_apply_fold_tags(self, start_line, region)`**
+    * **İşlevi:** Verilen blok aralığı için kod ve oluk metin bileşenlerine `elide=True` etiketlerini uygular.
+    * **Parametreler:**
+      * `start_line`: Katlama bloğunun 1 tabanlı başlangıç satır numarası.
+      * `region`: Uygulanan `FoldRegion` nesnesi.
+
+  * **`_remove_fold_tags(self, start_line)`**
+    * **İşlevi:** Verilen başlangıç satırına ait kod ve oluk katlama etiketlerini kaldırır.
+    * **Parametreler:**
+      * `start_line`: Etiketleri kaldırılacak bloğun başlangıç satır numarası.
+
+  * **`_clear_folding_tags_on_widget(self, txt)`**
+    * **İşlevi:** Verilen metin bileşeni üzerindeki tüm `py_fold_*` katlama etiketlerini temizler.
+    * **Parametreler:**
+      * `txt`: Katlama etiketleri temizlenecek `tk.Text` bileşeni.
+
+  * **`_clear_gutter_fold_tags(self)`**
+    * **İşlevi:** Sol oluk üzerindeki tüm `gutter_fold_*` etiketlerini temizler.
+
+  * **`_render_gutter_with_folds(self, target_lines)`**
+    * **İşlevi:** Sol satır numarası oluğunu satır numaraları ve katlama oklarıyla (`▾`/`▸`) yeniden çizer.
+    * **Parametreler:**
+      * `target_lines`: Çizilecek toplam satır sayısı.
+
+  * **`_is_line_hidden_by_fold(self, line_no)`**
+    * **İşlevi:** Verilen satırın başka bir katlı blok tarafından gizlenip gizlenmediğini döndürür.
+    * **Parametreler:**
+      * `line_no`: Kontrol edilecek 1 tabanlı satır numarası.
+
+  * **`_clear_all_fold_badges(self)`**
+    * **İşlevi:** Oluşturulmuş tüm yüzer katlama özet rozetlerini yok eder.
+
+  * **`_refresh_fold_badges(self)`**
+    * **İşlevi:** Aktif katlı satırlar için kod tamponuna dokunmadan tıklanabilir `... (N satır)` rozetlerini konumlandırır.
+
+  * **`refresh_fold_regions(self, preserve_folded)`**
+    * **İşlevi:** Aktif kod içeriğinden katlanabilir bölgeleri yeniden hesaplar ve oluk ile rozetleri günceller.
+    * **Parametreler:**
+      * `preserve_folded`: Geçerli olan mevcut katlı satır durumlarının korunup korunmayacağı.
+
+  * **`schedule_fold_refresh(self, delay_ms)`**
+    * **İşlevi:** Düzenleme sırasında katlama bölgelerinin gecikmeli olarak yenilenmesini zamanlar.
+    * **Parametreler:**
+      * `delay_ms`: Yenileme öncesi milisaniye cinsinden bekleme süresi.
+
+  * **`_run_scheduled_fold_refresh(self)`**
+    * **İşlevi:** Zamanlanmış katlama bölgesi taramasını çalıştırır.
+
+  * **`_cancel_fold_refresh(self)`**
+    * **İşlevi:** Bekleyen gecikmeli katlama bölgesi tarama zamanlayıcısını iptal eder.
+
+  * **`_move_cursor_if_inside_fold(self, region)`**
+    * **İşlevi:** İmleç yeni katlanan satır aralığının içindeyse blok başlangıç satırına taşır.
+    * **Parametreler:**
+      * `region`: Katlanan `FoldRegion` nesnesi.
+
+  * **`fold_at_line(self, start_line)`**
+    * **İşlevi:** Belirtilen satırda başlayan katlanabilir bloğu katlar.
+    * **Parametreler:**
+      * `start_line`: Katlanacak bloğun 1 tabanlı başlangıç satır numarası.
+
+  * **`unfold_at_line(self, start_line)`**
+    * **İşlevi:** Belirtilen satırdan başlayan katlı bloğu açar.
+    * **Parametreler:**
+      * `start_line`: Açılacak katlı bloğun 1 tabanlı başlangıç satır numarası.
+
+  * **`toggle_fold_at_line(self, start_line)`**
+    * **İşlevi:** Belirtilen satırdaki bloğun katlama durumunu tersine çevirir.
+    * **Parametreler:**
+      * `start_line`: Katlama durumu değiştirilecek bloğun başlangıç satır numarası.
+
+  * **`ensure_line_visible(self, line_no)`**
+    * **İşlevi:** Verilen satır katlı bir bloğun içindeyse kapsayan tüm katlı blokları otomatik açar.
+    * **Parametreler:**
+      * `line_no`: Görünür hale getirilecek 1 tabanlı satır numarası.
+
+  * **`_restore_tab_folding_state(self, folded_lines)`**
+    * **İşlevi:** Sekme geçişi sonrası yeni sekmenin katlama bölgelerini ve kaydedilmiş katlı satırlarını uygular.
+    * **Parametreler:**
+      * `folded_lines`: Geri yüklenecek katlı başlangıç satırları koleksiyonu.
+
+  * **`fold_current_block(self, _event)`**
+    * **İşlevi:** İmlecin bulunduğu satırdaki veya onu kapsayan en içteki bloğu katlar (`Ctrl+Shift+8`).
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter kısayol olay nesnesi.
+
+  * **`unfold_current_block(self, _event)`**
+    * **İşlevi:** İmlecin bulunduğu veya kapsayan katlı bloğu açar (`Ctrl+Shift+9`).
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter kısayol olay nesnesi.
+
+  * **`fold_all_blocks(self, _event)`**
+    * **İşlevi:** Belgedeki tüm katlanabilir blokları katlar.
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter olay nesnesi.
+
+  * **`unfold_all_blocks(self, _event)`**
+    * **İşlevi:** Belgedeki tüm katlı blokları açar.
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter olay nesnesi.
+
+  * **`fold_methods_only(self, _event)`**
+    * **İşlevi:** Sınıf bloklarını açık bırakıp yalnızca fonksiyon/metot (`def`) bloklarını katlar.
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter olay nesnesi.
+
+  * **`fold_docstrings_and_imports(self, _event)`**
+    * **İşlevi:** Yalnızca çok satırlı docstring ve import grubu bloklarını katlar.
+    * **Parametreler:**
+      * `_event`: Kullanılmayan Tkinter olay nesnesi.
+
+  * **`_handle_fold_keypress(self, event)`**
+    * **İşlevi:** Türkçe Q ve US QWERTY uyumlu `Ctrl+Shift+8` (katla) / `Ctrl+Shift+9` (aç) tuşlarını yakalar.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_highlight_current_match(self)`**
+    * **İşlevi:** Aktif arama eşleşmesi katlı bir bloğun içindeyse önce o bloğu açıp ardından vurgular.
 
 ---
 
@@ -10670,6 +10988,32 @@ PyEditorGotoMixin sınıfı.
     * **İşlevi:** Verilen tk.Text bileşenine Ctrl + Hover link vurgusu ve Ctrl + Tık tanıma gitme olaylarını bağlar.
     * **Parametreler:**
       * `txt`: Go-to-definition fare/klavye olaylarının bağlanacağı `tk.Text` bileşeni.
+
+  * **`_on_goto_keypress_hide_tooltip(self, event)`**
+    * **İşlevi:** Control tuşları dışındaki bir tuşa basıldığında tanım önizleme tooltip'ini gizler.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_hide_goto_tooltip(self)`**
+    * **İşlevi:** Bekleyen tooltip zamanlayıcısını iptal eder ve açık önizleme penceresini kapatır.
+
+  * **`_schedule_goto_tooltip(self, txt, span, resolved, x_root, y_root)`**
+    * **İşlevi:** Tanım önizleme tooltip penceresini kısa gecikme (debounce) ile zamanlar.
+    * **Parametreler:**
+      * `txt`: Fare altındaki kaynak kodun bulunduğu `tk.Text` bileşeni.
+      * `span`: Sembolün metin üzerindeki `(başlangıç, bitiş)` indeks çifti.
+      * `resolved`: `resolve_symbol_definition` tarafından döndürülen hedef tanım sözlüğü.
+      * `x_root`: Farenin ekran üzerindeki mutlak X koordinatı.
+      * `y_root`: Farenin ekran üzerindeki mutlak Y koordinatı.
+
+  * **`_show_goto_tooltip(self, txt, span, resolved, x_root, y_root)`**
+    * **İşlevi:** Çözümlenmiş tanım için koyu temalı, çerçeveli önizleme tooltip penceresini açar.
+    * **Parametreler:**
+      * `txt`: Fare altındaki kaynak kodun bulunduğu `tk.Text` bileşeni.
+      * `span`: Sembolün metin üzerindeki `(başlangıç, bitiş)` indeks çifti.
+      * `resolved`: `resolve_symbol_definition` tarafından döndürülen hedef tanım sözlüğü.
+      * `x_root`: Farenin ekran üzerindeki mutlak X koordinatı.
+      * `y_root`: Farenin ekran üzerindeki mutlak Y koordinatı.
 
   * **`_clear_goto_hover(self, _event)`**
     * **İşlevi:** Ctrl + Hover ile eklenen mavi bağlantı alt çizgisini ve el imlecini temizler.
@@ -11217,6 +11561,57 @@ Python editörü için alt konsol aç/kapat, betik çalıştırma, durdurma ve c
   * **İşlevi:** Tanıma gitme analizi için hedef .py dosyasını güvenli biçimde okur.
   * **Parametreler:**
     * `file_path`: İçeriği okunacak `.py` dosyasının tam yolu.
+
+* **`_read_hover_target_source(target_path)`**
+  * **İşlevi:** Önizleme tooltip'i için hedef dosyanın içeriğini (mtime/size) önbelleğiyle döndürür.
+  * **Parametreler:**
+    * `target_path`: İçeriği okunacak hedef `.py` dosyasının yolu.
+
+* **`_truncate_text(text, max_len)`**
+  * **İşlevi:** Tek satırlık metni belirtilen uzunlukta temiz biçimde kısaltır.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+    * `max_len`: İzin verilen maksimum karakter uzunluğu.
+
+* **`_format_callable_signature(node)`**
+  * **İşlevi:** AST FunctionDef/AsyncFunctionDef düğümünden tam imza metnini üretir.
+  * **Parametreler:**
+    * `node`: İmzası biçimlendirilecek AST fonksiyon/metot düğümü.
+
+* **`_format_class_signature(node)`**
+  * **İşlevi:** AST ClassDef düğümünden miras listesini içeren sınıf imzasını üretir.
+  * **Parametreler:**
+    * `node`: İmzası biçimlendirilecek AST sınıf düğümü.
+
+* **`_find_ast_symbol_at_line(tree, target_line)`**
+  * **İşlevi:** Hedef satırda başlayan sembol AST düğümünü ve kapsayan sınıf adını döndürür.
+  * **Parametreler:**
+    * `tree`: Ayrıştırılmış Python AST sözdizimi ağacı.
+    * `target_line`: Aranan 1 tabanlı hedef satır numarası.
+
+* **`_format_hover_location(target_path, target_line, in_current_file, current_file_path, project_root)`**
+  * **İşlevi:** Tooltip için aynı dosya veya proje içi göreli konum metnini biçimlendirir.
+  * **Parametreler:**
+    * `target_path`: Hedef `.py` dosyasının yolu.
+    * `target_line`: Hedef 1 tabanlı satır numarası.
+    * `in_current_file`: Hedefin aktif dosya içinde olup olmadığı.
+    * `current_file_path`: Karşılaştırma için aktif dosyanın yolu.
+    * `project_root`: Göreli yol hesaplamasında kullanılacak isteğe bağlı proje kök klasörü.
+
+* **`_extract_short_docstring(node, max_lines, max_chars)`**
+  * **İşlevi:** AST düğümünün docstring metninden ilk birkaç satırlık özeti çıkarır.
+  * **Parametreler:**
+    * `node`: Docstring'i okunacak AST düğümü.
+    * `max_lines`: Alınacak maksimum dolu satır sayısı.
+    * `max_chars`: Özet metin için maksimum karakter uzunluğu.
+
+* **`build_symbol_hover_info(resolved, current_code, current_file_path, project_root)`**
+  * **İşlevi:** Çözümlenmiş tanım sözlüğünden tooltip için imza, konum, sınıf, docstring ve önizleme üretir.
+  * **Parametreler:**
+    * `resolved`: `resolve_symbol_definition` tarafından döndürülen tanım sözlüğü.
+    * `current_code`: Aktif editör sekmesindeki kaynak kodu metni.
+    * `current_file_path`: Aktif editör sekmesindeki dosyanın yolu.
+    * `project_root`: Göreli dosya yolu üretimi için isteğe bağlı proje kök klasörü.
 
 ---
 
@@ -14385,6 +14780,9 @@ Ana ekranda .lnk kısayollarına çift tıklama davranışının izole regresyon
   * **`test_inline_html_tags_bold_italic_code_br_and_nested_sub_render_cleanly(self)`**
     * **İşlevi:** Satır içi HTML etiketlerinin (<b>, <strong>, <i>, <em>, <del>, <code>, <kbd>, <br/>, iç içe <sub>) hem ön izlemede hem HTML dışa aktarımda düzgün işlendiğini ve backtick içi HTML'in ham kod kaldığını doğrular.
 
+  * **`test_shields_badge_parenthesized_url_and_larger_font(self)`**
+    * **İşlevi:** Parantez içeren shields.io/link URL'lerinin kesilmeden çizildiğini ve rozet fontunun gövdeden büyük ölçeklendiğini doğrular.
+
 ---
 
 ### [ib_test_md_phase1.py](ib_test_md_phase1.py)
@@ -15713,6 +16111,32 @@ Gelişmiş Arama'dan açılan Özellikler penceresinin tekil dosya metriklerini 
 
 ---
 
+### [ib_test_py_folding.py](ib_test_py_folding.py)
+
+**Modül Tanımı:** Python Editör kod katlama motoru (ib_py_folding_engine) ve arayüz (PyEditorFoldingMixin) izole regresyon testleri.
+
+#### `TestPyFoldingEngine` (Sınıf)
+
+Saf Python kod katlama bölgesi analiz motorunun testleri.
+
+  * **`test_extracts_all_supported_block_kinds(self)`**
+    * **İşlevi:** class, def/async def, kontrol akışı, docstring, import grubu, literal ve region bloklarını algılar.
+
+  * **`test_indentation_fallback_on_syntax_error(self)`**
+    * **İşlevi:** Sözdizimi hatası (SyntaxError) varken girinti tabanlı yedek algılamanın çalıştığını doğrular.
+
+#### `TestPyFoldingUI` (Sınıf)
+
+PyEditorDialog içinde kod katlama UI, kısayol, otomatik açılma ve sekme hafızası testleri.
+
+  * **`test_fold_unfold_gutter_badges_and_dirty_state(self)`**
+    * **İşlevi:** Katlama/açma işleminin elide, oluk oku (▾/▸) ve özet rozetini güncellediğini, metin ve is_dirty'yi koruduğunu doğrular.
+
+  * **`test_auto_unfold_on_search_jump_tabs_and_readonly(self)`**
+    * **İşlevi:** Arama/satır atlamada otomatik açılma, sekme bazlı katlı hafıza ve salt-okunur mod desteğini doğrular.
+
+---
+
 ### [ib_test_py_highlighter.py](ib_test_py_highlighter.py)
 
 **Modül Tanımı:** Büyük Python dosyalarında viewport renklendirme, token önbelleği ve hata sonrası toparlanma regresyon testleri.
@@ -15778,6 +16202,12 @@ TestPythonEditorTabsAndGoto sınıfı.
   * **`test_goto_resolves_reexported_symbol_and_handles_cyclic_inheritance(self)`**
     * **İşlevi:** Zincirleme re-export takibini ve döngüsel kalıtımda sonsuz döngüye girmeden güvenli dönüşü doğrular.
 
+  * **`test_build_symbol_hover_info_same_file_cross_file_and_preview(self)`**
+    * **İşlevi:** Aynı dosya, çapraz Mixin dosyası ve docstring'siz sabitler için hover önizleme bilgilerini doğrular.
+
+  * **`test_goto_hover_tooltip_shows_and_hides_cleanly(self)`**
+    * **İşlevi:** Ctrl+Hover tooltip penceresinin önizleme bilgileriyle açıldığını ve temizce kapandığını doğrular.
+
 ---
 
 ### [ib_test_py_toolbar.py](ib_test_py_toolbar.py)
@@ -15796,6 +16226,9 @@ Python Editör yeni araç çubuğu, kod şablonları, salt-okunur filtreleme ve 
 
   * **`test_readonly_escape_closes_all_editors_while_edit_mode_stays_open(self)`**
     * **İşlevi:** Python, JSON, Markdown ve Word editörlerinde salt-okunur modda Esc'in önce geçici şeritleri sonra pencereyi kapattığını doğrular.
+
+  * **`test_py_find_prefill_word_under_cursor_and_bright_blue_highlight(self)`**
+    * **İşlevi:** Python Editör'de Ctrl+F'in imleç altındaki kelimeyi doldurduğunu ve parlak mavi kalın beyaz vurgu uyguladığını doğrular.
 
 ---
 
@@ -17174,6 +17607,9 @@ COM/MTP taraması olmadan yalnızca ana UI düzenini kuran izole test penceresi.
     * **Parametreler:**
       * `db`: Testlerde kullanılacak izole `BackupDatabase` nesnesi.
 
+  * **`clear_file_list_filter(self)`**
+    * **İşlevi:** Test ana penceresinde filtre değişkenini temizleyip odağı dosya listesine döndürür.
+
   * **`__getattr__(self, name)`**
     * **İşlevi:** Eksik mixin komutları için zararsız yer tutucu fonksiyon döndürür.
     * **Parametreler:**
@@ -17191,6 +17627,9 @@ Geniş Ön İzleme modu açma/kapama, panel gizleme, başlık çubuğu ve geniş
 
   * **`test_separate_persisted_widths_for_normal_and_wide_modes(self)`**
     * **İşlevi:** Normal ve geniş ön izleme panel genişliklerinin veritabanında ayrı ayrı saklanıp yüklendiğini doğrular.
+
+  * **`test_escape_closes_right_preview_pane_and_respects_filter_entry(self)`**
+    * **İşlevi:** Esc'in sağ Hızlı Ön İzleme panelini kapattığını, geniş modda kademeli çıktığını ve dolu filtreyi önce temizlediğini doğrular.
 
 #### Bağımsız Fonksiyonlar
 
@@ -19107,6 +19546,10 @@ Hesaplanan breadcrumb öğelerini, gizlenen klasör indekslerini ve toplam fizik
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
+#### Bağımsız Fonksiyonlar
+
 * **`truncate_segment_label(text, max_chars)`**
   * **İşlevi:** Klasör adını verilen karakter sınırını aşıyorsa sonuna '…' ekleyerek kısaltır.
   * **Parametreler:**
@@ -20756,7 +21199,7 @@ Klasör ağacı, filtre çubuğu, yer imleri ve rozet çubuğunu gizleyip en gen
       * `_event`: İsteğe bağlı Tkinter olayı.
 
   * **`_on_main_escape_pressed(self, _event)`**
-    * **İşlevi:** Geniş Ön İzleme modu açıkken Esc ile normal görünüme döner.
+    * **İşlevi:** Ana ekranda açık olan Geniş Ön İzleme modunu veya sağ Hızlı Ön İzleme panelini Esc ile kapatır.
     * **Parametreler:**
       * `_event`: İsteğe bağlı Tkinter olayı.
 

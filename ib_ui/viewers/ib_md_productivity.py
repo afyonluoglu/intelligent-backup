@@ -16,7 +16,8 @@ _TABLE_SEP_CELL_RE = re.compile(r"^:?-{2,}:?$")
 _HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
 _ORDERED_ITEM_RE = re.compile(r"^([ \t]*)(\d+)([.)])([ \t]+)(.*)$")
 _TASK_ITEM_RE = re.compile(r"^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+")
-_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
+_MD_URL_PART = r"(?:[^()\n]|\([^()\n]*\))+"
+_IMAGE_RE = re.compile(rf"!\[([^\]]*)\]\(({_MD_URL_PART})\)")
 _ALERT_HDR_RE = re.compile(r"^[ \t]*>[ \t]*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(.*)$", re.I)
 
 MD_TEMPLATE_LABELS = (
@@ -336,9 +337,9 @@ def _render_inline_html(text, base_dir=""):
             src_t = resolve_relative_img_uri(src_t, base_dir)
         return _stash_protected(f'<img alt="{alt_t}" src="{html.escape(src_t, quote=True)}" style="max-width:100%;height:auto;">')
 
-    escaped = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _md_img_repl, escaped)
+    escaped = re.sub(rf"!\[([^\]]*)\]\(({_MD_URL_PART})\)", _md_img_repl, escaped)
     escaped = re.sub(
-        r"\[([^\]]+)\]\(([^)]+)\)",
+        rf"\[([^\]]+)\]\(({_MD_URL_PART})\)",
         lambda m: _stash_protected(sanitize_html_fragment_for_export(f'<a href="{m.group(2)}">{m.group(1)}</a>', base_dir=base_dir)),
         escaped,
     )

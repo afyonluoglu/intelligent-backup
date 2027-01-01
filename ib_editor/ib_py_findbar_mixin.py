@@ -123,13 +123,47 @@ class PyEditorFindBarMixin:
         self.replace_status_lbl.pack(side="left", padx=8)
 
     def _prefill_search_from_selection(self):
-        """Editörde tek satırlık seçili bir kelime/ifade varsa arama kutusunu otomatik doldurur."""
+        """Editörde seçili metni veya imlecin üzerinde bulunduğu kelimeyi arama kutusuna otomatik doldurur."""
+        try:
+            focused = self.focus_get()
+        except (tk.TclError, KeyError):
+            focused = None
+        if focused is not None and focused in (self.search_entry, getattr(self.search_entry, "_entry", None)):
+            return False
         try:
             sel = self.code_text.get("sel.first", "sel.last")
         except tk.TclError:
             sel = ""
         if sel and ("\n" not in sel) and len(sel) <= 120:
             self.search_var.set(sel)
+            return True
+        try:
+            ins_idx = self.code_text.index("insert")
+            line_no, col_str = ins_idx.split(".")
+            line_text = self.code_text.get(f"{line_no}.0", f"{line_no}.end")
+            col_idx = int(col_str)
+        except (tk.TclError, ValueError):
+            return False
+
+        def _is_word_ch(ch):
+            return ch.isalnum() or ch == "_"
+
+        center = None
+        if 0 <= col_idx < len(line_text) and _is_word_ch(line_text[col_idx]):
+            center = col_idx
+        elif 0 < col_idx <= len(line_text) and _is_word_ch(line_text[col_idx - 1]):
+            center = col_idx - 1
+        if center is None:
+            return False
+        start = center
+        while start > 0 and _is_word_ch(line_text[start - 1]):
+            start -= 1
+        end = center + 1
+        while end < len(line_text) and _is_word_ch(line_text[end]):
+            end += 1
+        word = line_text[start:end]
+        if word and len(word) <= 120:
+            self.search_var.set(word)
             return True
         return False
 
@@ -162,6 +196,7 @@ class PyEditorFindBarMixin:
                 try:
                     txt_w.tag_remove("search_match", "1.0", "end")
                     txt_w.tag_remove("search_current", "1.0", "end")
+                    txt_w.tag_remove("search_active", "1.0", "end")
                     txt_w.focus_set()
                 except tk.TclError:
                     pass

@@ -251,15 +251,21 @@ def create_shields_badge_widget(tb, url, alt_text=""):
     if not parsed:
         return None
     left_lbl, right_msg, left_bg, right_bg, full_text = parsed
+    raw_bs = getattr(tb, "_md_base_size", 11)
+    try:
+        bs = max(9, min(22, int(raw_bs)))
+    except (TypeError, ValueError):
+        bs = 11
+    badge_font_size = bs + 1
     badge = tk.Frame(tb, bg=right_bg, bd=0, highlightthickness=0)
     if left_lbl:
         tk.Label(
             badge, text=f" {left_lbl} ", bg=left_bg, fg="#f3f4f6",
-            font=("Segoe UI", 8, "bold"), padx=5, pady=2, bd=0
+            font=("Segoe UI", badge_font_size, "bold"), padx=6, pady=3, bd=0
         ).pack(side="left")
     tk.Label(
         badge, text=f" {right_msg} ", bg=right_bg, fg="#ffffff",
-        font=("Segoe UI", 8, "bold"), padx=6, pady=2, bd=0
+        font=("Segoe UI", badge_font_size, "bold"), padx=7, pady=3, bd=0
     ).pack(side="left")
     setattr(badge, "_md_export_meta", {"kind": "badge", "text": full_text, "bg": right_bg, "fg": "#ffffff"})
     return badge

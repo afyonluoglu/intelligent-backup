@@ -14,9 +14,28 @@ class MobileExplorerWidePreviewMixin:
         return "break"
 
     def _on_main_escape_pressed(self, _event=None):
-        """Geniş Ön İzleme modu açıkken Esc ile normal görünüme döner."""
+        """Ana ekranda açık olan Geniş Ön İzleme modunu veya sağ Hızlı Ön İzleme panelini Esc ile kapatır."""
         if getattr(self, "_wide_preview_active", False):
             self.toggle_wide_preview_mode(force_state=False)
+            return "break"
+        pane = getattr(self, "preview_pane", None)
+        is_preview_open = bool(
+            (getattr(self, "show_preview_var", None) and self.show_preview_var.get())
+            or (pane is not None and pane.winfo_manager() == "pack")
+        )
+        if is_preview_open:
+            if hasattr(self, "show_preview_var"):
+                self.show_preview_var.set(False)
+            if hasattr(self, "toggle_preview_pane"):
+                self.toggle_preview_pane()
+            elif pane is not None:
+                pane.pack_forget()
+            file_list = getattr(self, "file_list", None)
+            if file_list is not None:
+                try:
+                    file_list.focus_set()
+                except tk.TclError:
+                    pass
             return "break"
         return None
 

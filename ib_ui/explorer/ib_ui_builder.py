@@ -377,7 +377,13 @@ class MobileExplorerUIMixin(MobileExplorerBatchMixin, MobileExplorerActionsMixin
             "<KeyRelease>",
             lambda _e: self._filter_debouncer.schedule("file_filter", 220, self.apply_file_list_filter),
         )
-        self.file_filter_entry.bind("<Escape>", lambda e: self.clear_file_list_filter())
+        def _on_filter_escape(_e=None):
+            had_text = bool(self.file_filter_var.get().strip()) if hasattr(self, "file_filter_var") else False
+            self.clear_file_list_filter()
+            return "break" if had_text else None
+
+        self._on_file_filter_escape = _on_filter_escape
+        self.file_filter_entry.bind("<Escape>", self._on_file_filter_escape)
 
         # Öncelik sağdaki butonlarda ve 'Seçilen: ...' bilgisinde olması için önce sağdakileri pack et
         self.preview_toggle_btn = ctk.CTkButton(
