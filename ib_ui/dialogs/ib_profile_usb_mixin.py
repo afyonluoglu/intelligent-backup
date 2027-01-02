@@ -3,6 +3,7 @@
 import re
 from tkinter import messagebox
 
+from ib_core.ib_backup_engine import BackupAnalyzer
 from ib_core.ib_usb_identity import (
     create_binding_from_identity,
     format_usb_display_name,
@@ -218,7 +219,9 @@ class ProfileUsbMixin:
         risky_rules = [
             str(r.get("rule_name") or "Kural")
             for r in getattr(self, "rules", [])
-            if r.get("is_active", True) and len(r.get("source_usb_bindings") or []) >= 2
+            if r.get("is_active", True)
+            and len(r.get("source_usb_bindings") or []) >= 2
+            and BackupAnalyzer.is_rule_deleted_protected(r, profile_options)
         ]
         if not risky_rules:
             return True

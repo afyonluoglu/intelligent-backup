@@ -188,6 +188,20 @@ class ProfileValidationMixin:
                         except ValueError:
                             errors.append(f"• {label} geçersiz sayı: '{ft}'")
 
+        if (
+            hasattr(self, "versioning_enabled_var")
+            and hasattr(self, "version_protect_deleted_var")
+            and hasattr(self, "version_protect_deleted_scope_var")
+            and bool(self.versioning_enabled_var.get())
+            and bool(self.version_protect_deleted_var.get())
+            and str(self.version_protect_deleted_scope_var.get() or "all").strip().lower() == "selected"
+            and not self._get_effective_deleted_protected_rules()
+        ):
+            errors.append(
+                "• Silinen dosya koruması 'Yalnızca seçilen kurallar için uygula' seçili ancak hiç kural işaretlenmedi. "
+                "'Kuralları Seç...' düğmesinden en az bir kural seçin veya 'Tüm kurallar için uygula' seçeneğini kullanın."
+            )
+
         seen_rule_names = set()
         for idx, rule in enumerate(getattr(self, "rules", []), start=1):
             r_name = str(rule.get("rule_name") or "").strip()
@@ -531,6 +545,29 @@ class ProfileValidationMixin:
         if hasattr(self, "version_protect_deleted_chk") and hasattr(self, "versioning_enabled_var"):
             ver_on = bool(self.versioning_enabled_var.get())
             self.version_protect_deleted_chk.configure(state="normal" if ver_on else "disabled")
+            del_on = ver_on and (
+                bool(self.version_protect_deleted_var.get()) if hasattr(self, "version_protect_deleted_var") else False
+            )
+            scope_sel = (
+                hasattr(self, "version_protect_deleted_scope_var")
+                and str(self.version_protect_deleted_scope_var.get() or "all").strip().lower() == "selected"
+            )
+            for rb_attr in ("version_scope_all_rb", "version_scope_selected_rb"):
+                rb = getattr(self, rb_attr, None)
+                if rb is not None:
+                    rb.configure(state="normal" if del_on else "disabled")
+            sel_btn = getattr(self, "version_select_rules_btn", None)
+            if sel_btn is not None:
+                btn_on = del_on and scope_sel
+                sel_btn.configure(
+                    state="normal" if btn_on else "disabled",
+                    fg_color="#1f538d" if btn_on else "#555555",
+                    hover_color="#14375e" if btn_on else "#555555",
+                )
+            if hasattr(self, "_refresh_deleted_rules_summary"):
+                self._refresh_deleted_rules_summary()
+            if hasattr(self, "_refresh_rules_deleted_badges"):
+                self._refresh_rules_deleted_badges()
 
         if hasattr(self, "version_max_count_entry"):
             for v_ent in (

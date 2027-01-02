@@ -127,6 +127,18 @@ def build_image_viewer_toolbar(viewer: Any) -> None:
     viewer._btn_reset_tx.pack(side="left", padx=(4, 2), pady=4)
     attach_tooltip(viewer._btn_reset_tx, "Dönüşümleri Sıfırla", "Döndürme ve aynalama etkilerini temizler.")
 
+    viewer._btn_select_region = ctk.CTkButton(
+        viewer._toolbar_row2, text="✂️ Bölge Seç", width=104, height=28, corner_radius=6,
+        command=viewer.toggle_region_select_mode,
+    )
+    viewer._btn_select_region.pack(side="left", padx=(10, 2), pady=4)
+    attach_tooltip(
+        viewer._btn_select_region,
+        "Bölge Seç (OCR)",
+        "Görselde fareyle bölge işaretleyip sağ tık → 'Metne Çevir' ile yalnızca o bölgedeki metni okuyun.",
+        shortcut="S / Shift+Sürükle",
+    )
+
     # Çok sayfalı belge (TIFF) gezinme şeridi (yalnızca n_frames > 1 olduğunda görünür)
     viewer._page_bar = ctk.CTkFrame(viewer, corner_radius=8, height=34)
     viewer._page_bar.pack_propagate(False)
@@ -172,5 +184,9 @@ def apply_image_viewer_toolbar_theme(viewer: Any, theme: Dict[str, Any]) -> None
             viewer._btn_reveal, viewer._btn_export, viewer._btn_open_ext,
         ):
             btn.configure(fg_color=muted_btn, hover_color=muted_hover, text_color=text_main)
+        if hasattr(viewer, "_update_region_button_style"):
+            viewer._update_region_button_style(theme)
+        elif getattr(viewer, "_btn_select_region", None) is not None:
+            viewer._btn_select_region.configure(fg_color=muted_btn, hover_color=muted_hover, text_color=text_main)
     except tk.TclError:
         pass

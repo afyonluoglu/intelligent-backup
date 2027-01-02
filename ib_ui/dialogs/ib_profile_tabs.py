@@ -249,7 +249,7 @@ class ProfileTabsMixin(ProfileExtraTabsMixin):
 
         self.rules_tree = ttk.Treeview(
             tree_wrap,
-            columns=("rule_name", "source", "target", "usb", "include", "exclude", "subfolders", "active"),
+            columns=("rule_name", "source", "target", "usb", "include", "exclude", "subfolders", "active", "del_protect"),
             style="ProfileRules.Treeview",
             show="headings",
             yscrollcommand=scroll_y.set,
@@ -266,15 +266,17 @@ class ProfileTabsMixin(ProfileExtraTabsMixin):
         self.rules_tree.heading("exclude", text="🚫 Hariç Tutulacak")
         self.rules_tree.heading("subfolders", text="📁 Alt Klasör")
         self.rules_tree.heading("active", text="Durum")
+        self.rules_tree.heading("del_protect", text="🗑️ Silinen")
 
-        self.rules_tree.column("rule_name", width=145, anchor="w")
-        self.rules_tree.column("source", width=190, anchor="w")
-        self.rules_tree.column("target", width=190, anchor="w")
-        self.rules_tree.column("usb", width=95, anchor="center")
-        self.rules_tree.column("include", width=110, anchor="w")
-        self.rules_tree.column("exclude", width=125, anchor="w")
-        self.rules_tree.column("subfolders", width=88, anchor="center")
-        self.rules_tree.column("active", width=85, anchor="center")
+        self.rules_tree.column("rule_name", width=140, anchor="w")
+        self.rules_tree.column("source", width=175, anchor="w")
+        self.rules_tree.column("target", width=175, anchor="w")
+        self.rules_tree.column("usb", width=90, anchor="center")
+        self.rules_tree.column("include", width=105, anchor="w")
+        self.rules_tree.column("exclude", width=120, anchor="w")
+        self.rules_tree.column("subfolders", width=84, anchor="center")
+        self.rules_tree.column("active", width=80, anchor="center")
+        self.rules_tree.column("del_protect", width=92, anchor="center")
         self.rules_tree.bind("<<TreeviewSelect>>", self.on_rule_row_selected)
         self.rules_tree.bind("<Double-1>", self._on_rules_tree_double_click)
 

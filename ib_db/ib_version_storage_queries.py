@@ -476,7 +476,12 @@ class VersionStorageQueriesMixin:
         if opts.get("version_max_file_mb"):
             parts.append(f"Maks dosya {opts['version_max_file_mb']} MB")
         if opts.get("version_protect_deleted"):
-            parts.append("Silinen Koruma")
+            scope = str(opts.get("version_protect_deleted_scope") or "all").strip().lower()
+            if scope == "selected":
+                sel_cnt = len([n for n in (opts.get("version_protect_deleted_rules") or []) if str(n or "").strip()])
+                parts.append(f"Silinen Koruma ({sel_cnt} kural)")
+            else:
+                parts.append("Silinen Koruma")
         return " • ".join(parts) if parts else "Sınırsız Saklama"
 
     @classmethod

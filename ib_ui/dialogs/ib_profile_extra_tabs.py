@@ -132,7 +132,62 @@ class ProfileExtraTabsMixin:
             font=ctk.CTkFont(size=12),
             command=self._refresh_all_control_states
         )
-        self.version_protect_deleted_chk.pack(anchor="w", padx=32, pady=(0, 12))
+        self.version_protect_deleted_chk.pack(anchor="w", padx=32, pady=(0, 6))
+
+        raw_scope = str(opts.get("version_protect_deleted_scope") or "all").strip().lower()
+        self.version_protect_deleted_scope_var = ctk.StringVar(
+            value="selected" if raw_scope == "selected" else "all"
+        )
+        self._version_protect_deleted_rules = self._dedupe_rule_names(
+            opts.get("version_protect_deleted_rules") or []
+        )
+
+        scope_box = ctk.CTkFrame(enable_card, fg_color="transparent")
+        scope_box.pack(fill="x", padx=(52, 16), pady=(0, 10))
+        scope_row = ctk.CTkFrame(scope_box, fg_color="transparent")
+        scope_row.pack(fill="x")
+
+        self.version_scope_all_rb = ctk.CTkRadioButton(
+            scope_row,
+            text="Tüm kurallar için uygula",
+            variable=self.version_protect_deleted_scope_var,
+            value="all",
+            font=ctk.CTkFont(size=12),
+            command=self._on_deleted_scope_changed,
+        )
+        self.version_scope_all_rb.pack(side="left", padx=(0, 16))
+
+        self.version_scope_selected_rb = ctk.CTkRadioButton(
+            scope_row,
+            text="Yalnızca seçilen kurallar için uygula",
+            variable=self.version_protect_deleted_scope_var,
+            value="selected",
+            font=ctk.CTkFont(size=12),
+            command=self._on_deleted_scope_changed,
+        )
+        self.version_scope_selected_rb.pack(side="left", padx=(0, 12))
+
+        self.version_select_rules_btn = ctk.CTkButton(
+            scope_row,
+            text="📋 Kuralları Seç...",
+            width=145,
+            height=28,
+            fg_color="#1f538d",
+            hover_color="#14375e",
+            font=ctk.CTkFont(size=12, weight="bold"),
+            command=self.open_deleted_rules_picker_dialog,
+        )
+        self.version_select_rules_btn.pack(side="left")
+
+        self.version_selected_rules_summary_lbl = ctk.CTkLabel(
+            scope_box,
+            text="",
+            font=ctk.CTkFont(size=12),
+            anchor="w",
+            justify="left",
+            wraplength=880,
+        )
+        self.version_selected_rules_summary_lbl.pack(fill="x", pady=(4, 0))
 
         ret_card = ctk.CTkFrame(parent)
         ret_card.pack(fill="x", padx=8, pady=6)
@@ -376,3 +431,257 @@ class ProfileExtraTabsMixin:
         btn_bar.pack(fill="x", padx=16, pady=(0, 12))
         ctk.CTkButton(btn_bar, text="✅ Kopyala ve Oluştur", fg_color="#2e7d32", width=165, command=_do_clone).pack(side="right", padx=(8, 0))
         ctk.CTkButton(btn_bar, text="İptal", fg_color="#555555", width=90, command=dlg.destroy).pack(side="right")
+
+    @staticmethod
+    def _dedupe_rule_names(names):
+        """Kural adları listesini boşlukları temizleyip büyük/küçük harf duyarsız tekilleştirerek döndürür."""
+        result = []
+        seen = set()
+        for raw in (names or []):
+            clean = str(raw or "").strip()
+            key = clean.lower()
+            if clean and key not in seen:
+                seen.add(key)
+                result.append(clean)
+        return result
+
+    def _get_effective_deleted_protected_rules(self):
+        """Profildeki mevcut kurallar arasında silinen dosya korumasına seçili olanların güncel ad listesini döndürür."""
+        selected_lower = {
+            str(n or "").strip().lower()
+            for n in (getattr(self, "_version_protect_deleted_rules", []) or [])
+            if str(n or "").strip()
+        }
+        matched = []
+        for rule in getattr(self, "rules", []) or []:
+            r_name = str(rule.get("rule_name") or "").strip()
+            if r_name and r_name.lower() in selected_lower:
+                matched.append(r_name)
+        return matched
+
+    def _apply_deleted_scope_options(self, opts):
+        """Profil seçenek sözlüğüne silinen dosya koruması kapsamını ve seçili kural listesini kopyalayarak yazar."""
+        if not hasattr(self, "version_protect_deleted_scope_var"):
+            return
+        raw_scope = str(self.version_protect_deleted_scope_var.get() or "all").strip().lower()
+        opts["version_protect_deleted_scope"] = "selected" if raw_scope == "selected" else "all"
+        opts["version_protect_deleted_rules"] = list(self._get_effective_deleted_protected_rules())
+
+    def _sync_deleted_rule_rename(self, old_name, new_name):
+        """Bir kural yeniden adlandırıldığında silinen koruma seçili listesini yeni adla eşleştirir."""
+        old_key = str(old_name or "").strip().lower()
+        clean_new = str(new_name or "").strip()
+        if not old_key or not clean_new:
+            return
+        current = list(getattr(self, "_version_protect_deleted_rules", []) or [])
+        updated = [clean_new if str(n or "").strip().lower() == old_key else n for n in current]
+        self._version_protect_deleted_rules = self._dedupe_rule_names(updated)
+
+    def _sync_deleted_rule_remove(self, rule_name):
+        """Bir kural silindiğinde adını silinen koruma seçili listesinden kaldırır."""
+        rem_key = str(rule_name or "").strip().lower()
+        if not rem_key:
+            return
+        current = list(getattr(self, "_version_protect_deleted_rules", []) or [])
+        self._version_protect_deleted_rules = [
+            n for n in current if str(n or "").strip().lower() != rem_key
+        ]
+
+    def _format_rule_deleted_badge(self, rule):
+        """Kurallar tablosundaki 'Silinen' sütunu için kural bazlı koruma rozeti döndürür."""
+        if not hasattr(self, "versioning_enabled_var") or not hasattr(self, "version_protect_deleted_var"):
+            return "-"
+        if not (bool(self.versioning_enabled_var.get()) and bool(self.version_protect_deleted_var.get())):
+            return "-"
+        scope = str(
+            self.version_protect_deleted_scope_var.get()
+            if hasattr(self, "version_protect_deleted_scope_var")
+            else "all"
+        ).strip().lower()
+        if scope != "selected":
+            return "✅ Korumalı"
+        r_name = str((rule or {}).get("rule_name") or "").strip().lower()
+        matched_lower = {n.lower() for n in self._get_effective_deleted_protected_rules()}
+        return "✅ Korumalı" if (r_name and r_name in matched_lower) else "-"
+
+    def _refresh_rules_deleted_badges(self):
+        """Kurallar tablosundaki yalnızca 'Silinen' sütunu hücrelerini seçimi bozmadan yerinde günceller."""
+        tree = getattr(self, "rules_tree", None)
+        if tree is None:
+            return
+        cols = tree.cget("columns") or ()
+        if "del_protect" not in cols:
+            return
+        children = tree.get_children()
+        rules = getattr(self, "rules", []) or []
+        for idx, item_id in enumerate(children):
+            if idx < len(rules):
+                tree.set(item_id, "del_protect", self._format_rule_deleted_badge(rules[idx]))
+
+    def _refresh_deleted_rules_summary(self):
+        """Versiyonlama sekmesindeki silinen koruma kapsam özet etiketini ve rengini günceller."""
+        lbl = getattr(self, "version_selected_rules_summary_lbl", None)
+        if lbl is None:
+            return
+        ver_on = bool(self.versioning_enabled_var.get()) if hasattr(self, "versioning_enabled_var") else True
+        del_on = ver_on and (
+            bool(self.version_protect_deleted_var.get()) if hasattr(self, "version_protect_deleted_var") else False
+        )
+        if not del_on:
+            lbl.configure(
+                text="Kapalı — Kaynakta silinen dosyalar hedef klasörde aynen kalır.",
+                text_color="#90a4ae",
+            )
+            return
+        total_cnt = len(getattr(self, "rules", []) or [])
+        scope = str(
+            self.version_protect_deleted_scope_var.get()
+            if hasattr(self, "version_protect_deleted_scope_var")
+            else "all"
+        ).strip().lower()
+        if scope != "selected":
+            lbl.configure(
+                text=f"Kapsam: Profildeki tüm kurallar ({total_cnt} kural)",
+                text_color="#80cbc4",
+            )
+            return
+        if total_cnt == 0:
+            lbl.configure(
+                text="⚠️ Henüz kural eklenmedi — önce 'Kurallar' sekmesinden kural ekleyin.",
+                text_color="#ffb74d",
+            )
+            return
+        matched = self._get_effective_deleted_protected_rules()
+        if not matched:
+            lbl.configure(
+                text="⚠️ Hiç kural seçilmedi — kaydetmeden önce 'Kuralları Seç...' ile en az 1 kural seçin.",
+                text_color="#ef9a9a",
+            )
+            return
+        preview = ", ".join(matched[:4])
+        if len(matched) > 4:
+            preview += f" (+{len(matched) - 4} diğer)"
+        lbl.configure(
+            text=f"Seçili ({len(matched)} / {total_cnt} kural): {preview}",
+            text_color="#81c784",
+        )
+
+    def _on_deleted_scope_changed(self):
+        """Silinen dosya koruması kapsamı değiştiğinde buton durumlarını, özeti ve tablo rozetlerini yeniler."""
+        self._refresh_all_control_states()
+
+    def open_deleted_rules_picker_dialog(self):
+        """Silinen dosya koruması uygulanacak kuralları işaretlemek için modal seçim penceresini açar."""
+        rules = list(getattr(self, "rules", []) or [])
+        if not rules:
+            messagebox.showinfo(
+                "Kural Bulunamadı",
+                "Seçim yapabilmek için önce 'Kurallar' sekmesinden profile en az bir kural ekleyin.",
+                parent=self,
+            )
+            return
+
+        dlg = ctk.CTkToplevel(self)
+        dlg.title("🗑️ Silinen Dosya Koruması — Kuralları Seç")
+        dlg.geometry("640x460")
+        dlg.minsize(520, 340)
+        dlg.transient(self)
+        dlg.grab_set()
+        dlg.bind("<Escape>", lambda _e: dlg.destroy())
+
+        ctk.CTkLabel(
+            dlg,
+            text=(
+                "Kaynakta silinen dosyaların hedef klasörden '_ib_versions/_deleted' altına "
+                "taşınmasını istediğiniz kuralları işaretleyin.\n"
+                "İşaretlemediğiniz kurallarda kaynakta silinen dosyalar hedef klasörde aynen kalır."
+            ),
+            font=ctk.CTkFont(size=12),
+            text_color="#cfd8dc",
+            justify="left",
+            anchor="w",
+            wraplength=590,
+        ).pack(fill="x", padx=16, pady=(14, 8))
+
+        ctrl_row = ctk.CTkFrame(dlg, fg_color="transparent")
+        ctrl_row.pack(fill="x", padx=16, pady=(0, 6))
+
+        count_lbl = ctk.CTkLabel(ctrl_row, text="", font=ctk.CTkFont(size=12, weight="bold"), text_color="#80cbc4")
+        count_lbl.pack(side="right")
+
+        list_frame = ctk.CTkScrollableFrame(dlg, fg_color="#1e242b")
+        list_frame.pack(fill="both", expand=True, padx=16, pady=(0, 10))
+
+        preselected_lower = {
+            str(n or "").strip().lower()
+            for n in self._get_effective_deleted_protected_rules()
+        }
+        row_vars = []
+        total_rules = len(rules)
+
+        def _update_count():
+            sel_n = sum(1 for _rn, v in row_vars if v.get())
+            count_lbl.configure(text=f"Seçili: {sel_n} / {total_rules} kural")
+
+        for idx, rule in enumerate(rules):
+            r_name = str(rule.get("rule_name") or "").strip() or f"Kural {idx + 1}"
+            src_disp = rule.get("source_display") or "\\".join(rule.get("source_path", []))
+            active_suffix = "" if rule.get("is_active", True) else " (Pasif)"
+            var = ctk.BooleanVar(value=(r_name.lower() in preselected_lower))
+            row_vars.append((r_name, var))
+
+            item_box = ctk.CTkFrame(list_frame, fg_color="#263238", corner_radius=6)
+            item_box.pack(fill="x", padx=6, pady=4)
+            ctk.CTkCheckBox(
+                item_box,
+                text=f"{r_name}{active_suffix}",
+                variable=var,
+                font=ctk.CTkFont(size=13, weight="bold"),
+                command=_update_count,
+            ).pack(anchor="w", padx=10, pady=(6, 1))
+            ctk.CTkLabel(
+                item_box,
+                text=f"Kaynak: {src_disp}",
+                font=ctk.CTkFont(size=11),
+                text_color="#b0bec5",
+                anchor="w",
+            ).pack(anchor="w", padx=36, pady=(0, 6))
+
+        def _select_all():
+            for _rn, v in row_vars:
+                v.set(True)
+            _update_count()
+
+        def _clear_all():
+            for _rn, v in row_vars:
+                v.set(False)
+            _update_count()
+
+        def _apply_selection():
+            chosen = [rn for rn, v in row_vars if v.get()]
+            self._version_protect_deleted_rules = self._dedupe_rule_names(chosen)
+            self.version_protect_deleted_scope_var.set("selected")
+            dlg.destroy()
+            self._refresh_all_control_states()
+
+        ctk.CTkButton(
+            ctrl_row, text="Tümünü Seç", width=110, height=28,
+            fg_color="#37474f", hover_color="#455a64", command=_select_all
+        ).pack(side="left", padx=(0, 8))
+        ctk.CTkButton(
+            ctrl_row, text="Seçimi Temizle", width=120, height=28,
+            fg_color="#37474f", hover_color="#455a64", command=_clear_all
+        ).pack(side="left")
+
+        btn_bar = ctk.CTkFrame(dlg, fg_color="transparent")
+        btn_bar.pack(fill="x", padx=16, pady=(0, 12))
+        ctk.CTkButton(
+            btn_bar, text="✅ Tamam", width=120, height=34,
+            fg_color="#2e7d32", hover_color="#1b5e20", command=_apply_selection
+        ).pack(side="right", padx=(8, 0))
+        ctk.CTkButton(
+            btn_bar, text="İptal", width=100, height=34,
+            fg_color="#555555", hover_color="#444444", command=dlg.destroy
+        ).pack(side="right")
+
+        _update_count()

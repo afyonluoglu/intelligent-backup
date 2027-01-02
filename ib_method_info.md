@@ -572,6 +572,12 @@ Dosya ve klasörleri Include/Exclude maskelerine göre filtreleyen ve hedef dizi
     * **Parametreler:**
       * `path`: Sembolik bağlantı veya reparse point özniteliği denetlenecek dosya/klasör yolu.
 
+  * **`is_rule_deleted_protected(rule, profile_options)`**
+    * **İşlevi:** Verilen kural için kaynakta silinen dosyaların '_ib_versions/_deleted' altına taşınıp taşınmayacağını döndürür.
+    * **Parametreler:**
+      * `rule`: Değerlendirilecek profil kuralı sözlüğü.
+      * `profile_options`: Profilin versiyonlama ve silinen dosya koruması seçenekleri sözlüğü.
+
   * **`detect_deleted_target_files(cls, rule, seen_target_files_lower, summary, profile_options)`**
     * **İşlevi:** Kaynakta silinmiş olup hedef dizinde hâlâ duran dosyaları tespit eder ve DELETED görevi olarak ekler.
     * **Parametreler:**
@@ -708,6 +714,8 @@ Kopyalama penceresine aktarılacak tek bir profilin süzülmüş görev ve bağl
 #### `BatchProfileRunResult` (Sınıf)
 
 Toplu yedekleme sonunda her profil için özet tabloya işlenen durum kaydı.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -907,6 +915,8 @@ Toplu yedekleme sonunda her profil için özet tabloya işlenen durum kaydı.
 #### `PlannedOperation` (Sınıf)
 
 Çalıştırılmaya veya --dry-run ile önizlenmeye hazır tekil/çoktan-teke dönüşüm planı.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -1499,6 +1509,8 @@ Toplu CLI dönüşüm çalıştırmasının toplulaştırılmış sonuç özetin
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`normalize_ext(ext_or_path)`**
   * **İşlevi:** Uzantı ('pdf', '.PDF') veya dosya yolunu küçük harfli noktalı uzantıya ('.pdf') normalize eder.
   * **Parametreler:**
@@ -1845,6 +1857,8 @@ Karşılaştırma sonucunda tek bir eşleşmiş, eklenmiş, silinmiş veya deği
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_merge_spans(spans)`**
   * **İşlevi:** Bitişik veya çakışan karakter aralıklarını tek bir temiz aralık listesinde birleştirir.
   * **Parametreler:**
@@ -2098,6 +2112,8 @@ Belge Özellikleri ve Teknik Denetçi penceresinin tüm OOXML, güvenlik ve font
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_compute_file_sha256(file_path)`**
   * **İşlevi:** Dosyanın SHA-256 özetini 64 KB parçalar halinde belleği yormadan hesaplar.
   * **Parametreler:**
@@ -2158,6 +2174,8 @@ Word belgesinin yazar, başlık, kelime/paragraf/tablo sayıları, sayfa kutusu 
 #### `DocxDocument` (Sınıf)
 
 Ayrıştırılmış Word (.docx) belgesinin bloklarını, medya listesini, meta verisini ve varsa hatasını taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -2281,6 +2299,8 @@ Düzleştirilmiş zengin Word paragrafını yön bazlı tablo kenarlıkları, bo
 #### `DocxRichDiffResult` (Sınıf)
 
 Zengin Word karşılaştırmasının tüm satırlarını, medya farklarını ve özet istatistiklerini taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5096,6 +5116,8 @@ PDF belgesindeki gömülü görsel varlığını temsil eder.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_format_pdf_mod_date(raw_date)`**
   * **İşlevi:** PDF tarih dizgesini (D:YYYYMMDDHHmmSS...) okunabilir DD.MM.YYYY HH:MM biçimine çevirir.
   * **Parametreler:**
@@ -5182,6 +5204,8 @@ Metin karşılaştırma tablosundaki tek bir satır farkı kaydını temsil eder
 #### `PdfVisualPageDiff` (Sınıf)
 
 İki PDF sürümünün tek bir sayfası için piksel tabanlı görsel fark sonucunu taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5521,6 +5545,8 @@ PDF dosyasının 4 sekmeli teknik denetim raporunu taşır.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_format_pdf_date(raw)`**
   * **İşlevi:** PDF tarih dizgesini (D:YYYYMMDDHHmmSS...) okunabilir DD.MM.YYYY HH:MM biçimine çevirir.
   * **Parametreler:**
@@ -5633,6 +5659,8 @@ PDF belgesinin dava künyesi özetini ve sayfa eşlemeli hukuki referans listesi
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`analyze_pdf_legal_document(engine, file_path, ocr_texts)`**
   * **İşlevi:** Açık PDF sayfalarını (gerekirse OCR önbelleğiyle) analiz edip hukuki künye ve referansları çıkarır.
   * **Parametreler:**
@@ -5674,6 +5702,8 @@ _GUID sınıfı, ilgili işlevleri ve süreçleri yönetir.
 #### `_WinRtRect` (Sınıf)
 
 _WinRtRect sınıfı, ilgili işlevleri ve süreçleri yönetir.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5774,6 +5804,8 @@ Bir PDF sayfasından otomatik algılanan tek bir tablonun verilerini temsil eder
 
 PDF KVKK tarama veya fiziksel maskeleme (True Redaction) işlem sonucunu taşır.
 
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -5948,6 +5980,8 @@ PDF KVKK tarama veya fiziksel maskeleme (True Redaction) işlem sonucunu taşır
 #### `PdfScriptFinding` (Sınıf)
 
 PDF nesnesinden statik olarak çıkarılmış tek bir script veya aktif eylem bulgusunu taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -6307,6 +6341,8 @@ Tek bir dosya veya arşiv üyesi için içerik arama sonucunu temsil eder.
 #### `ContentSearchOptions` (Sınıf)
 
 Dosya içi metin arama seçeneklerini taşır (docx, udf ve pdf desteği dahil).
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -7008,6 +7044,8 @@ content.xml içindeki <data> bloğundan çıkarılan skaler alanları ve tekrarl
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`_local_tag(tag)`**
   * **İşlevi:** XML etiketinden ad alanı önekini temizleyerek yerel etiket adını döndürür.
   * **Parametreler:**
@@ -7339,6 +7377,8 @@ UDF belgesindeki tablo satır ve hücrelerini (list[list[list[UdfParagraph]]]) t
 #### `UdfDocument` (Sınıf)
 
 Ayrıştırılmış UDF (.udf) belgesinin metnini, paragraflarını, özet bilgilerini ve varsa hatasını taşır.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -9197,6 +9237,8 @@ HTML/CSS kaynağı içinde tespit edilen tek bir renk ifadesi ve konumu.
 
 #### Bağımsız Fonksiyonlar
 
+#### Bağımsız Fonksiyonlar
+
 * **`normalize_css_color_to_hex(raw)`**
   * **İşlevi:** Hex, rgb(...) veya bilinen CSS renk adını '#rrggbb' biçimine çevirir.
   * **Parametreler:**
@@ -9705,6 +9747,8 @@ HtmlEditorDialog için şablon/Emmet yardımcısı, görsel ekleme, tek dosya pa
 #### `HighlightToken` (Sınıf)
 
 Belirli bir karakter aralığına uygulanacak sözdizimi renk etiketi.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -17304,6 +17348,12 @@ Görsel İnceleyici bağlam menüsü, zoom, dönüşüm, klasör geçişi ve hat
   * **`test_main_menu_and_toolbar_usage_mode_for_analyze_backup_profile_ops(self)`**
     * **İşlevi:** Analiz Et, Yedekle, Profili Düzenle ve Profili Sil öğelerinin menüye ve ToolbarBinder'a bağlı olduğunu doğrular.
 
+  * **`test_image_viewer_region_selection_crop_and_right_click_ocr(self)`**
+    * **İşlevi:** Görsel İnceleyici'de fare ile bölge seçimi, kırpma, sağ tık menüsü, bölge OCR ve Esc davranışını doğrular.
+
+  * **`test_ocr_dialog_ctrl_wheel_font_zoom_and_db_persistence(self)`**
+    * **İşlevi:** OCR sonuç penceresinde Ctrl+Fare Tekerleği ile font boyutu değişimini, sınırları ve DB kalıcılığını doğrular.
+
 ---
 
 ### [ib_test_usb_db.py](ib_test_usb_db.py)
@@ -17591,6 +17641,16 @@ Faz 4 arayüz bileşenleri için tamamen izole (gizli CTk root + mock) regresyon
 
   * **`test_legacy_db_records_backward_compatibility(self)`**
     * **İşlevi:** Eski yol düzenindeki ve boş/NULL `archive_reason` değerine sahip DB kayıtlarının kota, zaman çizelgesi, geri yükleme ve tarih temizliğinde sorunsuz çalıştığını doğrular.
+
+#### `TestRuleLevelDeletedProtection` (Sınıf)
+
+Kural bazlı silinen dosya koruması için çekirdek motor, özet ve ProfileDialog regresyon testleri.
+
+  * **`test_rule_level_deleted_protection_engine_and_backward_compat(self)`**
+    * **İşlevi:** is_rule_deleted_protected, analyze_profile_rules ve politika özetinin kural kapsamını ve eski profilleri doğru işlediğini doğrular.
+
+  * **`test_profile_dialog_deleted_scope_ui_sync_validation_and_persistence(self)`**
+    * **İşlevi:** ProfileDialog'da kapsam varsayılanı, doğrulama, tablo rozeti, ad/silme senkronizasyonu, DB kaydı ve USB uyarısını doğrular.
 
 ---
 
@@ -18567,6 +18627,47 @@ Profil penceresinin Dinamik Hedef, Versiyonlama sekmelerini ve Profil Kopyalama 
   * **`open_clone_profile_dialog(self)`**
     * **İşlevi:** Mevcut profili yeni bir ad ve yeni hedef kök klasörle kopyalayıp kaydeder.
 
+  * **`_dedupe_rule_names(names)`**
+    * **İşlevi:** Kural adları listesini boşlukları temizleyip büyük/küçük harf duyarsız tekilleştirerek döndürür.
+    * **Parametreler:**
+      * `names`: Tekilleştirilecek kural adı dizisi.
+
+  * **`_get_effective_deleted_protected_rules(self)`**
+    * **İşlevi:** Profildeki mevcut kurallar arasında silinen dosya korumasına seçili olanların güncel ad listesini döndürür.
+
+  * **`_apply_deleted_scope_options(self, opts)`**
+    * **İşlevi:** Profil seçenek sözlüğüne silinen dosya koruması kapsamını ve seçili kural listesini kopyalayarak yazar.
+    * **Parametreler:**
+      * `opts`: Güncellenecek profil seçenekleri sözlüğü.
+
+  * **`_sync_deleted_rule_rename(self, old_name, new_name)`**
+    * **İşlevi:** Bir kural yeniden adlandırıldığında silinen koruma seçili listesini yeni adla eşleştirir.
+    * **Parametreler:**
+      * `old_name`: Kuralın değiştirilmeden önceki adı.
+      * `new_name`: Kuralın yeni adı.
+
+  * **`_sync_deleted_rule_remove(self, rule_name)`**
+    * **İşlevi:** Bir kural silindiğinde adını silinen koruma seçili listesinden kaldırır.
+    * **Parametreler:**
+      * `rule_name`: Silinen kuralın adı.
+
+  * **`_format_rule_deleted_badge(self, rule)`**
+    * **İşlevi:** Kurallar tablosundaki 'Silinen' sütunu için kural bazlı koruma rozeti döndürür.
+    * **Parametreler:**
+      * `rule`: Tabloda gösterilen profil kuralı sözlüğü.
+
+  * **`_refresh_rules_deleted_badges(self)`**
+    * **İşlevi:** Kurallar tablosundaki yalnızca 'Silinen' sütunu hücrelerini seçimi bozmadan yerinde günceller.
+
+  * **`_refresh_deleted_rules_summary(self)`**
+    * **İşlevi:** Versiyonlama sekmesindeki silinen koruma kapsam özet etiketini ve rengini günceller.
+
+  * **`_on_deleted_scope_changed(self)`**
+    * **İşlevi:** Silinen dosya koruması kapsamı değiştiğinde buton durumlarını, özeti ve tablo rozetlerini yeniler.
+
+  * **`open_deleted_rules_picker_dialog(self)`**
+    * **İşlevi:** Silinen dosya koruması uygulanacak kuralları işaretlemek için modal seçim penceresini açar.
+
 ---
 
 ### [ib_profile_selection_bridge.py](ib_profile_selection_bridge.py)
@@ -19531,6 +19632,8 @@ Breadcrumb çubuğunda çizilecek tek bir klasör segmentini veya '...' açılı
 #### `BreadcrumbLayout` (Sınıf)
 
 Hesaplanan breadcrumb öğelerini, gizlenen klasör indekslerini ve toplam fiziksel genişliği tutar.
+
+#### Bağımsız Fonksiyonlar
 
 #### Bağımsız Fonksiyonlar
 
@@ -26383,6 +26486,51 @@ EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gez
 
 ---
 
+### [ib_image_viewer_ocr_dialog.py](ib_image_viewer_ocr_dialog.py)
+
+**Modül Tanımı:** Görsel İnceleyici için Türkçe aramalı OCR metin sonuç penceresi yardımcısı.
+
+#### Bağımsız Fonksiyonlar
+
+* **`_tr_fold(text)`**
+  * **İşlevi:** Türkçe İ/i ve I/ı harflerini koruyarak büyük/küçük harf duyarsız kıyaslama metni üretir.
+  * **Parametreler:**
+    * `text`: İşlenecek, gösterilecek veya aranacak metin içeriği.
+
+* **`open_image_ocr_result_dialog(viewer, res, title_suffix)`**
+  * **İşlevi:** OCR çıktısını Türkçe arama, panoya kopyalama ve .txt kaydetme destekli ayrı pencerede açar.
+  * **Parametreler:**
+    * `viewer`: OCR sonuç penceresini açan Görsel İnceleyici pencere örneği.
+    * `res`: Windows OCR işleminden dönen `PdfOcrResult` sonuç nesnesi.
+    * `title_suffix`: Pencere başlığı ve üst bilgi çubuğuna eklenecek kaynak bölge/dosya etiketi.
+
+* **`resolve_ocr_db(owner)`**
+  * **İşlevi:** Üst pencere zincirinden get_setting/set_setting destekleyen veritabanı örneğini bulur.
+  * **Parametreler:**
+    * `owner`: Veritabanı aramasına başlanacak üst pencere veya görüntüleyici nesnesi.
+
+* **`load_ocr_dialog_font_size(owner)`**
+  * **İşlevi:** Veritabanında kayıtlı OCR penceresi font boyutunu döndürür; yoksa son/varsayılan boyutu kullanır.
+  * **Parametreler:**
+    * `owner`: Kayıtlı ayarların okunacağı üst pencere veya görüntüleyici nesnesi.
+
+* **`save_ocr_dialog_font_size(owner, size)`**
+  * **İşlevi:** OCR penceresi font boyutunu sınırlar içinde bellek ve veritabanına kalıcı olarak kaydeder.
+  * **Parametreler:**
+    * `owner`: Ayarın kaydedileceği üst pencere veya görüntüleyici nesnesi.
+    * `size`: Kaydedilecek hedef yazı boyutu (pt, 8–36 aralığına kırpılır).
+
+* **`bind_ocr_text_font_zoom(win, text_widget, owner, font_label, font_family)`**
+  * **İşlevi:** OCR metin kutusuna Ctrl+Fare Tekerleği ve klavye font boyutu kontrolü ile kalıcı kayıt bağlar.
+  * **Parametreler:**
+    * `win`: Kısayolların bağlanacağı OCR sonuç penceresi (`CTkToplevel`).
+    * `text_widget`: Font boyutu değiştirilecek `tk.Text` metin bileşeni.
+    * `owner`: Kalıcı veritabanı ayarının bağlanacağı üst pencere nesnesi.
+    * `font_label`: Güncel yazı boyutunu gösterecek isteğe bağlı bilgi etiketi.
+    * `font_family`: Metin bileşeninde kullanılacak yazı tipi ailesi adı.
+
+---
+
 ### [ib_image_viewer_ops_mixin.py](ib_image_viewer_ops_mixin.py)
 
 **Modül Tanımı:** Görsel İnceleyici için gezinme, yakınlaştırma, döndürme, aynalama ve dönüştürme/dışa aktarma Mixin'i.
@@ -26495,6 +26643,149 @@ ImageViewerDialog için gezinme, zoom/pan, dönüşüm ve farklı biçim/PDF/OCR
     * **İşlevi:** Aktif dönüşümlü görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt olarak kaydeder.
     * **Parametreler:**
       * `dest_path`: dest_path parametre işlevi. Aktif dönüşümlü görsel üzerinde Windows yerleşik Türkçe OCR çalıştırıp UTF-8 .txt olarak kaydeder.
+
+---
+
+### [ib_image_viewer_region_mixin.py](ib_image_viewer_region_mixin.py)
+
+**Modül Tanımı:** Görsel İnceleyici için fare ile bölge seçimi, sağ tık bağlam menüsü ve seçili bölge Türkçe OCR Mixin'i.
+
+#### `ImageViewerRegionMixin` (Sınıf)
+
+ImageViewerDialog üzerinde dikdörtgen bölge seçimi, kırpma ve sağ tık 'Metne Çevir' (OCR) işlemlerini yönetir.
+
+  * **`_init_region_selection_state(self)`**
+    * **İşlevi:** Bölge seçimi, tuval koordinat eşlemesi, bağlam menüsü ve OCR penceresi durum alanlarını başlatır.
+
+  * **`_is_canvas_pannable(self)`**
+    * **İşlevi:** Çizilen görselin mevcut tuval görünür alanından büyük olup olmadığını döndürür.
+
+  * **`_should_start_region_selection(self, event)`**
+    * **İşlevi:** Sol fare tuşunun kaydırma yerine bölge seçimi başlatıp başlatmayacağını belirler.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_clamp_canvas_point_to_image(self, cx, cy)`**
+    * **İşlevi:** Verilen tuval koordinatını çizili görselin sınır dikdörtgeni içine sıkıştırır.
+    * **Parametreler:**
+      * `cx`: Canvas üzerindeki X piksel koordinatı.
+      * `cy`: Canvas üzerindeki Y piksel koordinatı.
+
+  * **`_canvas_rect_to_image_rect(self, x0, y0, x1, y1)`**
+    * **İşlevi:** Tuval koordinatlarındaki dikdörtgeni aktif görselin tam piksel koordinatlarına dönüştürür.
+    * **Parametreler:**
+      * `x0`: Seçim dikdörtgeninin başlangıç X tuval koordinatı.
+      * `y0`: Seçim dikdörtgeninin başlangıç Y tuval koordinatı.
+      * `x1`: Seçim dikdörtgeninin bitiş X tuval koordinatı.
+      * `y1`: Seçim dikdörtgeninin bitiş Y tuval koordinatı.
+
+  * **`_image_rect_to_canvas_rect(self, img_rect)`**
+    * **İşlevi:** Aktif görsel piksel dikdörtgenini güncel tuval koordinatlarına yansıtır.
+    * **Parametreler:**
+      * `img_rect`: Görsel piksel koordinatlarında `(x0, y0, x1, y1)` dikdörtgen demeti veya `None`.
+
+  * **`_is_canvas_point_in_selection(self, cx, cy, tolerance)`**
+    * **İşlevi:** Verilen tuval koordinatının aktif seçili bölge dikdörtgeni içinde olup olmadığını döndürür.
+    * **Parametreler:**
+      * `cx`: Canvas üzerindeki X piksel koordinatı.
+      * `cy`: Canvas üzerindeki Y piksel koordinatı.
+      * `tolerance`: Sınır kenarları için piksel cinsinden esneklik payı.
+
+  * **`_update_canvas_cursor(self)`**
+    * **İşlevi:** Aktif bölge seçme modu ve yakınlaştırma durumuna göre tuval imlecini günceller.
+
+  * **`_update_region_button_style(self, theme)`**
+    * **İşlevi:** Araç çubuğundaki 'Bölge Seç' düğmesinin aktif/pasif görünümünü aktif temayla yeniler.
+    * **Parametreler:**
+      * `theme`: Uygulanacak tema renk sözlüğü (`None` ise aktif tema alınır).
+
+  * **`toggle_region_select_mode(self, enabled)`**
+    * **İşlevi:** Görsel üzerinde bölge seçme modunu açar, kapatır veya tersine çevirir.
+    * **Parametreler:**
+      * `enabled`: İstenen mod durumu (`None` ise mevcut durum tersine çevrilir).
+
+  * **`_draw_selection_overlay(self, canvas_rect)`**
+    * **İşlevi:** Tuval üzerinde çift katmanlı kesikli seçim çerçevesini ve boyut etiketini çizer.
+    * **Parametreler:**
+      * `canvas_rect`: Canlı çizilecek tuval dikdörtgeni (`None` ise kayıtlı seçim yansıtılır).
+
+  * **`clear_region_selection(self, update_status)`**
+    * **İşlevi:** Aktif bölge seçimini ve tuvaldeki seçim çerçevesini temizler.
+    * **Parametreler:**
+      * `update_status`: `True` ise alt durum çubuğunu yeniden günceller.
+
+  * **`set_region_selection_pixels(self, rect)`**
+    * **İşlevi:** Aktif görsel piksel koordinatlarında programatik olarak bölge seçimi tanımlar.
+    * **Parametreler:**
+      * `rect`: Seçilecek görsel piksel dikdörtgeni `(x0, y0, x1, y1)` veya temizlemek için `None`.
+
+  * **`_on_canvas_left_press(self, event)`**
+    * **İşlevi:** Sol fare basıldığında aktif moda göre bölge seçimini veya kaydırmayı başlatır.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_canvas_left_drag(self, event)`**
+    * **İşlevi:** Sol fare sürüklenirken bölge çerçevesini canlı çizer veya görseli kaydırır.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_on_canvas_left_release(self, event)`**
+    * **İşlevi:** Sol fare bırakıldığında bölge seçimini tamamlar veya kaydırmayı bitirir.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`_handle_escape_key(self, _event)`**
+    * **İşlevi:** Esc tuşuyla önce bölge seçimini, sonra bölge seçme modunu, ikisi de yoksa pencereyi kapatır.
+    * **Parametreler:**
+      * `_event`: İsteğe bağlı Tkinter klavye olay nesnesi.
+
+  * **`get_selected_region_pil(self)`**
+    * **İşlevi:** Seçili dikdörtgen bölgenin tam çözünürlüklü kırpılmış Pillow kopyasını döndürür.
+
+  * **`_destroy_canvas_context_menu(self)`**
+    * **İşlevi:** Açık veya önceki tuval sağ tık menüsünü güvenli biçimde yok eder.
+
+  * **`_build_canvas_context_menu(self, inside_selection)`**
+    * **İşlevi:** Sağ tık konumuna göre tema uyumlu tuval bağlam menüsünü oluşturur.
+    * **Parametreler:**
+      * `inside_selection`: Sağ tıkın aktif seçili bölge içinde yapılıp yapılmadığını belirtir.
+
+  * **`_on_canvas_right_click(self, event)`**
+    * **İşlevi:** Tuvalde sağ tıklandığında konuma duyarlı 'Metne Çevir' bağlam menüsünü açar.
+    * **Parametreler:**
+      * `event`: Tkinter fare veya klavye olay nesnesi (Event).
+
+  * **`ocr_selected_region(self, show_dialog)`**
+    * **İşlevi:** Yalnızca seçili bölgenin kırpılmış görseli üzerinde Windows yerleşik Türkçe OCR çalıştırır.
+    * **Parametreler:**
+      * `show_dialog`: `True` ise tanınan metni sonuç penceresinde açar.
+
+  * **`ocr_current_image(self, show_dialog)`**
+    * **İşlevi:** Aktif dönüşümlü görselin tamamı üzerinde Windows yerleşik Türkçe OCR çalıştırıp sonucu gösterir.
+    * **Parametreler:**
+      * `show_dialog`: `True` ise tanınan metni sonuç penceresinde açar.
+
+  * **`export_selected_region_ocr_txt(self, dest_path)`**
+    * **İşlevi:** Yalnızca seçili bölgenin OCR metnini UTF-8 .txt dosyasına kaydeder.
+    * **Parametreler:**
+      * `dest_path`: Hedef `.txt` dosya yolu (`None` ise kaydetme penceresi açılır).
+
+  * **`export_selected_region_as_image(self, dest_path)`**
+    * **İşlevi:** Yalnızca seçili bölgeyi seçilen görsel veya PDF biçiminde diske kaydeder.
+    * **Parametreler:**
+      * `dest_path`: Hedef görsel/PDF dosya yolu (`None` ise kaydetme penceresi açılır).
+
+  * **`_show_image_ocr_result_dialog(self, res, title_suffix)`**
+    * **İşlevi:** OCR sonucunu Türkçe arama, kopyalama ve .txt kaydetme destekli ayrı pencerede gösterir.
+    * **Parametreler:**
+      * `res`: Gösterilecek `PdfOcrResult` OCR sonuç nesnesi.
+      * `title_suffix`: Sonuç penceresi başlığına eklenecek açıklayıcı ek metin.
+
+  * **`_destroy_ocr_window(self)`**
+    * **İşlevi:** Açık OCR sonuç penceresi varsa güvenli biçimde kapatır.
+
+  * **`_cleanup_region_resources(self)`**
+    * **İşlevi:** Bölge seçimi menüsü ve OCR penceresi kaynaklarını güvenli biçimde temizler.
 
 ---
 

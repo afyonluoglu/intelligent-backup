@@ -15,6 +15,7 @@ from ib_core.ib_safety_utils import get_session_preview_dir, resolve_app_local_f
 from ib_ui.explorer.ib_theme import get_theme
 from ib_ui.explorer.ib_window_utils import Debouncer, configure_modal_dialog, safe_after
 from ib_ui.viewers.ib_image_viewer_ops_mixin import ImageViewerOpsMixin
+from ib_ui.viewers.ib_image_viewer_region_mixin import ImageViewerRegionMixin
 from ib_ui.viewers.ib_image_viewer_toolbar import (
     apply_image_viewer_toolbar_theme,
     build_image_viewer_toolbar,
@@ -69,7 +70,7 @@ def open_image_item_in_viewer(app: Any, item_info: Optional[Dict[str, Any]]) -> 
     return None
 
 
-class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
+class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin, ImageViewerRegionMixin):
     """EXIF uyumlu, zoom/pan, döndürme, aynalama, animasyonlu GIF/WebP ve klasör gezinmeli Görsel İnceleyici."""
 
     def __init__(self, parent: Any, file_path: str, item_info: Optional[Dict[str, Any]] = None) -> None:
@@ -104,6 +105,7 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
         self._pan_start: Optional[Tuple[int, int]] = None
         self._destroyed = False
         self._debouncer = Debouncer(self)
+        self._init_region_selection_state()
 
         self._siblings: List[str] = self._collect_sibling_images(self.file_path)
         self._sibling_idx = self._find_sibling_index(self.file_path)
@@ -188,9 +190,10 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
         self._canvas.pack(fill="both", expand=True, padx=4, pady=4)
         self._canvas.bind("<Configure>", self._on_canvas_configure)
         self._canvas.bind("<MouseWheel>", self._on_mouse_wheel)
-        self._canvas.bind("<ButtonPress-1>", self._on_pan_start)
-        self._canvas.bind("<B1-Motion>", self._on_pan_drag)
-        self._canvas.bind("<ButtonRelease-1>", self._on_pan_end)
+        self._canvas.bind("<ButtonPress-1>", self._on_canvas_left_press)
+        self._canvas.bind("<B1-Motion>", self._on_canvas_left_drag)
+        self._canvas.bind("<ButtonRelease-1>", self._on_canvas_left_release)
+        self._canvas.bind("<Button-3>", self._on_canvas_right_click)
         self._canvas.bind("<Double-1>", self._on_canvas_double_click)
 
         # Alt durum çubuğu
@@ -210,7 +213,9 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
 
     def _bind_shortcuts(self) -> None:
         """Görsel İnceleyici klavye kısayollarını bağlar."""
-        self.bind("<Escape>", lambda _e: self._cleanup_and_destroy())
+        self.bind("<Escape>", self._handle_escape_key)
+        self.bind("<s>", lambda _e: self.toggle_region_select_mode())
+        self.bind("<S>", lambda _e: self.toggle_region_select_mode())
         self.bind("<Left>", lambda _e: self.step_image(-1))
         self.bind("<Right>", lambda _e: self.step_image(1))
         self.bind("<Prior>", lambda _e: self.step_page(-1))
@@ -241,6 +246,7 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
     def load_image(self, file_path: str) -> bool:
         """Belirtilen yerel görüntü dosyasını yükler, animasyon karelerini çözer ve tuvale çizer."""
         self._stop_animation()
+        self.clear_region_selection(update_status=False)
         self.file_path = os.path.abspath(file_path)
         self._sibling_idx = self._find_sibling_index(self.file_path)
         self._anim_frames.clear()
@@ -337,6 +343,7 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
             return False
         self._page_idx = idx
         self._load_error = ""
+        self.clear_region_selection(update_status=False)
         self._update_page_controls()
         self._rebuild_transformed_image()
         self._render_canvas()
@@ -417,6 +424,8 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
             self._canvas.delete("all")
             self._canvas_img_id = None
             self._photo_ref = None
+            self._img_canvas_bbox = None
+            self._img_draw_size = (0, 0)
             cw = max(320, int(self._canvas.winfo_width() or 800))
             ch = max(200, int(self._canvas.winfo_height() or 500))
             msg = (
@@ -454,10 +463,16 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
             cx = max(cw // 2, draw_w // 2)
             cy = max(ch // 2, draw_h // 2)
             self._canvas_img_id = self._canvas.create_image(cx, cy, image=self._photo_ref, anchor="center")
+            img_left = cx - (draw_w / 2.0)
+            img_top = cy - (draw_h / 2.0)
+            self._img_canvas_bbox = (img_left, img_top, img_left + draw_w, img_top + draw_h)
+            self._img_draw_size = (draw_w, draw_h)
             sr_w = max(cw, draw_w)
             sr_h = max(ch, draw_h)
             self._canvas.configure(scrollregion=(0, 0, sr_w, sr_h))
-            self._canvas.configure(cursor="fleur" if (draw_w > cw or draw_h > ch) else "arrow")
+            self._update_canvas_cursor()
+            if self._sel_img_rect is not None:
+                self._draw_selection_overlay()
         except tk.TclError:
             pass
 
@@ -496,6 +511,12 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
                 parts.append(f"Sayfa {self._page_idx + 1} / {self._page_count}")
             if self._anim_frames:
                 parts.append(f"Animasyon ({len(self._anim_frames)} kare)")
+            if self._sel_img_rect is not None:
+                rw = self._sel_img_rect[2] - self._sel_img_rect[0]
+                rh = self._sel_img_rect[3] - self._sel_img_rect[1]
+                parts.append(f"✂️ Seçili: {rw}×{rh} px")
+            elif self._region_select_mode:
+                parts.append("✂️ Bölge Seçim Modu")
             left_txt = "  •  ".join(parts)
 
             pct = int(round(self._zoom * 100))
@@ -545,6 +566,7 @@ class ImageViewerDialog(ctk.CTkToplevel, ViewerBaseMixin, ImageViewerOpsMixin):
         self._destroyed = True
         self._stop_animation()
         self._debouncer.cancel_all()
+        self._cleanup_region_resources()
         self._anim_frames.clear()
         self._anim_durations.clear()
         self._base_pil = None

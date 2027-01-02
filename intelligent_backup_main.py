@@ -73,6 +73,8 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
         self.init_media_subsystem()
         self.build_main_ui()
         self.setup_media_indicator()
+        self.setup_clipboard_indicator()
+        self.setup_file_drag_and_drop()
         self.create_context_menu()
         self.protocol("WM_DELETE_WINDOW", self.on_app_close)
         self.refresh_drives()
@@ -92,6 +94,8 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
                 return
         self.cancel_analysis_requested = True
         self.shutdown_media_engine()
+        self.shutdown_clipboard_indicator()
+        self.shutdown_file_drag_and_drop()
         cleanup_session_preview_dir()
         self.destroy()
 
@@ -102,8 +106,10 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
             return
         item = self.file_list.identify_row(event.y)
         if not item:
+            self.show_empty_file_list_context_menu(event)
             return
         if self.current_items_data.get(item, {}).get("is_parent_nav"):
+            self.show_empty_file_list_context_menu(event)
             return
         if item not in self.file_list.selection():
             self.file_list.selection_set(item)
@@ -128,14 +134,14 @@ class MobileFileExplorer(ctk.CTk, MobileExplorerUIMixin, MobileExplorerBrowserMi
 
         if sel_count == 1:
             self.file_ops_menu.add_command(label="Yeniden Adlandır", command=self.rename_selected_item)
+            self.file_ops_menu.add_command(label="Sil", command=self.delete_selected_files)
             if not has_folder:
-                self.file_ops_menu.add_command(label="Sil", command=self.delete_selected_files)
-                self.file_ops_menu.add_command(label="Kopyala", command=self.copy_selected_files)
+                self.file_ops_menu.add_command(label="Klasöre Kopyala...", command=self.copy_selected_files)
                 self.file_ops_menu.add_command(label="Taşı", command=self.move_selected_files)
         elif sel_count > 1:
+            self.file_ops_menu.add_command(label="Sil", command=self.delete_selected_files)
             if not has_folder:
-                self.file_ops_menu.add_command(label="Sil", command=self.delete_selected_files)
-                self.file_ops_menu.add_command(label="Kopyala", command=self.copy_selected_files)
+                self.file_ops_menu.add_command(label="Klasöre Kopyala...", command=self.copy_selected_files)
                 self.file_ops_menu.add_command(label="Taşı", command=self.move_selected_files)
                 self.file_ops_menu.add_separator()
             self.file_ops_menu.add_command(label="Sıkıştır", command=self.compress_selected_items)

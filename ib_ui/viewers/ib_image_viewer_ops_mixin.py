@@ -64,18 +64,24 @@ class ImageViewerOpsMixin:
     def rotate_by(self, degrees: int) -> None:
         """Görünümü verilen derece kadar saat yönünde döndürür (orijinal dosyayı değiştirmez)."""
         self._rotation_deg = (self._rotation_deg + int(degrees)) % 360
+        if hasattr(self, "clear_region_selection"):
+            self.clear_region_selection(update_status=False)
         self._rebuild_transformed_image()
         self._render_canvas()
 
     def toggle_flip_horizontal(self) -> None:
         """Yatay aynalama durumunu tersine çevirir."""
         self._flip_h = not self._flip_h
+        if hasattr(self, "clear_region_selection"):
+            self.clear_region_selection(update_status=False)
         self._rebuild_transformed_image()
         self._render_canvas()
 
     def toggle_flip_vertical(self) -> None:
         """Dikey aynalama durumunu tersine çevirir."""
         self._flip_v = not self._flip_v
+        if hasattr(self, "clear_region_selection"):
+            self.clear_region_selection(update_status=False)
         self._rebuild_transformed_image()
         self._render_canvas()
 
@@ -85,6 +91,8 @@ class ImageViewerOpsMixin:
         self._flip_h = False
         self._flip_v = False
         self._fit_mode = True
+        if hasattr(self, "clear_region_selection"):
+            self.clear_region_selection(update_status=False)
         self._rebuild_transformed_image()
         self._render_canvas()
 

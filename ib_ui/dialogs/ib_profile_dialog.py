@@ -363,9 +363,11 @@ class ProfileDialog(ctk.CTkToplevel, ProfileTabsMixin, ProfileUsbMixin, ProfileV
         rule = self.read_rule_from_inputs(require_name=True, exclude_index=idx)
         if not rule:
             return
+        old_rname = str(self.rules[idx].get("rule_name") or "").strip()
         if "id" in self.rules[idx]:
             rule["id"] = self.rules[idx]["id"]
         self.rules[idx] = rule
+        self._sync_deleted_rule_rename(old_rname, rule.get("rule_name", ""))
         self.refresh_rules_table()
         children = self.rules_tree.get_children()
         if 0 <= idx < len(children):
@@ -380,7 +382,9 @@ class ProfileDialog(ctk.CTkToplevel, ProfileTabsMixin, ProfileUsbMixin, ProfileV
             return
         idx = self.rules_tree.index(sel[0])
         if 0 <= idx < len(self.rules):
+            removed_rname = str(self.rules[idx].get("rule_name") or "").strip()
             del self.rules[idx]
+            self._sync_deleted_rule_remove(removed_rname)
             self.refresh_rules_table()
             self.clear_rule_inputs()
 
@@ -447,7 +451,8 @@ class ProfileDialog(ctk.CTkToplevel, ProfileTabsMixin, ProfileUsbMixin, ProfileV
                     format_mask_summary(rule.get("include_mask", "*.*")),
                     format_mask_summary(rule.get("exclude_mask", "")),
                     inc_sub_txt,
-                    active_txt
+                    active_txt,
+                    self._format_rule_deleted_badge(rule)
                 )
             )
 
@@ -528,6 +533,7 @@ class ProfileDialog(ctk.CTkToplevel, ProfileTabsMixin, ProfileUsbMixin, ProfileV
                 if hasattr(self, "version_protect_deleted_var")
                 else False
             )
+            self._apply_deleted_scope_options(opts)
             vmc = _parse_int(self.version_max_count_entry)
             vrd = _parse_int(self.version_retention_days_entry)
             vdrd = _parse_int(getattr(self, "version_deleted_retention_days_entry", None))
@@ -588,9 +594,11 @@ class ProfileDialog(ctk.CTkToplevel, ProfileTabsMixin, ProfileUsbMixin, ProfileV
                 if not updated_rule:
                     return
                 if idx is not None and 0 <= idx < len(self.rules):
+                    old_rname = str(self.rules[idx].get("rule_name") or "").strip()
                     if "id" in self.rules[idx]:
                         updated_rule["id"] = self.rules[idx]["id"]
                     self.rules[idx] = updated_rule
+                    self._sync_deleted_rule_rename(old_rname, updated_rule.get("rule_name", ""))
                     self.refresh_rules_table()
 
         # 2) Tablo boş değilken seçimsiz formda mevcut kurallarla eşleşmeyen yeni bir kural doldurulup '+ Ekle' unutulduysa uyar

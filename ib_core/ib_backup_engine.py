@@ -472,10 +472,33 @@ class BackupAnalyzer(BackupFilterMixin, BackupScannerMixin):
         """Verilen yolun sembolik bağlantı (symlink) veya Windows NTFS Junction (reparse point) olup olmadığını döndürür."""
         return is_reparse_or_symlink(path)
 
+    @staticmethod
+    def is_rule_deleted_protected(rule, profile_options):
+        """Verilen kural için kaynakta silinen dosyaların '_ib_versions/_deleted' altına taşınıp taşınmayacağını döndürür."""
+        if not isinstance(profile_options, dict):
+            return False
+        if not profile_options.get("versioning_enabled", True) or not profile_options.get("version_protect_deleted", False):
+            return False
+        scope = str(profile_options.get("version_protect_deleted_scope") or "all").strip().lower()
+        if scope != "selected":
+            return True
+        raw_rules = profile_options.get("version_protect_deleted_rules") or []
+        if not isinstance(raw_rules, (list, tuple, set)):
+            return False
+        selected_lower = {
+            str(name or "").strip().lower()
+            for name in raw_rules
+            if str(name or "").strip()
+        }
+        if not selected_lower:
+            return False
+        r_name = str((rule or {}).get("rule_name") or "").strip().lower()
+        return bool(r_name and r_name in selected_lower)
+
     @classmethod
     def detect_deleted_target_files(cls, rule, seen_target_files_lower, summary, profile_options=None):
         """Kaynakta silinmiş olup hedef dizinde hâlâ duran dosyaları tespit eder ve DELETED görevi olarak ekler."""
-        if not profile_options or not profile_options.get("versioning_enabled", True) or not profile_options.get("version_protect_deleted", False):
+        if not cls.is_rule_deleted_protected(rule, profile_options):
             return
         target_dir = safe_normpath(rule.get("target_dir"))
         if not target_dir or not os.path.isdir(target_dir):

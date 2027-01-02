@@ -108,6 +108,86 @@ def _can_enqueue_all_folder_audio(win, ctx: MenuContext) -> bool:
     return bool(hasattr(win, "has_enqueueable_folder_audio") and win.has_enqueueable_folder_audio())
 
 
+def _can_clip_copy_cut_file(win, ctx: MenuContext) -> bool:
+    """Seçili dosya veya klasörler yerel disk/USB üzerinde panoya kopyalanıp kesilebiliyorsa True döndürür."""
+    if ctx.count < 1 or not hasattr(win, "can_clipboard_copy_cut_selection"):
+        return False
+    return bool(win.can_clipboard_copy_cut_selection(selected_items=ctx.selected_items))
+
+
+def _resolve_file_paste_target_dir(win, ctx: MenuContext) -> Optional[str]:
+    """Sağ tık yapılan tek klasörün veya aktif yerel/USB klasörün yapıştırma hedef yolunu döndürür."""
+    if ctx.is_single and ctx.has_folder and hasattr(win, "_resolve_local_item_path") and hasattr(win, "_get_current_local_dir"):
+        fp = win._resolve_local_item_path(ctx.first, win._get_current_local_dir())
+        if fp and not str(fp).startswith("::") and os.path.isdir(fp):
+            return os.path.normpath(fp)
+    if hasattr(win, "_get_current_local_dir"):
+        return win._get_current_local_dir()
+    return None
+
+
+def _can_clip_paste_file(win, ctx: MenuContext) -> bool:
+    """Windows panosunda dosya/klasör varsa ve hedef yerel disk/USB klasörü ise True döndürür."""
+    if not hasattr(win, "can_clipboard_paste_into_dir"):
+        return False
+    target = _resolve_file_paste_target_dir(win, ctx)
+    ok, _cnt, _is_cut = win.can_clipboard_paste_into_dir(target_dir=target)
+    return bool(ok)
+
+
+def _clip_paste_file_label(win, ctx: MenuContext) -> str:
+    """Sağ tık Yapıştır menü öğesi için dinamik dosya adı/adet ve Kopyala/Taşı etiketini üretir."""
+    target = _resolve_file_paste_target_dir(win, ctx)
+    if hasattr(win, "get_clipboard_paste_label"):
+        return str(win.get_clipboard_paste_label(target_dir=target))
+    if not hasattr(win, "can_clipboard_paste_into_dir"):
+        return "📥 Yapıştır"
+    _ok, cnt, is_cut = win.can_clipboard_paste_into_dir(target_dir=target)
+    if is_cut:
+        return f"📥 Yapıştır (Taşı — {cnt})" if cnt > 0 else "📥 Yapıştır"
+    return f"📥 Yapıştır ({cnt})" if cnt > 0 else "📥 Yapıştır"
+
+
+def _clip_paste_file_command(win, ctx: MenuContext):
+    """Sağ tık Yapıştır menü öğesinin tıklama geri çağrısını döndürür."""
+    target = _resolve_file_paste_target_dir(win, ctx)
+    return lambda t=target: win.paste_from_clipboard(target_dir=t)
+
+
+def _can_clip_tree_folder(win, ctx: MenuContext) -> bool:
+    """Sol ağaçta sağ tıklanan klasör yerel disk/USB üzerindeyse True döndürür."""
+    if not hasattr(win, "_resolve_tree_parts_local_dir"):
+        return False
+    parts = ctx.extra.get("tree_parts", [])
+    return bool(win._resolve_tree_parts_local_dir(parts))
+
+
+def _can_clip_tree_paste(win, ctx: MenuContext) -> bool:
+    """Sol ağaçta sağ tıklanan yerel/USB klasörüne panodan yapıştırma yapılabiliyorsa True döndürür."""
+    if not hasattr(win, "_resolve_tree_parts_local_dir") or not hasattr(win, "can_clipboard_paste_into_dir"):
+        return False
+    local_dir = win._resolve_tree_parts_local_dir(ctx.extra.get("tree_parts", []))
+    ok, _cnt, _is_cut = win.can_clipboard_paste_into_dir(target_dir=local_dir)
+    return bool(ok)
+
+
+def _clip_tree_paste_label(win, ctx: MenuContext) -> str:
+    """Sol ağaç Yapıştır menü öğesi için dinamik dosya adı/adet ve Kopyala/Taşı etiketini üretir."""
+    local_dir = (
+        win._resolve_tree_parts_local_dir(ctx.extra.get("tree_parts", []))
+        if hasattr(win, "_resolve_tree_parts_local_dir")
+        else None
+    )
+    if hasattr(win, "get_clipboard_paste_label"):
+        return str(win.get_clipboard_paste_label(target_dir=local_dir))
+    if not hasattr(win, "can_clipboard_paste_into_dir"):
+        return "📥 Yapıştır"
+    _ok, cnt, is_cut = win.can_clipboard_paste_into_dir(target_dir=local_dir)
+    if is_cut:
+        return f"📥 Yapıştır (Taşı — {cnt})" if cnt > 0 else "📥 Yapıştır"
+    return f"📥 Yapıştır ({cnt})" if cnt > 0 else "📥 Yapıştır"
+
+
 def register_main_screen_catalog(catalog: Optional[MenuCatalog] = None) -> MenuCatalog:
     """Ana Ekran üst menüleri ve tüm sağ tık bağlam menülerini verilen kataloğa kaydeder."""
     cat = catalog if catalog is not None else get_menu_catalog()
@@ -226,8 +306,11 @@ def register_main_screen_catalog(catalog: Optional[MenuCatalog] = None) -> MenuC
         MenuItemSpec("main.ctx.file.add_items_profile", "main", "context", "Dosya Listesi", context_menu_id="file_list", label="Seçili Öğeyi Profile Ekle...", label_fn=lambda _w, c: f"Seçilen Dosyaları Profile Ekle ({c.count})..." if c.count > 1 else "Seçili Öğeyi Profile Ekle...", visible_when=lambda _w, c: c.count >= 1, command_factory=lambda w, _c: getattr(w, "add_selected_items_to_profile", getattr(w, "add_selected_folder_to_profile", None)), description="Seçili dosya veya klasörleri profile ekler.", order=90),
         MenuItemSpec("main.ctx.file.versions", "main", "context", "Dosya Listesi", context_menu_id="file_list", label="Yedek Versiyonları / Geri Dön", linked_item_id="main.tools.restore", handler_attr="open_selected_file_versions", description="Seçili dosyanın önceki yedek sürümlerini açar.", order=100),
         MenuItemSpec("main.ctx.file.rename", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Yeniden Adlandır", visible_when=lambda _w, c: c.is_single, handler_attr="rename_selected_item", description="Seçili dosya veya klasörü yeniden adlandırır.", order=110),
-        MenuItemSpec("main.ctx.file.delete", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Sil", visible_when=lambda _w, c: c.count >= 1 and not c.has_folder, handler_attr="delete_selected_files", description="Seçili dosyaları siler.", order=120),
-        MenuItemSpec("main.ctx.file.copy", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Kopyala", visible_when=lambda _w, c: c.count >= 1 and not c.has_folder, handler_attr="copy_selected_files", description="Seçili dosyaları başka klasöre kopyalar.", order=130),
+        MenuItemSpec("main.ctx.file.delete", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Sil", visible_when=lambda _w, c: c.count >= 1, handler_attr="delete_selected_files", description="Seçili dosya veya klasörleri onay alarak siler.", order=120),
+        MenuItemSpec("main.ctx.file.clip_copy", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="📋 Kopyala", accelerator="Ctrl+C", visible_when=_can_clip_copy_cut_file, handler_attr="copy_selected_to_clipboard", description="Seçili yerel dosya/klasörleri Windows panosuna kopyalar.", order=124),
+        MenuItemSpec("main.ctx.file.clip_cut", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="✂️ Kes", accelerator="Ctrl+X", visible_when=_can_clip_copy_cut_file, handler_attr="cut_selected_to_clipboard", description="Seçili yerel dosya/klasörleri Windows panosuna keser.", order=126),
+        MenuItemSpec("main.ctx.file.clip_paste", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="📥 Yapıştır", label_fn=_clip_paste_file_label, accelerator="Ctrl+V", visible_when=_can_clip_paste_file, command_factory=_clip_paste_file_command, description="Windows panosundaki dosya/klasörleri aktif veya seçili yerel klasöre yapıştırır.", order=128),
+        MenuItemSpec("main.ctx.file.copy", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Klasöre Kopyala...", visible_when=lambda _w, c: c.count >= 1 and not c.has_folder, handler_attr="copy_selected_files", description="Seçili dosyaları seçilecek hedef klasöre kopyalar.", order=130),
         MenuItemSpec("main.ctx.file.move", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Taşı", visible_when=lambda _w, c: c.count >= 1 and not c.has_folder, handler_attr="move_selected_files", description="Seçili dosyaları başka klasöre taşır.", order=140),
         MenuItemSpec("main.ctx.file.ops_sep", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), kind="separator", order=145),
         MenuItemSpec("main.ctx.file.compress", "main", "context", "Dosya Listesi", context_menu_id="file_list", submenu_path=("Dosya İşlemleri",), label="Sıkıştır", visible_when=lambda _w, c: c.is_multi and not c.has_folder, handler_attr="compress_selected_items", description="Seçili dosyaları arşiv olarak sıkıştırır.", order=150),
@@ -236,6 +319,9 @@ def register_main_screen_catalog(catalog: Optional[MenuCatalog] = None) -> MenuC
 
         # --- Sağ Tık: Klasör Ağacı ---
         MenuItemSpec("main.ctx.tree.add_profile", "main", "context", "Klasör Ağacı", context_menu_id="folder_tree", label="Klasörü Profile Ekle", command_factory=lambda w, c: (lambda p=c.extra.get("tree_parts", []): w.add_selected_folder_to_profile(override_parts=p)), description="Ağaçta seçili klasörü profile kural olarak ekler.", order=10),
+        MenuItemSpec("main.ctx.tree.clip_copy", "main", "context", "Klasör Ağacı", context_menu_id="folder_tree", label="📋 Kopyala", accelerator="Ctrl+C", visible_when=_can_clip_tree_folder, command_factory=lambda w, c: (lambda p=c.extra.get("tree_parts", []): w.copy_or_cut_tree_folder_to_clipboard(p, is_cut=False)), description="Seçili yerel/USB klasörünü Windows panosuna kopyalar.", order=12),
+        MenuItemSpec("main.ctx.tree.clip_cut", "main", "context", "Klasör Ağacı", context_menu_id="folder_tree", label="✂️ Kes", accelerator="Ctrl+X", visible_when=_can_clip_tree_folder, command_factory=lambda w, c: (lambda p=c.extra.get("tree_parts", []): w.copy_or_cut_tree_folder_to_clipboard(p, is_cut=True)), description="Seçili yerel/USB klasörünü Windows panosuna keser.", order=14),
+        MenuItemSpec("main.ctx.tree.clip_paste", "main", "context", "Klasör Ağacı", context_menu_id="folder_tree", label="📥 Yapıştır", label_fn=_clip_tree_paste_label, accelerator="Ctrl+V", visible_when=_can_clip_tree_paste, command_factory=lambda w, c: (lambda p=c.extra.get("tree_parts", []): w.paste_from_clipboard(target_dir=w._resolve_tree_parts_local_dir(p))), description="Windows panosundaki dosya/klasörleri bu klasöre yapıştırır.", order=16),
         MenuItemSpec("main.ctx.tree.sep1", "main", "context", "Klasör Ağacı", context_menu_id="folder_tree", kind="separator", order=20),
         MenuItemSpec("main.ctx.tree.properties", "main", "context", "Klasör Ağacı", context_menu_id="folder_tree", label="Özellikler", linked_item_id="main.tools.properties", command_factory=lambda w, c: (lambda p=c.extra.get("tree_parts", []): w.show_tree_folder_properties(p)), description="Ağaçta seçili klasörün özelliklerini açar.", order=30),
 

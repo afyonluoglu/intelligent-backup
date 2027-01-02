@@ -15,6 +15,7 @@ from ib_core.ib_pdf_ocr import (
     ocr_pdf_page,
     run_windows_ocr_on_image,
 )
+from ib_ui.viewers.ib_image_viewer_ocr_dialog import bind_ocr_text_font_zoom
 from ib_ui.viewers.ib_viewer_common import focus_child_dialog
 
 _TR_LOWER_MAP = str.maketrans({"İ": "i", "I": "ı"})
@@ -182,6 +183,13 @@ class PdfOcrMixin:
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#e2e8f0",
         ).pack(side="left", padx=10, pady=7)
+        font_lbl = ctk.CTkLabel(
+            info_bar,
+            text="",
+            font=ctk.CTkFont(size=11),
+            text_color="#93c5fd",
+        )
+        font_lbl.pack(side="right", padx=10, pady=7)
 
         search_bar = ctk.CTkFrame(win, fg_color="#1e222a", corner_radius=6)
         search_bar.pack(fill="x", padx=12, pady=(0, 6))
@@ -196,10 +204,18 @@ class PdfOcrMixin:
         match_lbl = ctk.CTkLabel(search_bar, text="", width=92, font=ctk.CTkFont(size=11), text_color="#93c5fd")
         match_lbl.pack(side="right", padx=(4, 8))
 
+        btn_bar = ctk.CTkFrame(win, fg_color="#1e222a", corner_radius=6)
+        btn_bar.pack(side="bottom", fill="x", padx=12, pady=(0, 10))
+        win._btn_bar = btn_bar
+
         text_frame = tk.Frame(win, bg="#151921")
         text_frame.pack(fill="both", expand=True, padx=12, pady=(0, 6))
+        text_frame.pack_propagate(False)
+        win._text_frame = text_frame
         tb = tk.Text(
             text_frame,
+            width=1,
+            height=1,
             wrap="word",
             bg="#151921",
             fg="#e2e8f0",
@@ -218,6 +234,7 @@ class PdfOcrMixin:
         tb.configure(state="disabled")
         tb.tag_configure("ocr_hit", background="#854d0e", foreground="#fef08a")
         tb.tag_configure("ocr_active", background="#ea580c", foreground="#ffffff")
+        bind_ocr_text_font_zoom(win, tb, self, font_label=font_lbl)
 
         hits_state: Dict[str, object] = {"ranges": [], "idx": -1}
 
@@ -293,8 +310,6 @@ class PdfOcrMixin:
             if getattr(self, "status_lbl", None) is not None:
                 self.status_lbl.configure(text=f"💾 OCR metni kaydedildi: {os.path.basename(dest)}")
 
-        btn_bar = ctk.CTkFrame(win, fg_color="#1e222a", corner_radius=6)
-        btn_bar.pack(fill="x", padx=12, pady=(0, 10))
         ctk.CTkButton(btn_bar, text="📋 Tümünü Kopyala", width=150, fg_color="#1f538d", command=_copy_all).pack(side="left", padx=8, pady=8)
         ctk.CTkButton(btn_bar, text="💾 .txt Kaydet...", width=130, fg_color="#2d3748", command=_save_txt).pack(side="left", padx=4, pady=8)
         ctk.CTkButton(btn_bar, text="Kapat (ESC)", width=100, fg_color="#37474f", command=win.destroy).pack(side="right", padx=8, pady=8)

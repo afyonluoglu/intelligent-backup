@@ -42,8 +42,11 @@ def confirm_delete_files_dialog(parent, selected, is_local=True, local_dir=None,
     dlg.transient(parent)
 
     count = len(selected)
-    w = 490
-    h = 265 if count == 1 else min(390, 265 + min(count, 6) * 20)
+    folder_count = sum(1 for it in selected if isinstance(it, dict) and it.get("is_folder"))
+    file_count = count - folder_count
+    dlg.title("⚠️ DİKKAT — Klasör/Dosya Silme Onayı" if folder_count > 0 else "⚠️ DİKKAT — Dosya Silme Onayı")
+    w = 510 if folder_count > 0 else 490
+    h = 275 if count == 1 else min(400, 270 + min(count, 6) * 20)
     try:
         parent.update_idletasks()
         x = parent.winfo_rootx() + max((parent.winfo_width() - w) // 2, 0)
@@ -62,11 +65,16 @@ def confirm_delete_files_dialog(parent, selected, is_local=True, local_dir=None,
     banner = ctk.CTkFrame(dlg, fg_color="#b71c1c", corner_radius=0, height=46)
     banner.pack(fill="x")
     banner.pack_propagate(False)
-    hdr_text = (
-        "⚠️ DİKKAT: DOSYA SİLİNMEK ÜZERE"
-        if count == 1
-        else f"⚠️ DİKKAT: {count} DOSYA SİLİNMEK ÜZERE"
-    )
+    if count == 1 and folder_count == 1:
+        hdr_text = "⚠️ DİKKAT: KLASÖR VE TÜM İÇERİĞİ SİLİNMEK ÜZERE"
+    elif count == 1:
+        hdr_text = "⚠️ DİKKAT: DOSYA SİLİNMEK ÜZERE"
+    elif file_count == 0:
+        hdr_text = f"⚠️ DİKKAT: {count} KLASÖR VE İÇERİKLERİ SİLİNMEK ÜZERE"
+    elif folder_count > 0:
+        hdr_text = f"⚠️ DİKKAT: {count} ÖĞE ({folder_count} KLASÖR, {file_count} DOSYA) SİLİNMEK ÜZERE"
+    else:
+        hdr_text = f"⚠️ DİKKAT: {count} DOSYA SİLİNMEK ÜZERE"
     ctk.CTkLabel(
         banner,
         text=hdr_text,
@@ -86,19 +94,27 @@ def confirm_delete_files_dialog(parent, selected, is_local=True, local_dir=None,
 
     if count == 1:
         item = selected[0]
+        is_single_folder = bool(item.get("is_folder"))
         name_txt = str(item.get("name") or "")
-        size_bytes = _resolve_item_size_bytes(item, is_local=is_local, local_dir=local_dir, resolve_path_fn=resolve_path_fn)
+        display_name = f"📁 {name_txt}" if is_single_folder else name_txt
+        size_bytes = (
+            -1
+            if is_single_folder
+            else _resolve_item_size_bytes(item, is_local=is_local, local_dir=local_dir, resolve_path_fn=resolve_path_fn)
+        )
         ctk.CTkLabel(
             info_card,
-            text=name_txt,
+            text=display_name,
             font=ctk.CTkFont(size=14, weight="bold"),
             text_color="#ffffff",
             anchor="w",
-            wraplength=420,
+            wraplength=440,
             justify="left",
         ).pack(fill="x", padx=14, pady=(12, 4))
         meta_parts = []
-        if size_bytes >= 0:
+        if is_single_folder:
+            meta_parts.append("Tür: Klasör (tüm alt klasör ve dosyalarıyla birlikte)")
+        elif size_bytes >= 0:
             meta_parts.append(f"Boyut: {format_file_size(size_bytes)}")
         if is_local and callable(resolve_path_fn):
             item_full = resolve_path_fn(item, local_dir)
@@ -112,15 +128,21 @@ def confirm_delete_files_dialog(parent, selected, is_local=True, local_dir=None,
                 font=ctk.CTkFont(size=12),
                 text_color="#e0c2c4",
                 anchor="w",
-                wraplength=420,
+                wraplength=440,
                 justify="left",
             ).pack(fill="x", padx=14, pady=(0, 12))
     else:
-        total_bytes = sum(
-            max(0, _resolve_item_size_bytes(it, is_local=is_local, local_dir=local_dir, resolve_path_fn=resolve_path_fn))
-            for it in selected
-        )
-        summary_txt = f"Seçili {count} dosya • Toplam boyut: {format_file_size(total_bytes)}"
+        if folder_count > 0:
+            if file_count == 0:
+                summary_txt = f"Seçili {folder_count} klasör (tüm içerikleriyle birlikte)"
+            else:
+                summary_txt = f"Seçili {count} öğe ({folder_count} klasör, {file_count} dosya)"
+        else:
+            total_bytes = sum(
+                max(0, _resolve_item_size_bytes(it, is_local=is_local, local_dir=local_dir, resolve_path_fn=resolve_path_fn))
+                for it in selected
+            )
+            summary_txt = f"Seçili {count} dosya • Toplam boyut: {format_file_size(total_bytes)}"
         ctk.CTkLabel(
             info_card,
             text=summary_txt,
@@ -128,24 +150,36 @@ def confirm_delete_files_dialog(parent, selected, is_local=True, local_dir=None,
             text_color="#ffffff",
             anchor="w",
         ).pack(fill="x", padx=14, pady=(12, 6))
-        preview_lines = [f"• {it.get('name', '')}" for it in selected[:6]]
+        preview_lines = [
+            f"• {'📁 ' if it.get('is_folder') else ''}{it.get('name', '')}"
+            for it in selected[:6]
+        ]
         if count > 6:
-            preview_lines.append(f"... ve {count - 6} dosya daha")
+            preview_lines.append(f"... ve {count - 6} öğe daha" if folder_count > 0 else f"... ve {count - 6} dosya daha")
         ctk.CTkLabel(
             info_card,
             text="\n".join(preview_lines),
             font=ctk.CTkFont(size=12),
             text_color="#f5d0d2",
             anchor="w",
-            wraplength=420,
+            wraplength=440,
             justify="left",
         ).pack(fill="x", padx=14, pady=(0, 12))
 
-    warn_msg = (
-        "♻️ Dosya(lar) Windows Geri Dönüşüm Kutusu'na gönderilecektir\n(desteklenmiyorsa kalıcı olarak silinir)."
-        if is_local
-        else "🚨 DİKKAT: Cihazdaki (MTP) dosyalar Geri Dönüşüm Kutusu\nolmadan KALICI OLARAK silinebilir!"
-    )
+    if folder_count > 0:
+        warn_msg = (
+            "♻️ Klasör(ler) ve içindeki tüm dosyalar Windows Geri Dönüşüm Kutusu'na gönderilecektir\n"
+            "(desteklenmiyorsa kalıcı olarak silinir)."
+            if is_local
+            else "🚨 DİKKAT: Cihazdaki (MTP) klasörler ve içindeki tüm dosyalar Geri Dönüşüm Kutusu\n"
+                 "olmadan KALICI OLARAK silinebilir!"
+        )
+    else:
+        warn_msg = (
+            "♻️ Dosya(lar) Windows Geri Dönüşüm Kutusu'na gönderilecektir\n(desteklenmiyorsa kalıcı olarak silinir)."
+            if is_local
+            else "🚨 DİKKAT: Cihazdaki (MTP) dosyalar Geri Dönüşüm Kutusu\nolmadan KALICI OLARAK silinebilir!"
+        )
     ctk.CTkLabel(
         dlg,
         text=warn_msg,

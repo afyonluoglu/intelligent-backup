@@ -10,7 +10,9 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 import pythoncom
 import win32com.client
+from ib_ui.explorer.ib_file_clipboard_ops import MobileExplorerClipboardOpsMixin
 from ib_ui.explorer.ib_file_compress_ops import MobileExplorerCompressOpsMixin
+from ib_ui.explorer.ib_file_dragdrop_ops import MobileExplorerDragDropMixin
 from ib_ui.explorer.ib_file_delete_dialog import confirm_delete_files_dialog
 from ib_core.ib_logger import get_logger
 from ib_core.ib_mtp_service import MTPService, com_shell
@@ -19,7 +21,11 @@ from ib_core.ib_safety_utils import is_reparse_or_symlink, is_windows_reserved_n
 _logger = get_logger("ib_file_operations")
 
 
-class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
+class MobileExplorerFileOpsMixin(
+    MobileExplorerCompressOpsMixin,
+    MobileExplorerClipboardOpsMixin,
+    MobileExplorerDragDropMixin,
+):
     """Sağ tablodaki dosya ve klasörler için Yeniden Adlandır, Sil, Kopyala, Taşı ve Sıkıştır işlemlerini yöneten Mixin sınıfı."""
 
     def _get_current_local_dir(self):
@@ -168,10 +174,31 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
                 self.folder_tree.item(child_id, text=f" {new_name}", values=(new_name,))
                 break
 
-    def _refresh_after_file_op(self, focus_item_name=None, renamed_folder_pair=None):
+    def _remove_tree_deleted_folders(self, deleted_names):
+        """Silinen klasörleri sol klasör ağacında aktif düğümün çocuklarından kaldırır."""
+        if not deleted_names or not hasattr(self, "folder_tree"):
+            return
+        tree_sel = self.folder_tree.selection()
+        if not tree_sel:
+            return
+        parent_id = tree_sel[0]
+        cur_parts = list(getattr(self, "current_folder_parts", None) or [])
+        if cur_parts and hasattr(self, "get_folder_path_from_tree"):
+            if self.get_folder_path_from_tree(parent_id) != cur_parts:
+                return
+        del_set = {str(n).lower() for n in deleted_names if n}
+        for child_id in list(self.folder_tree.get_children(parent_id)):
+            vals = self.folder_tree.item(child_id).get("values")
+            child_name = str(vals[0]) if vals else self.folder_tree.item(child_id).get("text", "").strip()
+            if child_name.lower() in del_set:
+                self.folder_tree.delete(child_id)
+
+    def _refresh_after_file_op(self, focus_item_name=None, renamed_folder_pair=None, deleted_folder_names=None):
         """Dosya işlemi sonrası sol ağacı, sağ tabloyu ve analiz durumunu günceller."""
         if renamed_folder_pair:
             self._update_tree_renamed_folder(renamed_folder_pair[0], renamed_folder_pair[1])
+        if deleted_folder_names:
+            self._remove_tree_deleted_folders(deleted_folder_names)
         self.refresh_current_folder()
         self.invalidate_analysis()
         if focus_item_name:
@@ -288,9 +315,9 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
         return "break"
 
     def delete_selected_files(self):
-        """Sağ tabloda seçili dosyaları dikkat çekici kullanıcı onayı aldıktan sonra siler."""
-        selected = self.get_selected_right_panel_items()
-        if not selected or any(it.get("is_folder") for it in selected):
+        """Sağ tabloda seçili dosya ve klasörleri dikkat çekici kullanıcı onayı aldıktan sonra siler."""
+        selected = [it for it in (self.get_selected_right_panel_items() or []) if not it.get("is_parent_nav")]
+        if not selected:
             return
 
         local_dir = self._get_current_local_dir()
@@ -303,18 +330,33 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
         if is_local:
             deleted_count = 0
             deleted_paths = []
+            deleted_folders = []
+            deleted_files = 0
             errors = []
             for it in selected:
-                file_path = self._resolve_local_item_path(it, local_dir)
+                item_path = self._resolve_local_item_path(it, local_dir)
                 try:
-                    if file_path and os.path.isfile(file_path):
-                        if not send_to_recycle_bin(file_path):
-                            os.remove(file_path)
-                        _logger.info("AUDIT DELETE (LOCAL): '%s'", file_path)
+                    if item_path and os.path.dirname(item_path) == item_path:
+                        errors.append(f"{it['name']}: Kök sürücü silinemez")
+                    elif item_path and os.path.isdir(item_path):
+                        if not send_to_recycle_bin(item_path):
+                            if is_reparse_or_symlink(item_path):
+                                os.rmdir(item_path)
+                            else:
+                                shutil.rmtree(item_path)
+                        _logger.info("AUDIT DELETE DIR (LOCAL): '%s'", item_path)
                         deleted_count += 1
-                        deleted_paths.append(file_path)
+                        deleted_paths.append(item_path)
+                        deleted_folders.append(it["name"])
+                    elif item_path and (os.path.isfile(item_path) or os.path.islink(item_path)):
+                        if not send_to_recycle_bin(item_path):
+                            os.remove(item_path)
+                        _logger.info("AUDIT DELETE (LOCAL): '%s'", item_path)
+                        deleted_count += 1
+                        deleted_files += 1
+                        deleted_paths.append(item_path)
                     else:
-                        errors.append(f"{it['name']}: Dosya bulunamadı")
+                        errors.append(f"{it['name']}: Öğe bulunamadı")
                 except OSError as exc:
                     errors.append(f"{it['name']}: {exc}")
 
@@ -322,8 +364,13 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
                 from ib_ui.search.ib_src_feed_bridge import refresh_search_feed_tab
                 refresh_search_feed_tab(self, removed_paths=deleted_paths)
             else:
-                self._refresh_after_file_op()
-            self.set_status_text(f"🗑️ {deleted_count} dosya silindi")
+                self._refresh_after_file_op(deleted_folder_names=deleted_folders or None)
+            if deleted_folders and deleted_files == 0:
+                self.set_status_text(f"🗑️ {len(deleted_folders)} klasör silindi")
+            elif deleted_folders:
+                self.set_status_text(f"🗑️ {deleted_count} öğe silindi")
+            else:
+                self.set_status_text(f"🗑️ {deleted_count} dosya silindi")
             if errors:
                 messagebox.showerror("Silme Hatası", "\n".join(errors[:10]), parent=self)
             return
@@ -337,14 +384,15 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
             messagebox.showwarning("İşlem Devam Ediyor", "Devam eden başka bir dosya işlemi var.", parent=self)
             return
 
-        names_to_del = {it["name"] for it in selected}
+        targets_to_del = {(it["name"], bool(it.get("is_folder"))) for it in selected}
         device_snapshot = dict(self.current_device) if getattr(self, "current_device", None) else None
         parts_snapshot = list(getattr(self, "current_folder_parts", []) or [])
         self._active_bg_ops = getattr(self, "_active_bg_ops", 0) + 1
-        self.set_status_text(f"🗑️ Siliniyor (MTP): {len(names_to_del)} dosya...")
+        self.set_status_text(f"🗑️ Siliniyor (MTP): {len(targets_to_del)} öğe...")
 
         def _mtp_del_worker():
             deleted_count = 0
+            deleted_folders = []
             errors = []
             try:
                 with com_shell() as shell:
@@ -352,10 +400,14 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
                     if not f_obj:
                         raise RuntimeError("MTP klasörüne erişilemedi.")
                     for com_it in list(f_obj.Items()):
-                        if not MTPService.is_real_folder(com_it) and MTPService.get_item_real_name(com_it) in names_to_del:
+                        item_name = MTPService.get_item_real_name(com_it)
+                        item_is_dir = bool(MTPService.is_real_folder(com_it))
+                        if (item_name, item_is_dir) in targets_to_del:
                             try:
                                 com_it.InvokeVerb("delete")
                                 deleted_count += 1
+                                if item_is_dir:
+                                    deleted_folders.append(item_name)
                             except Exception as exc:
                                 errors.append(f"{com_it.Name}: {exc}")
             except Exception as exc:
@@ -363,8 +415,15 @@ class MobileExplorerFileOpsMixin(MobileExplorerCompressOpsMixin):
 
             def _done():
                 self._active_bg_ops = max(0, getattr(self, "_active_bg_ops", 0) - 1)
-                self._refresh_after_file_op()
-                self.set_status_text(f"🗑️ {deleted_count} dosya silindi" if deleted_count else "⚠️ Dosya silinemedi")
+                self._refresh_after_file_op(deleted_folder_names=deleted_folders or None)
+                if deleted_count:
+                    self.set_status_text(
+                        f"🗑️ {len(deleted_folders)} klasör silindi"
+                        if deleted_folders and len(deleted_folders) == deleted_count
+                        else f"🗑️ {deleted_count} öğe silindi"
+                    )
+                else:
+                    self.set_status_text("⚠️ Öğe silinemedi")
                 if errors:
                     messagebox.showerror("Silme Hatası", "\n".join(errors[:10]), parent=self)
 
